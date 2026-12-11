@@ -1,14 +1,14 @@
 # EvilEngine
 
-[![Build Status]][actions] [![Shared engine]][treemap] [![Rat-only code]][treemap] [![RotU-only code]][treemap]
-[![Incredibles-only code]][treemap]
+[![Build Status]][actions] [![Shared engine]][treemap] [![Incredibles-specific]][treemap]
+[![RotU-specific]][treemap] [![Rat-specific]][treemap]
 
 [Build Status]: https://github.com/seilc/evilengine/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/evilengine/actions/workflows/build.yml
 [Shared engine]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fshared-engine.json
-[Rat-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat-only-code.json
-[RotU-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frotu-only-code.json
-[Incredibles-only code]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles-only-code.json
+[Incredibles-specific]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles-specific.json
+[RotU-specific]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frotu-specific.json
+[Rat-specific]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat-specific.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
 A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' game engine for the
