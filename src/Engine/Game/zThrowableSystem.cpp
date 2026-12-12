@@ -1582,9 +1582,9 @@ U32 zThrowableSystemGeneralCollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, 
     } else if (hit) {
         blastRadius = 0.0f;
 #if RAT
-        zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS[0], damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
+        zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS[0], damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null));
 #else
-        zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS.GetMrI(), damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null, 0));
+        zCombatDamage(hit, zCombatDamageInfo(CURPLAYERS.GetMrI(), damage, zHS_THROW, hitTarget, knockback, *pos, xVec3::m_Null));
 #endif
     }
 
