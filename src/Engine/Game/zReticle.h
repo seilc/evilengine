@@ -26,7 +26,7 @@ void zReticle_GetLetterColor(xColor* color);
 void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color1, xColor color2);
 void zReticle_RenderLetter(xMat4x3* mat, xColor color);
 void zReticle_Render();
-void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color);
+void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color = NULL);
 void zReticle_ActiveOff();
 void zReticle_MoveActive(const xVec3* pos); // UNUSED
 void zReticle_MoveActive(const xVec3* pos, F32 radius);
