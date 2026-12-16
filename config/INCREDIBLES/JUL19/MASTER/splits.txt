@@ -649,7 +649,7 @@ in/Core/gc/isavegame.cpp:
 	.text       start:0x800766F8 end:0x80079094
 	.rodata     start:0x802D6C50 end:0x802DD340
 	.data       start:0x803193B8 end:0x803197F8
-	.bss        start:0x8037FB40 end:0x80393B40
+	.bss        start:0x8037FB40 end:0x80393B40 align:32
 	.sdata      start:0x80426458 end:0x804264A8
 	.sbss       start:0x80429D38 end:0x80429D68
 	.sbss2      start:0x804329F8 end:0x80432A50

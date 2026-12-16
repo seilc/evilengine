@@ -12,6 +12,9 @@
 #include "iCamera.h"
 #include "iDraw.h"
 #include "zAssetTypes.h"
+#if !RAT && !ROTU
+#include "iSystem.h"
+#endif
 
 #include "decomp.h"
 
@@ -23,7 +26,11 @@
 #include <string.h>
 
 #define HANIMMATRIXSTACKHEIGHT 32
+#if IN_JUL19
+#define IMODEL_MAX_MATERIALS 16
+#else
 #define IMODEL_MAX_MATERIALS 32
+#endif
 // GUESSED NAMES
 #define IMODEL_MAX_ATOMICS 256
 #define IMODEL_NUM_EMPTY_DIRLIGHTS 4
@@ -74,7 +81,9 @@ void iModelInit()
 void iModelDeInit()
 {
     if (sEmptyDirectionalLight[0]) {
+#if RAT || ROTU
         _rwFrameSyncDirty();
+#endif
 
         for (S32 i = 0; i < IMODEL_NUM_EMPTY_DIRLIGHTS; i++) {
             RwFrame* frame = RpLightGetFrame(sEmptyDirectionalLight[i]);
@@ -91,12 +100,14 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
 {
     RpHAnimHierarchy* pHier = iModelGetHierarchy(atomic);
 
+#if RAT || ROTU
     if (pHier) {
         RwFree(pHier->pMatrixArrayUnaligned);
         pHier->pMatrixArrayUnaligned = NULL;
         RtAnimInterpolatorDestroy(pHier->currentAnim);
         pHier->currentAnim = NULL;
     }
+#endif
 
     RpGeometry* pGeom = RpAtomicGetGeometry(atomic);
     RpSkin* pSkin = RpSkinGeometryGetSkin(pGeom);
@@ -123,6 +134,21 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
 
     RwFrame* frame = RpAtomicGetFrame(atomic);
     RwFrame* root = RwFrameGetRoot(frame);
+
+#if IN_JUL19
+    RpMaterialList* matList = &pGeom->matList;
+    for (S32 i = 0, numMaterials = rpMaterialListGetNumMaterials(matList); i < numMaterials; i++) {
+        RpMaterial* material = rpMaterialListGetMaterial(matList, i);
+        if (material && RpMatFXMaterialGetEffects(material)) {
+            RpMatFXAtomicEnableEffects(atomic);
+            RpAtomicSetPipeline(atomic, RpMatFXGetGameCubePipeline(rpMATFXGAMECUBEATOMICPIPELINE));
+            if (RpSkinGeometryGetSkin(pGeom)) {
+                RpSkinAtomicSetType(atomic, rpSKINTYPEMATFX);
+            }
+            break;
+        }
+    }
+#endif
 
     if (gLastAtomicCount < IMODEL_MAX_ATOMICS)
         gLastAtomicList[gLastAtomicCount++] = atomic;
@@ -198,6 +224,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
         }
     }
 
+#if !IN_JUL19
     for (S32 i = 0; i < gLastAtomicCount; i++) {
         RpAtomic* atomic = gLastAtomicList[i];
         RpGeometry* geom = RpAtomicGetGeometry(atomic);
@@ -220,6 +247,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
             }
         }
     }
+#endif
 
     return gLastAtomicList[0];
 }
@@ -248,7 +276,9 @@ void iModelUnload(RpAtomic* userdata)
             frame = root;
         }
 
+#if RAT || ROTU
         _rwFrameSyncDirty();
+#endif
         RwFrameDestroyHierarchy(frame);
         RpClumpSetFrame(clump, NULL);
     }
@@ -387,6 +417,11 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
     RwMatrix* pAnimOldMatrix;
     RwFrame* frame;
 
+#if IN_JUL19
+    F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f } };
+    GXLoadTexMtxImm(matrix, GX_IDENTITY, GX_MTX2x4);
+#endif
+
     pHierarchy = iModelGetHierarchy(model);
 
     static S32 draw_all = 1;
@@ -400,6 +435,12 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
 
     frame->ltm = *mat;
     RwMatrixUpdate(&frame->ltm);
+
+#if !RAT && !ROTU
+    if (pHierarchy && RpGeometryGetNumTriangles(RpAtomicGetGeometry(model)) > 3000) {
+        iRwResourcesEmptyArena();
+    }
+#endif
 
 #if DEBUG || RELEASE
     if (xModelRenderLogEnabled()) {
@@ -743,8 +784,10 @@ void iModelSetMaterialAlpha(RpAtomic* model, U8 alpha)
 
     sMaterialIdx = geom->matList.numMaterials;
     xASSERT_L(1595, sMaterialIdx <= IMODEL_MAX_MATERIALS);
+#if !IN_JUL19
     if (sMaterialIdx > IMODEL_MAX_MATERIALS)
         sMaterialIdx = IMODEL_MAX_MATERIALS;
+#endif
     for (S32 i = 0; i < geom->matList.numMaterials; i++) {
         RpMaterial* material = geom->matList.materials[i];
         const RwRGBA* col = RpMaterialGetColor(material);
