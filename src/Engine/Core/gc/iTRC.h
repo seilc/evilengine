@@ -95,7 +95,9 @@ public:
     static void (*mMovieResetCallBack)();
 };
 
-#if DEBUG || RELEASE
+#if IN_JUL19
+#define iTRC_CHECK_L(line) iTRCDisk::CheckDVDAndResetState() // GUESSED NAME
+#elif DEBUG || RELEASE
 #define iTRC_CHECK_L(line) iTRCDisk::TRCCheck(__FUNCTION__, (line)) // GUESSED NAME
 #else
 #define iTRC_CHECK_L(line) iTRCDisk::TRCCheck() // GUESSED NAME

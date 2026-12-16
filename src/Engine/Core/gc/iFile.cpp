@@ -44,7 +44,11 @@ void iFileExit()
 {
 }
 
+#if RAT || ROTU
 U32* iFileLoad(const char* name, U32* buffer, U32* size, S32 flags)
+#else
+U32* iFileLoad(const char* name, U32* buffer, U32* size)
+#endif
 {
     char fullpath[IFILE_NAMELEN_MAX];
     xFile file;
@@ -52,9 +56,13 @@ U32* iFileLoad(const char* name, U32* buffer, U32* size, S32 flags)
     iFileFullPath(name, fullpath);
 
     // BUG: opens name, not fullpath
+#if RAT || ROTU
     U32 failure = iFileOpen(name, flags | IFILE_FULLPATH, &file);
     if (failure)
         return NULL;
+#else
+    iFileOpen(name, IFILE_FULLPATH, &file);
+#endif
     U32 fsize = iFileGetSize(&file);
     if (*size) { // FAKEMATCH: invented condition
     }
@@ -207,19 +215,27 @@ U32 iFileRead(xFile* file, void* buf, U32 size)
     iFileSeek(file, file->ps.real_pos, SEEK_SET);
     iFileSyncAsyncReadActive = TRUE;
 
+#if IN_JUL19
+    iFileReadAsync(file, buf, size, ifilereadCB);
+#else
     for (;;) {
         S32 result = iFileReadAsync(file, buf, size, ifilereadCB);
         if (result != -1) {
             break;
         }
 
+#if RAT || ROTU
         xPadUpdateAllPads(SECS_PER_VBLANK);
+#endif
         iTRC_CHECK_L(433);
         iFileAsyncService();
     }
+#endif
 
     while (iFileSyncAsyncReadActive) {
+#if RAT || ROTU
         xPadUpdateAllPads(SECS_PER_VBLANK);
+#endif
         iTRC_CHECK_L(441);
         iFileAsyncService();
     }
@@ -369,6 +385,9 @@ U32 iFileClose(xFile* file)
     }
 #endif
 
+#if !RAT && !ROTU
+    DVDClose(&ps->file);
+#endif
     S32 ret = DVDClose(&ps->file);
     if (!ret) {
         return 1;
@@ -440,7 +459,11 @@ void iFileSetPath(const char* path)
     U32 len = strlen(path);
     xASSERT_L(947, len+1 < sizeof(gHostPath));
 
+#if RAT || ROTU
     iprintf("iFileSetPath:  \"%s\"\n", path);
+#else
+    printf("iFileSetPath:  \"%s\"\n", path);
+#endif
     strcpy(gHostPath, path);
     if (len && gHostPath[len - 1] != '/' && gHostPath[len - 1] != '\\') {
         gHostPath[len] = '/';

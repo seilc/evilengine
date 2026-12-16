@@ -10,8 +10,10 @@ typedef enum _tagTRCState
     TRC_Unknown,
     TRC_PadMissing,
     TRC_PadInserted,
+#if RAT || ROTU
     TRC_PadActive,
     TRC_PadPreInserted,
+#endif
     TRC_PadInvalidNoAnalog,
     TRC_PadInvalidType,
     TRC_DiskNotIdentified,
