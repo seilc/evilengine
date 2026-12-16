@@ -150,7 +150,9 @@ struct zFlame
     bool create(const zFire::spawn_data& info);
     void destroy();
     F32 absorb_heat(F32 dh);
+#if RAT || ROTU
     void emit_wisps(F32, F32 dt);
+#endif
     void emit_smoke(F32 dheat, F32 dt);
     void unlink_nearby();
     void relink_nearby(zFlame* old_addr);
@@ -242,6 +244,8 @@ private:
     inline void detach_link(icard_data& card); // UNUSED
 };
 
+#if RAT || ROTU
 void IntRayWithBoxFindNorm(const xVec3& BoxScale, const xVec3& RayDest, xVec3& Norm);
+#endif
 
 #endif
