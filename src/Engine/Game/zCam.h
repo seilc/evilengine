@@ -5,6 +5,16 @@
 
 struct zScene;
 
+#if !RAT && !ROTU
+enum zcam_mode_enum
+{
+    ZCAM_MODE_INVALID = -1,
+    ZCAM_MODE_DEFAULT = 0,
+    ZCAM_MODE_FOLLOW = ZCAM_MODE_DEFAULT,
+    ZCAM_MODE_MAX
+};
+#endif
+
 #if RAT || ROTU
 void zCamSceneEnter(zScene& scene);
 #else
@@ -29,6 +39,9 @@ void zCamUpdate(F32 dt);
 void zCamPrepareRender();
 void zCamBeginRender();
 void zCamEndRender();
+#if !RAT && !ROTU
+void zCamSetMode(zcam_mode_enum mode);
+#endif
 zCamPlayer* zCamGetDefault();
 xCam* zCamGetPrimary();
 void zCamAdd(xCam& cam, bool force_cut);

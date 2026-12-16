@@ -17,8 +17,12 @@ struct xTriggerAsset
             U32 cameraBID;
         } camTransition;
     };
+#if RAT || ROTU
     U16 flags;
     U16 safeAreaRadius;
+#else
+    U32 flags;
+#endif
 };
 
 // xTriggerAsset::flags

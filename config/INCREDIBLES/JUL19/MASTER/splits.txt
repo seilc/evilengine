@@ -737,7 +737,7 @@ in/GAME/zBulletTime.cpp:
 in/GAME/zCam.cpp:
 	.text       start:0x800814B0 end:0x80081BA0
 	.rodata     start:0x802DE960 end:0x802DEC98
-	.bss        start:0x803A7220 end:0x803A7320 align:16
+	.bss        start:0x803A7220 end:0x803A7320
 	.sdata      start:0x80426668 end:0x80426678
 	.sbss       start:0x80429EF0 end:0x80429F08
 	.sdata2     start:0x8042D6E0 end:0x8042D6F0

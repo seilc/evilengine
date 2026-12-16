@@ -1,16 +1,10 @@
 #include "xCommon.h"
 #include "zCam.h"
 
-#include "xCamTransition.h"
 #include "xDebugTweak.h"
 #include "xDraw.h"
 #include "xEvent.h"
-#include "xSpacePartitionTree.h"
 #include "xstransvc.h"
-#include "zCameraCurve.h"
-#include "zCamMarker.h"
-#include "zCommonPlayer.h"
-#include "zCommonPlayerActions.h"
 #include "zEntTrigger.h"
 #include "zEvent.h"
 #include "zGlobals.h"
@@ -18,13 +12,28 @@
 #include "zPad.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if RAT || ROTU
+#include "xCamTransition.h"
+#include "xSpacePartitionTree.h"
+#include "zCameraCurve.h"
+#include "zCamMarker.h"
+#include "zCommonPlayer.h"
+#include "zCommonPlayerActions.h"
+#endif
 #if RAT
 #include "zCameraTweak.h"
 #endif
+#if INCREDIBLES
+#include "zMain.h"
+#endif
 
+#if RAT || ROTU
 static void zCamCollideTriggersCamera();
 static void zCamCollideTriggersCamTarget(xScene* sc);
 static void zCamUpdateBlendedTargets(F32 dt);
+#else
+static void zCamNotifyTriggers();
+#endif
 
 class zTargetBlender
 {
@@ -96,6 +105,7 @@ private:
 F32 zTargetBlender::sBlendTime = 1.5f;
 #endif
 
+#if RAT || ROTU
 const xVec3& zTargetBlender::Update(F32 dt)
 {
     if (mFirstTime) {
@@ -140,6 +150,7 @@ const xVec3& zTargetBlender::Update(F32 dt)
     }
     return *this;
 }
+#endif
 
 #if DEBUG || RELEASE
 void zTargetBlender::AddTweaks(const char* prefix)
@@ -151,9 +162,13 @@ void zTargetBlender::AddTweaks(const char* prefix)
 namespace
 {
 U32 input_disabled;
+#if !RAT && !ROTU
+zcam_mode_enum current_mode = ZCAM_MODE_INVALID;
+xCam* mode_cams[1];
+#endif
 bool have_default_orientation;
 xVec3 default_orientation = { 0.0f, 0.0f, 0.0f };
-#if RAT
+#if !ROTU
 zCamPlayer* follow_cam;
 #endif
 xCamGroup global_cam;
@@ -240,7 +255,11 @@ inline bool update_debug_cam(F32) { return false; }
 #endif
 } // namespace
 
+#if RAT || ROTU
 void zCamSceneEnter(zScene& scene)
+#else
+void zCamSceneEnter(zScene& scene, const xMat4x3& mat)
+#endif
 {
     xCam::scene_enter();
 
@@ -250,20 +269,24 @@ void zCamSceneEnter(zScene& scene)
     globals.screen = &global_screen;
     globals.screen->create(FB_XRES, FB_YRES);
     globals.screen->set_scene(scene);
+#if RAT || ROTU
     globals.screen->set_fov(globals.settings.CameraFOV);
+#else
+    globals.screen->set_fov(DEG2RAD(75.0f));
+#endif
 
     globals.cam = &global_cam;
     globals.cam->create();
     globals.cam->fov_default = globals.screen->fov;
 
-#if RAT
+#if !ROTU
     follow_cam = xMEMNEW(eMemMgrTag_Camera) zCamPlayer;
     follow_cam->create();
     follow_cam->owner = IDTAG('Z','C','A','M');
 #endif
 
 #if DEBUG || RELEASE
-#if RAT
+#if !ROTU
     follow_cam->add_tweaks("Camera|Follow|");
 #endif
 
@@ -277,7 +300,14 @@ void zCamSceneEnter(zScene& scene)
     globals.cameraLookAt = xVec3::m_Null;
 #endif
 
+#if RAT || ROTU
     zCamReset(false);
+#else
+    mode_cams[0] = follow_cam;
+    current_mode = ZCAM_MODE_INVALID;
+
+    zCamReset(mat);
+#endif
 
     init_debug_cam(scene);
 }
@@ -290,10 +320,14 @@ void zCamSceneExit()
 #if DEBUG || RELEASE
     debug_cam_group.destroy();
 #endif
+#if RAT || ROTU
     zCameraCurve::SceneExit();
     zCamBinaryPOI::SceneExit();
+#endif
     xCam::scene_exit();
+#if RAT || ROTU
     firstFrame = true;
+#endif
 }
 
 #if RAT
@@ -310,11 +344,16 @@ static inline void zCamRestartDefaultCamera()
 }
 #endif
 
+#if RAT || ROTU
 void zCamReset(bool refreshCameraTarget)
+#else
+void zCamReset(const xMat4x3& mat)
+#endif
 {
     input_disabled = 0;
     globals.cam->reset();
 
+#if RAT || ROTU
     reset_debug_cam();
 
 #if ROTU
@@ -343,8 +382,26 @@ void zCamReset(bool refreshCameraTarget)
 
     zCameraTweakGlobal_Update(0.0f);
 #endif
+#else
+    follow_cam->set_start_theta(
+        M_PI + (have_default_orientation ? default_orientation.x : xatan2(mat.at.x, mat.at.z)));
+
+    xMat3x3Euler(&globals.cam->mat, &default_orientation);
+
+    globals.cam->mat.pos = mat.pos;
+
+    current_mode = ZCAM_MODE_INVALID;
+    zCamSetMode(ZCAM_MODE_DEFAULT);
+
+    reset_debug_cam();
+
+#if !IN_JUL19
+    ZPLAYER->SetCamera();
+#endif
+#endif
 }
 
+#if RAT || ROTU
 void zCamSetCamera(U32 cameraID, bool forceRestart)
 {
     if (forceRestart) {
@@ -416,6 +473,7 @@ xVec3& zCamTransitionTarget()
 {
     return globals.cameraLookAt;
 }
+#endif
 
 void zCamSetYTracking(bool enable)
 {
@@ -427,6 +485,7 @@ bool zCamIsChangingFocus()
     return blendedLookat.IsBlending();
 }
 
+#if RAT || ROTU
 static F32 GetTargetFloorHeight(S32 whichTarget)
 {
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS[whichTarget];
@@ -443,13 +502,66 @@ static F32 GetTargetFloorHeight(S32 whichTarget)
     }
     return mountY;
 }
+#endif
 
 F32 zCamFloorMountY()
 {
     return blendedFloorMount.Result().y;
 }
 
+#if RAT || ROTU
 static void zCamCollideTriggersCamera()
+#else
+void zCamUpdate(F32 dt)
+{
+#if IN_JUL19
+    if (globals.pad0->on & k_XPAD_R2) {
+        globals.cam->analog = &globals.pad0->analog[0];
+    } else {
+        globals.cam->analog = &globals.pad0->analog[1];
+    }
+#else
+    if (globals.player.ControlOff) {
+        globals.cam->analog.ang = 0.0f;
+        globals.cam->analog.dir.assign(1.0f, 0.0f);
+        globals.cam->analog.mag = 0.0f;
+        globals.cam->analog.offset.assign(0.0f);
+    } else {
+        globals.cam->analog = globals.pad0->analog[1];
+    }
+
+    if (globals.invertCameraY) {
+        globals.cam->analog.offset.y = -globals.cam->analog.offset.y;
+        globals.cam->analog.dir.y = -globals.cam->analog.dir.y;
+        globals.cam->analog.ang = 2.0f * M_PI - globals.cam->analog.ang;
+    }
+
+    if (globals.invertCameraX) {
+        globals.cam->analog.offset.x = -globals.cam->analog.offset.x;
+        globals.cam->analog.dir.x = -globals.cam->analog.dir.x;
+
+        if (globals.cam->analog.ang >= M_PI) {
+            globals.cam->analog.ang = 3.0f * M_PI - globals.cam->analog.ang;
+        } else {
+            globals.cam->analog.ang = M_PI - globals.cam->analog.ang;
+        }
+    }
+#endif
+
+    globals.cam->update(*globals.sceneCur, dt);
+
+    if (!update_debug_cam(dt)) {
+        if (globals.screen->fov != globals.cam->fov) {
+            globals.screen->set_fov(globals.cam->fov);
+        }
+        globals.screen->set_world_matrix(globals.cam->mat);
+    }
+
+    zCamNotifyTriggers();
+}
+
+static void zCamNotifyTriggers()
+#endif
 {
     xScene& s = *globals.sceneCur;
     xSphere camSphere;
@@ -474,7 +586,11 @@ static void zCamCollideTriggersCamera()
             continue;
         const xTriggerAsset& asset = zEntTriggerAsset(trig);
 
+#if RAT || ROTU
         if (asset.flags & (eSpecialVolumesMask | eDirectionalTrigger)) {
+#else
+        if (asset.flags & eDirectionalTrigger) {
+#endif
             continue;
         }
 
@@ -506,6 +622,7 @@ static void zCamCollideTriggersCamera()
     }
 }
 
+#if RAT || ROTU
 static void zCamCollideTriggersCamTarget(xScene* sc)
 {
     xASSERT_L(629, sc);
@@ -718,6 +835,7 @@ void zCamUpdate(F32 dt)
     zCameraTweakGlobal_Update(dt);
 #endif
 }
+#endif
 
 void zCamPrepareRender()
 {
@@ -746,6 +864,23 @@ void zCamExitDebugCam()
 #endif
 }
 
+#if !RAT && !ROTU
+void zCamSetMode(zcam_mode_enum mode)
+{
+    if (mode == current_mode) {
+        return;
+    }
+
+    globals.cam->add(*mode_cams[mode], false);
+
+    if (current_mode != ZCAM_MODE_INVALID) {
+        globals.cam->remove(*mode_cams[current_mode], false);
+    }
+
+    current_mode = mode;
+}
+#endif
+
 void zCamAdd(xCam& cam, bool force_cut)
 {
     globals.cam->add(cam, force_cut);
@@ -772,7 +907,7 @@ void zCamSetStartOrientation(F32 yaw, F32 pitch, F32 roll)
     have_default_orientation = true;
     default_orientation.assign(yaw, pitch, roll);
 
-#if RAT
+#if !ROTU
     follow_cam->set_start_theta(M_PI + yaw);
 #endif
 }
@@ -782,10 +917,12 @@ xCam* zCamGetPrimary()
     return globals.cam->primary;
 }
 
+#if RAT || ROTU
 F32 zCamGetCameraPlayerAudioBias()
 {
     return globals.cam->cameraPlayerAudioBias;
 }
+#endif
 
 xMat4x3& zCamGetMatrix()
 {
@@ -811,7 +948,7 @@ bool zCamGetDebugMode(xMat4x3** ppDebugCamMtx)
 #endif
 }
 
-#if RAT
+#if !ROTU
 zCamPlayer* zCamGetDefault()
 {
     return follow_cam;
