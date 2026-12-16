@@ -44,10 +44,12 @@ struct spawn_data
     F32 fuel;
     F32 heat;
     F32 heat_absorb;
-#if !RAT && !ROTU
-    xEnt* driver;
-#endif
+#if RAT || ROTU
     property_set* props;
+#else
+    xEnt* driver;
+    const property_set* props;
+#endif
 };
 
 struct handle
@@ -85,7 +87,11 @@ inline bool enabled() { return _enabled; }
 
 struct zFlame
 {
+#if RAT || ROTU
     U32 flags;
+#else
+    S32 flags;
+#endif
     F32 radius;
     F32 fuel;
     F32 heat;
@@ -98,7 +104,11 @@ struct zFlame
     F32 smoke_emitted;
     F32 wisps_emitted;
     xScreenWarp::warper* warp;
+#if RAT || ROTU
     zFire::property_set* props;
+#else
+    const zFire::property_set* props;
+#endif
     zFire::handle h;
     U8 nearby_size;
     U8 pad1;
@@ -120,10 +130,20 @@ struct zFlame
     U32 pad4;
 #endif
 
+#if IN_JUL19
+    F32 get_damage() const { return props->damage; }
+#else
     F32 get_damage() const;
+#endif
+#if RAT || ROTU
     bool hits_bound(const xBound& bound) const;
     void get_knockback(xVec3& knockBackDir, F32& knockBackAmt, const xVec3& entPos) const;
     void get_bound(xBound& bound) const;
+#else
+    bool hits_bound(const xBound& bound) const { return xSphereHitsBound(mat.pos, radius, bound); }
+    F32 get_knockback() const { return props->knockback; }
+    void get_bound(xBound& bound) const { xBoundFromSphere(bound, mat.pos, radius); }
+#endif
     void refuel(F32 fuel, S32 flags);
     void update(F32 dt, F32 heat_decay);
     void update_effects(F32 dt);
@@ -137,7 +157,13 @@ struct zFlame
     void refresh_nearby();
     bool ready_to_die() const
     {
+#if RAT || ROTU
         return (flags & 0x2004) == 0x2000 && effects_heat <= 0.0f;
+#elif IN_JUL19
+        return (flags & 0x104) == 0x100 && effects_heat <= 0.0f;
+#else
+        return (flags & 0x804) == 0x800 && effects_heat <= 0.0f;
+#endif
     }
 };
 
