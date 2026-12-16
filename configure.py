@@ -1309,7 +1309,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zUICustomUpgrade.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zUICustomVolume.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zUICustomWireframe.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIImage.cpp"),
+            GameObject(Matching, "Engine/Game/zUIImage.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIIncredibles.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIMgr.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIModel.cpp"),
