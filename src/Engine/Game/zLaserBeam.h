@@ -3,11 +3,13 @@
 
 #include "xBase.h"
 #include "xColor.h"
-#include "xDecal.h"
 #include "xDynAsset.h"
 #include "xFX.h"
 #include "xModel.h"
 #include "xVec3.h"
+#if RAT || ROTU
+#include "xDecal.h"
+#endif
 
 struct xEnt;
 struct xMovePoint;
@@ -19,7 +21,11 @@ struct zLaserBeamAsset : xDynAsset
 {
     enum
     {
+#if RAT || ROTU
         VERSION = 4
+#else
+        VERSION = 2
+#endif
     };
 
     static char* type_name() { return "game_object:laser_beam"; }

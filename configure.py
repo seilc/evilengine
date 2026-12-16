@@ -1178,7 +1178,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zIncrediSlam.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zInteraction.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zJSPExtraData.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zLaserBeam.cpp"),
+            GameObject(Matching, "Engine/Game/zLaserBeam.cpp"),
             GameObject(Matching, "Engine/Game/zLightning.cpp"),
             GameObject(Matching, "Engine/Game/zLightWeight.cpp"),
             GameObject(Matching, "Engine/Game/zLoadingScreen.cpp", sym="on"),

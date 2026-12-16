@@ -72,6 +72,13 @@ struct xVec3
     }
 
     xVec3 get_abs() const { xVec3 temp = *this; return temp.set_abs(); }
+
+    xVec3 normal() const
+    {
+        xVec3 v = *this;
+        v.normalize();
+        return v;
+    }
 #endif
 
     F32 normalize()
