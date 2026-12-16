@@ -660,8 +660,8 @@ cflags_rat_extra_list = [
     ["-DBUILDNUM=135"],
 ]
 # Each other game's own defines. RotU (GIQE78) takes Rat MASTER's BUILDNUM in every config, for the xTimestamp.cpp
-# that ROTU MASTER links. Incredibles links no xTimestamp.
-cflags_game_extra = {"RAT": cflags_rat_extra_list[version_num], "ROTU": ["-DBUILDNUM=135"], "INCREDIBLES": []}
+# that ROTU MASTER links. Incredibles passes 0, since only zMain.cpp's deadstripped assertion info reads it there.
+cflags_game_extra = {"RAT": cflags_rat_extra_list[version_num], "ROTU": ["-DBUILDNUM=135"], "INCREDIBLES": ["-DBUILDNUM=0"]}
 # Each game's Game subfolder (its HI root's name), searched before Game
 game_root = {"RAT": "rt", "ROTU": "in2", "INCREDIBLES": "in"}[GAME]
 cflags_game = [
@@ -1192,7 +1192,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zLightWeight.cpp"),
             GameObject(Matching, "Engine/Game/zLoadingScreen.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zLOD.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMain.cpp"),
+            GameObject(Matching, "Engine/Game/zMain.cpp"),
             GameObject(Matching, "Engine/Game/zMenu.cpp"),
             GameObject(Matching, "Engine/Game/zMeshCollision.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zMeshNavigation.cpp", sym="on"),
