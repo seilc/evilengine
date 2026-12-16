@@ -53,6 +53,9 @@ void zUIIncrediblesWarp(U32 sceneCode);
 void zUIIncrediblesHitCheckPoint();
 void zUIIncrediblesPlayedMovie(S32 index);
 void zUIIncrediblesOpenBonus(S32 index);
+#if !RAT && !ROTU
+void zUIIncrediblesFlagLevel();
+#endif
 void zUIIncrediblesSave(xSerial* serial);
 #if IN_JUL19
 S32 zUIIncrediblesGetPauseType();

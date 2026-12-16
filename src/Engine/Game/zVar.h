@@ -123,9 +123,10 @@ U32 zVarEntryCB_SndMode(void* = NULL);
 U32 zVarEntryCB_SndMusicVol(void* = NULL);
 U32 zVarEntryCB_SndFXVol(void* = NULL);
 U32 zVarEntryCB_MCAvailable(void*);
+#if RAT || ROTU
 U32 zVarEntryCB_VibrationOnP1(void*);
 U32 zVarEntryCB_VibrationOnP2(void*);
-#if !RAT && !ROTU
+#else
 U32 zVarEntryCB_VibrationOn(void*);
 #endif
 U32 zVarEntryCB_SubtitlesOn(void*);

@@ -118,6 +118,8 @@ private:
     bool cont;
     U32 length;
 };
+
+extern zUICustom* pBattleSceneManager;
 #endif
 
 zUICustom* zUICustomAllocate(U32 hashID, zUI* ui);
