@@ -329,7 +329,6 @@ bool zNPCProjectileGrub::LaunchFromEnt(xEnt* ent, const xVec3* localOffset, F32 
 {
     GrubConfig config;
     memset(&config, 0, sizeof(config));
-
     config.owner = ent;
 #if RAT
     config.damage = 20;

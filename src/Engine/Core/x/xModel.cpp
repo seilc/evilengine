@@ -1254,7 +1254,6 @@ public:
     xFile& file;
 
     file_log_stream(xFile& file) : file(file) {}
-
     virtual void write(const char* text)
     {
         iFileWrite(&file, (void*)text, strlen(text));

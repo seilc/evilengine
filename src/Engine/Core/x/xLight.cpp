@@ -501,7 +501,6 @@ void xLightUpdateAll(F32 dt)
     for (i = 0; i < k_MAX_LIGHT_FLASHES; i++) {
         if (sLightFlashes[i].light) {
             lightFlash& flash = sLightFlashes[i];
-
             flash.lifetime -= dt;
             if (flash.lifetime < 0.0f) {
                 xLightDestroyTemp_L(flash.light, 618);
@@ -842,6 +841,7 @@ void xLightSetLightCardScale(xLight* xl, F32 scale)
     xASSERT(scale >= 0);
     xl->lightCardScale = scale;
 }
+
 void xLightFlash(const xVec3& pos, const xFColor& color, F32 radius, F32 upTime, F32 maxTime, F32 downTime)
 {
     xASSERT_L(1062, upTime >= 0);

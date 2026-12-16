@@ -145,6 +145,7 @@ enum zNPCProjectileType
     eProjectileMetalSheet,
     eProjectileExplodingGrub
 };
+
 class zNPCProjectile
 {
 public:

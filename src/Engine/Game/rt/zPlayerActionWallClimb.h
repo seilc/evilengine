@@ -42,6 +42,7 @@ protected:
         xJSPHeader* jsp;
     };
 };
+
 class zPlayerActionWallClimbJump : public zPlayerAction
 {
 public:
@@ -55,7 +56,6 @@ public:
 #endif
 
     const char* GetTransitionString() { return "WallClimbJump*"; }
-
     PLAYER_ACTION_DEST_CHECK(zPlayerActionWallClimbJump, StartCheck)
 };
 

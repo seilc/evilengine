@@ -80,7 +80,6 @@ struct xVec3
 
         F32 len = xsqrt(len2);
         *this *= 1.0f / len;
-
         return len;
 #else
         F32 f = xinvsqrt(length2());
@@ -88,6 +87,7 @@ struct xVec3
         return 1.0f / f;
 #endif
     }
+
     xVec3& set_abs() { x = xabs(x); y = xabs(y); z = xabs(z); return *this; }
 
     F32 safe_normalize(const xVec3& safety)

@@ -314,13 +314,11 @@ inline xVec3* xEntGetPos(const xEnt* ent)
     xASSERT_L(1078, ent->model);
     return &xModelGetFrame(ent->model)->pos;
 }
-
 inline xVec3* xEntGetFacingDirection(const xEnt* ent)
 {
     xASSERT_L(1083, ent->model);
     return &xModelGetFrame(ent->model)->at;
 }
-
 inline xVec3* xEntGetUpDirection(const xEnt* ent)
 {
     xASSERT_L(1088, ent->model);
@@ -344,7 +342,6 @@ inline U32 xEntGetAnimFlags(const xEnt* ent)
     xASSERT_L(1103, ent->model != NULL && ent->model->Anim != NULL);
     return ent->model->Anim->Single->State->UserFlags;
 }
-
 inline void xEntEnable(xEnt* ent)
 {
     xBaseEnable(ent);
@@ -394,6 +391,7 @@ inline void xEntSetMagnetic(xEnt* ent, bool bSet)
     else
         ent->moreFlags &= (U16)~k_MORE_FLAGS_MAGNETIC;
 }
+
 extern S32 xent_entent;
 #if DEBUG || RELEASE
 extern S32 xent_nqcrejects;
@@ -403,10 +401,12 @@ extern S32 gEnt_ShowVertex;
 extern S32 gEnt_ActiveModel;
 extern xVec3 gEnt_ShowBoneLoc;
 extern xVec3 gEnt_ShowVertexLoc;
+
 void on_select_debug_me(const tweak_info& info);
 void on_change_active_model(const tweak_info& info);
 void on_change_show_vertex(const tweak_info& info);
 #endif
+
 inline S32 xEntIsMagnetic(xEnt* ent)
 {
     return ent->moreFlags & k_MORE_FLAGS_MAGNETIC;

@@ -1090,7 +1090,6 @@ namespace
             for (; p != endp; p++) {
                 F32 ang = 2.0f * M_PI * xurand(), ca = icos(ang), sa = isin(ang);
                 F32 r = dr * xurand() + r0;
-
                 p->loc.x = r * ca + cx;
                 p->loc.y = cy;
                 p->loc.z = r * sa + cz;
@@ -1483,6 +1482,7 @@ namespace
         S32 max_emit = MAX_SPLASH_EMITTERS - splash_emitters_size;
         if (emit > max_emit) emit = max_emit;
         debug.splashes_emitted -= emit;
+
         // BUG: subtracts emit twice
         debug.splashes_emitted -= emit;
         for (S32 i = 0; i < emit; i++)

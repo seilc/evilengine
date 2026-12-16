@@ -242,6 +242,7 @@ struct xtextbox::jot
         *(U16*)&flag &= *(U16*)&a.flag;
     }
 };
+
 struct xtextbox::tag_entry
 {
     substr name;
@@ -249,11 +250,13 @@ struct xtextbox::tag_entry
     substr* args;
     size_t args_size;
 };
+
 struct xtextbox::tag_entry_list
 {
     const tag_entry* entries;
     size_t size;
 };
+
 struct xtextbox::jot_line
 {
     basic_rect<F32> bounds;
@@ -262,21 +265,26 @@ struct xtextbox::jot_line
     size_t last;
     bool page_break;
 };
+
 #if RAT || ROTU
 #define JOT_BLOCK_SIZE 16 // GUESSED NAME
+
 struct xtextbox::jot_block
 {
     jot jots[JOT_BLOCK_SIZE];
     jot_block* next_block;
     bool used;
 };
+
 #define JOT_LINE_BLOCK_SIZE 4 // GUESSED NAME
+
 struct xtextbox::jot_line_block
 {
     jot_line jot_lines[JOT_LINE_BLOCK_SIZE];
     jot_line_block* next_block;
     bool used;
 };
+
 struct xtextbox::context_buffer_block
 {
     U8 context_buffer[64];
@@ -285,9 +293,11 @@ struct xtextbox::context_buffer_block
     bool used;
 };
 #endif
+
 class xtextbox::layout
 {
     friend class xtextbox;
+
     xtextbox tb;
 #if RAT || ROTU
     jot_block* first_jot_block;
@@ -309,6 +319,7 @@ class xtextbox::layout
 #endif
     U16 dynamics[64];
     size_t dynamics_size;
+
 public:
 #if RAT || ROTU
     jot& get_jot(size_t index) const;
@@ -338,6 +349,7 @@ public:
     void render(const xtextbox& ctb, S32 begin_jot, S32 end_jot);
     F32 yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) const;
     bool changed(const xtextbox& ctb);
+
     size_t jots_size() const { return _jots_size; }
 #if RAT || ROTU
     bool has_data() { return first_jot_block != NULL || first_line_block != NULL || first_context_buffer != NULL; }

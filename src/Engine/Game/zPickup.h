@@ -93,6 +93,7 @@ public:
         U32 typeHash;
         xVec3 pos;
     };
+
     static void SceneSetup();
     static void SceneExit();
     static void ResetAll();
@@ -110,6 +111,7 @@ public:
     static bool DistanceCull(xVec3& pos, F32& distanceFadeAlpha);
     static zPickup* PickupsBegin();
     static zPickup* PickupsEnd();
+
     bool Init(InstanceAsset& asset_);
     void Reset();
 #if RAT

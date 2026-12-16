@@ -90,7 +90,6 @@ public:
     }
 
     zNPCBaseIN2* get_data() { return npc_data; }
-
     zNPCBaseIN2* surrender_data()
     {
         zNPCBaseIN2* old_data = npc_data;
