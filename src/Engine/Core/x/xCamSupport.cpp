@@ -458,14 +458,16 @@ void xCamSupportPath::debug_render()
 }
 #endif
 
+#if RAT || ROTU
 xCamSupportLOSBar::config xCamSupportLOSBar::cfg;
+#endif
 
 namespace {
 
 namespace losbar_tweak {
 
 xTWEAKABLE bool enable_collision = true;
-#if RAT
+#if !ROTU
 xTWEAKABLE bool enable_coll_entity = true;
 #else
 xTWEAKABLE bool enable_coll_entity = false;
@@ -492,7 +494,11 @@ struct ent_cache_entry
     xEnt* ent;
 };
 
+#if RAT || ROTU
 #define MAX_ENT_CACHE_SIZE 256 // GUESSED NAME
+#else
+#define MAX_ENT_CACHE_SIZE 128 // GUESSED NAME
+#endif
 
 ent_cache_entry ent_cache[MAX_ENT_CACHE_SIZE];
 S32 ent_cache_size;
@@ -686,7 +692,11 @@ bool capsule_hits_scene(const xCapsule& cap, xCollis& coll)
 
 bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3& end, F32 radius)
 {
+#if RAT || ROTU
     xSweptSpherePrepare(&sws, &start, &end, radius, 0);
+#else
+    xSweptSpherePrepare(&sws, &start, &end, radius);
+#endif
 
     xSweptSphereToEnv(&sws, ((xScene*)xglobals->sceneCur)->env);
     if (sws.curdist <= 0.0f) {
@@ -715,7 +725,11 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
             continue;
         }
         xModelInstance& model = *ent.camcollModel;
+#if RAT || ROTU
         if (!xSweptSphereToModel(&sws, model.Data, model.Mat, false)) {
+#else
+        if (!xSweptSphereToModel(&sws, model.Data, model.Mat)) {
+#endif
             continue;
         }
         if (sws.curdist <= 0.0f)
@@ -810,7 +824,9 @@ void xCamSupportLOSBar::precollide()
     F32 yupper = origin.y + cfg.rail_ymax + rupper;
     F32 ycenter = 0.5f * (ylower + yupper);
 
+#if RAT || ROTU
     ent_cache_size = 0;
+#endif
     if (losbar_tweak::enable_coll_entity) {
         xBound bound;
         bound.type = k_XBOUNDTYPE_SPHERE;
@@ -818,6 +834,9 @@ void xCamSupportLOSBar::precollide()
         bound.sph.r = cfg.pivot_bar_radius + (yupper - ycenter);
         xQuickCullForBound(&bound.qcd, &bound);
 
+#if !RAT && !ROTU
+        ent_cache_size = 0;
+#endif
         cache_entity_callback cb(bound.sph.center, bound.sph.r);
         xGridCheckBound(colls_grid, bound, bound.qcd, cb);
         xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
@@ -936,8 +955,13 @@ bool xCamSupportLOSBar::collide_pivot()
                 xASSERT_L(1254, start_s < end_s);
                 F32 s = 0.5f * (start_s + end_s);
                 xCapsule cap;
+#if RAT || ROTU
                 cap.start.Lerp(from_cap.start, to_cap.start, s);
                 cap.end.Lerp(from_cap.end, to_cap.end, s);
+#else
+                cap.start = from_cap.start * (1.0f - s) + to_cap.start * s;
+                cap.end = from_cap.end * (1.0f - s) + to_cap.end * s;
+#endif
                 cap.r = cfg.pivot_bar_radius;
                 if (!capsule_hits_scene(cap, coll))
                     start_s = s;
@@ -1018,7 +1042,11 @@ bool xCamSupportLOSBar::collide_pivot()
         }
 
         F32 depen_mul = 1.0f - from_cap.r / from_dist;
+#if RAT || ROTU
         xVec3 depen; depen.Scale(from_tohit, depen_mul);
+#else
+        xVec3 depen = from_tohit * depen_mul;
+#endif
         from_cap.start += depen;
         from_cap.end += depen;
 
@@ -1119,7 +1147,13 @@ bool xCamSupportLOSBar::collide_compress()
     if (dist < 0.0f) {
         dist = 0.0f;
     }
+#if RAT || ROTU
     stern_loc.AddScale(start, sws.dir, dist);
+#elif IN_JUL19
+    xVec3AddScaleMacro(&stern_loc, &start, &sws.basis.xm.at, dist);
+#else
+    xVec3AddScaled(stern_loc, start, sws.dir, dist);
+#endif
 
     return true;
 }

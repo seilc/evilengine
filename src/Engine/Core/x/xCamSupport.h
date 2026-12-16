@@ -104,7 +104,11 @@ public:
         F32 compress_dist_min;
     };
 
+#if RAT || ROTU
     static config cfg;
+#else
+    config cfg;
+#endif
 
     xVec3 origin;
     xVec3 last_origin;
