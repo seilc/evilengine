@@ -778,6 +778,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/gc/iDebugLink.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/iDraw.cpp"),
             GameObject(Matching, "Engine/Core/gc/iEnv.cpp"),
+            GameObject(Matching, "Engine/Core/gc/iException.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/iFile.cpp"),
             GameObject(Matching, "Engine/Core/gc/iFMV.cpp"),
             GameObject(Matching, "Engine/Core/gc/iFX.cpp"),
