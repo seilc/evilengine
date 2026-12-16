@@ -23,18 +23,32 @@ struct zCutsceneHack
 {
     char* cinname;
     char* modelname;
+#if RAT || ROTU
     U32 flags;
+#else
+    U32 noshadow;
+#endif
+#if IN_JUL19
+    U32 alphaBits;
+#else
     U32 numPipes;
+#endif
     RpAtomicCallBackRender renderCB;
+#if !IN_JUL19
     xModelPipe pipe[8];
+#if RAT || ROTU
     xVec3 scale;
+#endif
     void* dataPtr;
     U32 numAtomics;
     void* morph_dataPtr[8];
     void* atomic_dataPtr[8];
     U32 atomic_Idx[8];
+#endif
+#if RAT || ROTU
     U32 cinnameID;
     U32 modelnameID;
+#endif
 };
 
 struct xScene;

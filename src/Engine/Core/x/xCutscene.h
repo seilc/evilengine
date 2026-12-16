@@ -82,7 +82,11 @@ struct xCutsceneModelHack
 struct XCSNNosey
 {
     virtual void CanRenderNow() {}
+#if IN_JUL19
+    virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32) {}
+#else
     virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32, U32&) {}
+#endif
 
     void* userdata;
     S32 flg_nosey;
@@ -122,18 +126,26 @@ struct xCutscene
     xSndHandle SndHandle[2];
     U32 SubTitlesID;
     XCSNNosey* cb_nosey;
+#if !IN_JUL19
     xCutsceneModelHack* ModelHack;
+#endif
     bool started;
+#if !IN_JUL19
     bool useDefaultTrack;
     U32 useDefaultTrackID;
+#endif
 
     void NoseySet(XCSNNosey* noz) { cb_nosey = noz; }
     void NoseyClear() { NoseySet(NULL); }
 };
 
+#if IN_JUL19
+void xCutscene_Init(void* toc);
+#else
 void xCutscene_InitBegin();
 void xCutscene_InitTOC(void* toc);
 void xCutscene_InitEnd();
+#endif
 xCutscene* xCutscene_Create(U32 csnID, U32 subtitlesID);
 S32 xCutscene_Destroy(xCutscene* csn);
 S32 xCutscene_LoadStart(xCutscene* csn);

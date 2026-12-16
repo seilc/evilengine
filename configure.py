@@ -823,7 +823,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xCollideSweptSphere.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xColor.cpp"),
             GameObject(Matching, "Engine/Core/x/xCounter.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xCutscene.cpp"),
+            GameObject(Matching, "Engine/Core/x/xCutscene.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebug.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebugGraph.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebugLink.cpp", sym="on"),
