@@ -913,7 +913,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSurface.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xTextAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xTextureManager.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xTimer.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xTimer.cpp"),
             GameObject(Matching, "Engine/Core/x/xTimestamp.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xTransient.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xTRC.cpp"),

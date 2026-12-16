@@ -7,6 +7,10 @@
 #include "zBase.h"
 #include "zEvent.h"
 #include "zHashes.h"
+#if INCREDIBLES
+#include "zGlobals.h"
+#include "zTalkBox.h"
+#endif
 
 static U32 sPauseTimerHash[] = {
     HASH_PAUSE_TIMER00, HASH_PAUSE_TIMER09,
@@ -129,7 +133,9 @@ void xTimerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U
         }
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         xTimerReset(t);
         break;
     case eEventExpired:
@@ -154,6 +160,11 @@ void xTimerUpdate(xBase* to, xScene* sc, F32 dt)
     xASSERT_L(307, t->baseType == eBaseTypeTimer);
 
     if (t->state == 1) {
+#if INCREDIBLES
+        if ((t->flags & 0x1) && globals.player.ControlOff && ztalkbox::get_active()) {
+            return;
+        }
+#endif
         t->secondsLeft -= dt;
         if (t->secondsLeft <= 0.0f) {
             zEntEvent(t, t, eEventExpired);
