@@ -54,7 +54,7 @@ struct xPulseGlareMgr
 {
     void init();
     S32 get_next_idx();
-    xPulseGlare& get(U32 i); // UNUSED
+    xPulseGlare& get(U32 i);
     void update(F32 dt);
     void render(const xMat4x3& mat);
 
@@ -120,7 +120,6 @@ namespace {
         g.angle = (F32)((S32)g.angle % 360);
     }
 
-    // UNUSED (code from Incredibles GC)
     RwRaster* raster_pulse_glare(U32 id)
     {
         RwTexture* texture = NULL;
@@ -138,7 +137,11 @@ namespace {
 
         xVec3 g_pos = g->pos;
         if (g->flags & 0x20) {
+#if RAT || ROTU
             g_pos.AddScale(g->dir, g->scale_dir);
+#else
+            g_pos += g->dir * g->scale_dir;
+#endif
         }
 
         xVec3Normalize(&h, &h);
@@ -212,7 +215,14 @@ namespace {
                             255.0f * g->col.alpha);
         vert++;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)g->raster);
+#if IN_JUL19
+        if (RwIm3DTransform(sStripVert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+            RwIm3DEnd();
+        }
+#else
         xIMRenderLegacy(sStripVert, 4, NULL, rwPRIMTYPETRISTRIP);
+#endif
     }
 
 }
@@ -236,7 +246,6 @@ S32 xPulseGlareMgr::get_next_idx()
     return -1;
 }
 
-// UNUSED (code from RotU GC, Incredibles GC)
 xPulseGlare& xPulseGlareMgr::get(U32 i)
 {
     xASSERT(!(i < 0 || i >= zMAX_PULSE_GLARES ));
@@ -259,7 +268,6 @@ void xPulseGlareMgr::render(const xMat4x3& mat)
     }
 }
 
-// UNUSED (code from RotU GC)
 S32 xScrFX_PulseGlaresAdd(RwRaster* raster)
 {
     S32 idx = -1;
@@ -273,7 +281,6 @@ S32 xScrFX_PulseGlaresAdd(RwRaster* raster)
     return idx;
 }
 
-// UNUSED (code from Incredibles GC)
 S32 xScrFX_PulseGlaresAdd(U32 glareID)
 {
     S32 idx = -1;
@@ -302,7 +309,6 @@ void xScrFX_PulseGlaresReset()
     glare_mgr.init();
 }
 
-// UNUSED (code from RotU GC, Incredibles GC)
 void xScrFX_PulseGlaresUpdatePos(S32 idx, xVec3* pos)
 {
     xASSERT(idx > -1);
@@ -311,7 +317,6 @@ void xScrFX_PulseGlaresUpdatePos(S32 idx, xVec3* pos)
     g.pos = *pos;
 }
 
-// UNUSED (code from Incredibles GC)
 void xScrFX_PulseGlaresUpdateDir(S32 idx, xVec3* dir)
 {
     xASSERT(idx > -1);
@@ -320,7 +325,6 @@ void xScrFX_PulseGlaresUpdateDir(S32 idx, xVec3* dir)
     g.dir = *dir;
 }
 
-// UNUSED (code from RotU GC, Incredibles GC)
 void xScrFX_PulseGlaresUpdateSize(S32 idx, F32 size)
 {
     xASSERT(idx > -1);
@@ -329,7 +333,6 @@ void xScrFX_PulseGlaresUpdateSize(S32 idx, F32 size)
     g.size = size;
 }
 
-// UNUSED (code from Incredibles GC)
 void xScrFX_PulseGlaresSetScale(S32 idx, F32 scale)
 {
     xASSERT(idx > -1);
@@ -338,7 +341,6 @@ void xScrFX_PulseGlaresSetScale(S32 idx, F32 scale)
     g.scale_dir = scale;
 }
 
-// UNUSED (code from RotU GC, Incredibles GC)
 void xScrFX_PulseGlaresSetLifetime(S32 idx, F32 lifetime)
 {
     xASSERT(idx > -1);
@@ -347,7 +349,6 @@ void xScrFX_PulseGlaresSetLifetime(S32 idx, F32 lifetime)
     g.lifetime = lifetime;
 }
 
-// UNUSED (code from RotU GC, Incredibles GC)
 void xScrFX_PulseGlaresSetFlag(S32 idx, S32 flag, bool reverse)
 {
     xASSERT(idx > -1);
@@ -358,4 +359,12 @@ void xScrFX_PulseGlaresSetFlag(S32 idx, S32 flag, bool reverse)
     } else {
         g.flags &= ~flag;
     }
+}
+
+bool xScrFX_PulseGlaresCheckFlag(S32 idx, S32 flag)
+{
+    xASSERT(idx > -1);
+    xASSERT(flag > 0);
+    xPulseGlare& g = glare_mgr.get(idx);
+    return g.flags & flag ? true : false;
 }
