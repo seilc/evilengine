@@ -216,9 +216,52 @@ void xHierarchyBoundDraw(const xHierarchyBound* bound, U8 mR, U8 mG, U8 mB, U8 m
     }
 }
 
-bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData, S8* subsphere, bool skipMasterCheck)
+DECOMP_FORCEACTIVE(&xIsect::operator=)
+
+bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16* boundUserData, xIsect* isect, S8* subsphere)
 {
+    xIsect localIsect;
+
+    iSphereIsectRay(&bound->master, testRay, &localIsect);
+
+    if (localIsect.penned > 0.0f) {
+        return false;
+    }
+
+    for (U32 i = 0; i < bound->count; i++) {
+        iSphereIsectRay(&bound->nodes[i].sphere, testRay, &localIsect);
+
+        if (localIsect.penned <= 0.0f) {
+            if (boundUserData) {
+                *boundUserData = bound->nodes[i].userData;
+            }
+
+            if (isect) {
+                *isect = localIsect;
+            }
+
+            if (subsphere) {
+                *subsphere = i;
+            }
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+#if RAT || ROTU
+bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData, S8* subsphere, bool skipMasterCheck)
+#else
+bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData, S8* subsphere)
+#endif
+{
+#if RAT || ROTU
     if (!skipMasterCheck && !xSweptSphereToSphere(sphere, &bound->master))
+#else
+    if (!xSweptSphereToSphere(sphere, &bound->master))
+#endif
         return false;
 
     xSweptSphereResetCollision(sphere);
