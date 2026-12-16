@@ -1105,7 +1105,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zAnimCache.cpp"),
             GameObject(Matching, "Engine/Game/zAnimCustom.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zAnimList.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zAssetTypes.cpp"),
+            GameObject(Matching, "Engine/Game/zAssetTypes.cpp"),
             GameObject(Matching, "Engine/Game/zAsync.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zBase.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zBehavior.cpp", sym="on"),

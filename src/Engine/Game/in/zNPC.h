@@ -4,6 +4,7 @@
 #include "xEnt.h"
 #include "xFactory.h"
 #include "xMovePoint.h"
+#include "zAnimFx.h"
 
 #include <stdio.h>
 
@@ -24,12 +25,6 @@ struct xEntNPCAssetIN : xEntNPCAsset
 {
     U32 navigation_mesh_id;
     U32 settings;
-};
-
-struct zAnimFxSoundGroup
-{
-    U32 ID;
-    U8 count;
 };
 
 namespace zNPC

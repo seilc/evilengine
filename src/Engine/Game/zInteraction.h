@@ -427,6 +427,7 @@ void zLaunch_SceneInit(zScene* zsc);
 void zLaunch_SceneReset(zScene* zsc);
 #if INCREDIBLES
 void zLaunch_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+xAnimTable* zLaunch_CreateAnimTable();
 void zLift_Init(xBase& data, xDynAsset& asset, size_t asset_size);
 void zTurn_Init(xBase& data, xDynAsset& asset, size_t asset_size);
 #endif
