@@ -177,6 +177,12 @@ private:
 };
 #endif
 
+#if IN_JUL19
+#define xHeapState xHeapState_tag // ALIAS (evilengine)
+#define xMemHeap xMemHeap_tag // ALIAS (evilengine)
+#define xMemBlkInfo xMemBlkInfo_tag // ALIAS (evilengine)
+#endif
+
 struct xHeapState
 {
     U32 curr;
@@ -184,7 +190,9 @@ struct xHeapState
     U16 pad;
     U32 used;
     U32 wasted;
+#if !IN_JUL19
     xMemFreeLink* free_funcs;
+#endif
 #if DEBUG || RELEASE
     xMemMgrUsageTracker memoryUsed;
 #endif
