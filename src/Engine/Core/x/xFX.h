@@ -28,7 +28,9 @@ struct xFXRing
     U8 u_repeat;
     U8 v_repeat;
     xFXRing** parent;
+#if !IN_JUL19
     RwRaster* rast_ring;
+#endif
 };
 
 extern RpAtomicCallBackRender gAtomicRenderCallBack;

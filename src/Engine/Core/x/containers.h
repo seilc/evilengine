@@ -478,7 +478,7 @@ class tier_queue_allocator
 public:
     enum { MAX_BLOCKS = 32, FLAG_TAKEN = (1<<0) };
 
-    void init(size_t unit_size, size_t block_size, size_t max_blocks, U32 memtag)
+    void init(size_t unit_size, size_t block_size, size_t max_blocks xMEMTAG(, U32 memtag))
     {
         xASSERT_L(778, (unit_size > 0) && (block_size > 0) && (max_blocks > 0) && (max_blocks <= MAX_BLOCKS));
 
@@ -494,7 +494,7 @@ public:
 
         U8 arrayTempAllocs[31];
         for (S32 i = 0; i < MAX_BLOCKS-1; i++) {
-            arrayTempAllocs[i] = alloc_block(memtag);
+            arrayTempAllocs[i] = alloc_block(xMEMTAG(memtag));
         }
         for (S32 i = 0; i < MAX_BLOCKS-1; i++) {
             free_block(arrayTempAllocs[i]);
@@ -531,7 +531,7 @@ public:
 #endif
     }
 
-    U8 alloc_block(U32 memtag)
+    U8 alloc_block(xMEMTAG(U32 memtag))
     {
         xASSERT_L(832, valid());
         xASSERT_L(833, !full());
@@ -541,7 +541,7 @@ public:
         head = block.next;
         blocks[block.prev].next = block.next;
         blocks[block.next].prev = block.prev;
-        if (!block.data) block.data = alloc_block_data(memtag);
+        if (!block.data) block.data = alloc_block_data(xMEMTAG(memtag));
 
 #if DEBUG
         xASSERT_L(841, size < _max_blocks);
@@ -597,7 +597,7 @@ private:
         return power;
     }
 
-    void* alloc_block_data(U32 memtag) const
+    void* alloc_block_data(xMEMTAG(U32 memtag)) const
     {
         void* data = xMEMALLOC_L(_block_size * _unit_size, 0, memtag, 0, 912);
         xASSERT_L(913, data != 0);
@@ -667,7 +667,7 @@ public:
             alloc->free_block(blocks[i]);
         first = _size = 0;
     }
-    void push_front(U32 memtag)
+    void push_front(xMEMTAG(U32 memtag))
     {
         xASSERT_L(1002, !front_full());
         _size++;
@@ -675,7 +675,7 @@ public:
         first = wrap_index(first-1);
         if (!alloc->mod_block_size(oldfirst)) {
             size_t block_index = get_block(first);
-            blocks[block_index] = alloc->alloc_block(memtag);
+            blocks[block_index] = alloc->alloc_block(xMEMTAG(memtag));
         }
     }
 

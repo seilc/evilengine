@@ -26,6 +26,9 @@
 #if ROTU
 #include "xSpacePartitionTree.h"
 #endif
+#if !RAT && !ROTU
+#include "zMain.h"
+#endif
 
 #include "decomp.h"
 
@@ -108,7 +111,9 @@ void xFXInit()
 
         xFXanimUVCreate();
 
+#if !IN_JUL19
         xFXRingInit();
+#endif
 
 #if DEBUG || RELEASE
         xTWEAK("FX|Aura Requests", &sAuraRequests, 0, 1000, NULL, NULL, 0);
@@ -129,6 +134,7 @@ inline RwRaster* xFXRingFindRWRaster(U32 aid_texture)
     return rast;
 }
 
+#if !IN_JUL19
 inline void xFXRingInit()
 {
     for (S32 i = 0; i < MAX_RINGS; i++) {
@@ -137,6 +143,7 @@ inline void xFXRingInit()
         ringdata->rast_ring = xFXRingFindRWRaster(ringdata->texture);
     }
 }
+#endif
 
 static void DrawRing(xFXRing* m); // UNUSED
 
@@ -175,7 +182,9 @@ xFXRing* xFXRingCreate(const xVec3* pos, const xFXRing* params)
     for (S32 i = 0; i < MAX_RINGS; i++, ring++) {
         if (ring->time <= 0.0f) {
             memcpy(ring, params, sizeof(xFXRing));
+#if !IN_JUL19
             ring->rast_ring = xFXRingFindRWRaster(ring->texture);
+#endif
             ring->time = 0.001f;
             ring->pos = *pos;
             ring->ring_radius_delta *= 1.0f / ring->lifetime;
@@ -566,9 +575,15 @@ void xFXanimUV2PSetTexture(RwTexture* texture)
 }
 
 static RwMatrix gFXUVs[2];
+#if IN_JUL19
+static RxPipeline* oldPipe;
+#endif
 
 RpAtomic* xFXanimUVAtomicSetup(RpAtomic* atomic, bool dualPass)
 {
+#if IN_JUL19
+    oldPipe = atomic->pipeline;
+#endif
     if (atomic) {
         RpGeometry* geom = RpAtomicGetGeometry(atomic);
         if (geom) {
@@ -616,9 +631,11 @@ RpAtomic* xFXanimUVAtomicSetup(RpAtomic* atomic, bool dualPass)
                         RpMatFXMaterialSetUVTransformMatrices(material, &gFXUVs[0], &gFXUVs[1]);
                     } else {
                         if (RpMatFXMaterialGetEffects(material) != rpMATFXEFFECTUVTRANSFORM) {
+#if RAT || ROTU
                             char text[256];
                             sprintf(text, "The model %s has single pass UV animation info. but it is not specified with the UVANIM flag in pipespec. To fix the problem add MATFX=UVANIM to the model's pipespec.", xSTAssetNameFromPointer(atomic));
                             xFAIL_ONCE_L(1660, "%s", text);
+#endif
                             return NULL;
                         }
 
@@ -753,7 +770,7 @@ void xFXRibbon::insert(const xVec3& loc, const xVec3& norm, F32 scale, F32 alpha
     }
     while (act->joints.front_full() && !act->joints.empty()) act->joints.pop_back();
     if (act->joints.front_full()) return;
-    act->joints.push_front(eMemMgrTag_FXRibbon);
+    act->joints.push_front(xMEMTAG(eMemMgrTag_FXRibbon));
     joint_data& joint = act->joints.front();
     joint.flags = flags & 0x1;
     joint.loc = loc;
@@ -924,16 +941,24 @@ void xFXRibbon::refresh_joint(joint_data& joint, const joint_iterator& it)
     } else {
         p[1] = &(it + 1)->loc;
     }
+#if RAT || ROTU
     xVec3 offset;
     offset.Sub(*p[0], *p[1]);
+#else
+    xVec3 offset = *p[0] - *p[1];
+#endif
     F32 mag2 = offset.length2();
     if (xfeq0(mag2)) {
         joint.norm.x = icos(joint.orient);
         joint.norm.y = isin(joint.orient);
         joint.norm.z = 0.0f;
     } else {
+#if RAT || ROTU
         xVec3 dir;
         dir.Scale(offset, 1.0f / xsqrt(mag2));
+#else
+        xVec3 dir = offset * (1.0f / xsqrt(mag2));
+#endif
         get_normal(joint.norm, dir, joint.orient);
     }
 }
@@ -1035,7 +1060,13 @@ void xFXRibbon::render_strip(RwIm3DVertex* verts, joint_iterator first, size_t s
     }
     }
 
+#if IN_JUL19
+    RwIm3DTransform(verts, v - verts, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+    RwIm3DEnd();
+#else
     xIMRenderLegacy(verts, v - verts, NULL, rwPRIMTYPETRISTRIP);
+#endif
 }
 
 void xFXRibbon::copy_parameters(xFXRibbon* ribbon) const
@@ -1325,7 +1356,11 @@ void xFXRibbon::create_test_curve(S32 size)
 
 void xFXRibbon::move_spiral_to_player()
 {
+#if RAT || ROTU
     const xMat4x3& mat = *(xMat4x3*)CURPLAYERS[0]->model->Mat;
+#else
+    const xMat4x3& mat = *(xMat4x3*)ZPLAYER->model->Mat;
+#endif
     debug->spiral.center.Add(mat.pos, debug->spiral.offset);
 }
 
@@ -1396,7 +1431,7 @@ void xFXRibbon::on_change_texture(const tweak_info& info)
 
 void xFXRibbon::scene_enter()
 {
-    joint_alloc.init(sizeof(joint_data), 32, 32, eMemMgrTag_FXRibbon);
+    joint_alloc.init(sizeof(joint_data), 32, 32 xMEMTAG(, eMemMgrTag_FXRibbon));
 
     activities_used = 0;
 
@@ -1425,18 +1460,33 @@ void xFXRibbon::render_all()
 
     sort_active_ribbons();
 
+#if RAT || ROTU
     zRenderState(eRenderStateRibbon);
+#else
+    zRenderState(SDRS_Ribbon);
+#endif
     RwRaster* raster = (RwRaster*)-1;
     U32 blend_src = rwBLENDSRCALPHA, blend_dst = rwBLENDINVSRCALPHA;
     activity_data** act = activities;
     activity_data** end_act = act + activities_used;
     for (; act != end_act; act++) {
         xFXRibbon* ribbon = (*act)->owner;
+#if RAT || ROTU
         if (ribbon->cfg->blend_dst != blend_dst || ribbon->cfg->blend_src != blend_src) {
             blend_src = ribbon->cfg->blend_src;
             blend_dst = ribbon->cfg->blend_dst;
             xRenderStateBlendModesSet((RwBlendFunction)blend_src, (RwBlendFunction)blend_dst);
         }
+#else
+        if (ribbon->cfg->blend_src != blend_src) {
+            blend_src = ribbon->cfg->blend_src;
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)blend_src);
+        }
+        if (ribbon->cfg->blend_dst != blend_dst) {
+            blend_dst = ribbon->cfg->blend_dst;
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)blend_dst);
+        }
+#endif
         if (ribbon->cfg->raster != raster) {
             raster = ribbon->cfg->raster;
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
@@ -1444,9 +1494,18 @@ void xFXRibbon::render_all()
         ribbon->render();
     }
 
+#if RAT || ROTU
     if (blend_src != rwBLENDSRCALPHA || blend_dst != rwBLENDINVSRCALPHA) {
         xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
     }
+#else
+    if (blend_src != rwBLENDSRCALPHA) {
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    }
+    if (blend_dst != rwBLENDINVSRCALPHA) {
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    }
+#endif
 
     xFXHighDynamicRangeBrighten(false);
 }
