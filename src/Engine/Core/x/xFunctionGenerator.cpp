@@ -149,7 +149,9 @@ void xFunctionGenerator::HandleEvent(xBase*, U32 toEvent, const F32* toParam, xB
         xBaseDisable(this);
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         Reset();
         break;
     case eEventStart:
