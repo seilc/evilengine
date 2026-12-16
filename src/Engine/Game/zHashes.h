@@ -90,6 +90,7 @@
 #define HASH_ConstB                             0x48E48E7B // xStrHash("ConstB")
 #define HASH_ControlOverlay                     0x6A5F1A0B // xStrHash("ControlOverlay")
 #define HASH_Cosine                             0x498D7119 // xStrHash("Cosine")
+#define HASH_da_ball_bind_MINF                  0x875C3617 // xStrHash("da_ball_bind.MINF")
 #define HASH_dash_norm_bind_dff                 0x9C407FF9 // xStrHash("dash_norm_bind.dff")
 #define HASH_db03_path_a                        0x923EE315 // xStrHash("db03_path_a")
 #define HASH_db03_path_b                        0x923EE316 // xStrHash("db03_path_b")
