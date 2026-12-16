@@ -893,7 +893,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xParSys.cpp"),
             GameObject(Matching, "Engine/Core/x/xParticleBatch.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xPartition.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xpkrsvc.cpp"),
+            GameObject(Matching, "Engine/Core/x/xpkrsvc.cpp"),
             GameObject(Matching, "Engine/Core/x/xProjectedTexture.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xPtankPool.cpp"),
             GameObject(Matching, "Engine/Core/x/xQuickCull.cpp"),

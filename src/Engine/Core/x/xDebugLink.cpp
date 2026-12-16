@@ -75,7 +75,7 @@ eError xDebugLink::UpdateSceneObject(char* receivedBuffer)
             assetNode = xSTFindAssetNode(mAssetToUpdate, NULL);
 
             xDebugLinkPrintf("Allocating memory...\n");
-            tempAllocation = (char*)PKR_getmem('ASET', assetNode->d_size, assetNode->aid, 64, eMemMgrTag_Packer);
+            tempAllocation = (char*)PKR_getmem('ASET', assetNode->d_size, assetNode->aid, 64 xMEMTAG(, eMemMgrTag_Packer));
             if (tempAllocation) {
                 xDebugLinkPrintf("Orginial x_size and d_size = [ %d %d ]...\n", assetNode->x_size, assetNode->d_size);
                 oldAsset = assetNode->memloc;

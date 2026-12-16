@@ -180,8 +180,8 @@ inline en_pkrfindmyass PKRFindMyAsset(st_PACKER_READ_DATA*, PKRAssetTOCInfo*, co
 PKRAssetType* PKR_type2typeref(U32 type, PKRAssetType* typelist);
 void PKR_alloc_chkidx();
 
-void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, U32 memtag);
-void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, U32 memtag, S32 isTemp, char** memtru);
+void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align xMEMTAG(, U32 memtag));
+void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, xMEMTAG(U32 memtag,) S32 isTemp, char** memtru);
 void PKR_relmem(U32 id, S32 blksize, void* memptr, U32 aid, S32 isTemp);
 
 struct st_PACKER_LTOC_NODE;
