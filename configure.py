@@ -1171,7 +1171,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zGoo.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGrapple.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGrass.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGrid.cpp"),
+            GameObject(Matching, "Engine/Game/zGrid.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHangable.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHitParameters.cpp"),
             GameObject(Matching, "Engine/Game/zHud.cpp", sym="on" if GAME == "RAT" else None),

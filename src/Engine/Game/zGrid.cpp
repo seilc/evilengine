@@ -18,6 +18,11 @@ xGrid npcs_grid;
 xGrid grabbable_grid;
 static S32 zGridInitted;
 
+#if IN_JUL19
+inline void hack_flag_shadows(zScene*)
+{
+}
+#else
 static U32 special_models[] = {
     HASH_console_boomerang_monitor_glowcard_rs,
     0x0FD1D253,
@@ -99,6 +104,7 @@ static void hack_flag_shadows(zScene* s)
         }
     }
 }
+#endif
 
 void zGridReset(zScene* s)
 {
@@ -185,9 +191,15 @@ void zGridUpdateEnt(xEnt* ent)
 
     bool oversize = false;
     xGrid* grid = ent->gridb.grid;
+#if RAT || ROTU
     if ((ent->chkby &
          (k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_INHIBIT | k_XENT_COLLTYPE_UNK_0x80)) ||
         ent->baseType == eBaseTypePickup || zReactiveIsReactive(*ent)) {
+#else
+    if ((ent->chkby &
+         (k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_UNK_0x80)) ||
+        ent->baseType == eBaseTypePickup || zReactiveIsReactive(*ent)) {
+#endif
         if (grid) {
             if (!oversize) {
                 xGridUpdate(grid, ent);
