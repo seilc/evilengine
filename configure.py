@@ -1223,7 +1223,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zParCmd.cpp"),
             GameObject(Matching, "Engine/Game/zParEmitter.cpp"),
             GameObject(Matching, "Engine/Game/zParSysSnowsplosion.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zParticleCustom.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zParticleCustom.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zParticleFXCommon.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zParticleGenerator.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zParticleLocator.cpp", sym="on"),

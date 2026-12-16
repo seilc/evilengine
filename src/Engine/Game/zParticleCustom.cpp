@@ -32,7 +32,11 @@ namespace
 
         namespace glint
         {
+#if RAT || ROTU
             xTWEAKABLE U32 texture = HASH_spark_single2_tail;
+#else
+            xTWEAKABLE U32 texture = HASH_spark_single2;
+#endif
             xTWEAKABLE F32 glow = 1.0f;
             xTWEAKABLE F32 color_red = 1.0f;
             xTWEAKABLE F32 color_green = 1.0f;
@@ -122,7 +126,9 @@ namespace
         S32 spark;
         S32 glint;
         S32 pebble;
+#if RAT || ROTU
         S32 pebble_no_coll;
+#endif
         S32 dust;
         S32 fire_smoke;
     } system_id;
@@ -183,7 +189,9 @@ namespace
         F32 age;
         F32 age_rate;
         F32 size;
+#if RAT || ROTU
         F32 yaccel;
+#endif
         xVec3 loc;
         xVec3 vel;
     };
@@ -211,7 +219,11 @@ namespace
             F32 age2 = age1 * age1;
             xVec4 loc;
             loc.x = p->loc.x + p->vel.x * age1;
+#if RAT || ROTU
             loc.y = p->loc.y + p->vel.y * age1 + p->yaccel * age2;
+#else
+            loc.y = p->loc.y + p->vel.y * age1 + -10.0f * age2;
+#endif
             loc.z = p->loc.z + p->vel.z * age1;
             loc.w = p->size;
 
@@ -242,19 +254,32 @@ F32 zParticleCustomRequestSpark(F32 amount, S32 systemID)
     return xParticleBatchRequest(systemID, amount);
 }
 
+#if RAT || ROTU
 void zParticleCustomEmitSpark(const xVec3* loc, const xVec3* vel, S32 amount, F32 life_min, F32 life_range,
                               F32 size_min, F32 size_range, F32 dt, F32 gravity, S32 systemID)
+#else
+void zParticleCustomEmitSpark(const xVec3* loc, const xVec3* vel, S32 amount, F32 life_min, F32 life_range,
+                              F32 size_min, F32 size_range, F32 dt)
+#endif
 {
+#if RAT || ROTU
     F32 yaccel = -0.5f * gravity;
+#endif
     life_range *= 1.0f / 4294967296.0f;
     size_range *= 1.0f / 4294967296.0f;
     F32 age = 0.0f;
     F32 dage = dt / amount;
+#if RAT || ROTU
     if (systemID == -1) systemID = system_id.spark;
+#endif
 
     while (amount > 0) {
         U8* mem;
+#if RAT || ROTU
         S32 have = xParticleBatchEmit(systemID, amount, &mem);
+#else
+        S32 have = xParticleBatchEmit(system_id.spark, amount, &mem);
+#endif
         if (!have)
             break;
         spark_particle* p = (spark_particle*)mem;
@@ -264,7 +289,9 @@ void zParticleCustomEmitSpark(const xVec3* loc, const xVec3* vel, S32 amount, F3
             p->size = size_min + size_range * xrand_RandomInt32();
             p->age = age;
             p->age_rate = 1.0f / life;
+#if RAT || ROTU
             p->yaccel = yaccel;
+#endif
             p->loc = *loc;
             p->vel = *vel;
             loc++;
@@ -276,10 +303,12 @@ void zParticleCustomEmitSpark(const xVec3* loc, const xVec3* vel, S32 amount, F3
     }
 }
 
+#if RAT || ROTU
 void zParticleCustomCreateSparkSystem(S32& systemID, U32 textureID, const char* debugName)
 {
     register_particle_system(systemID, PGT_POS_COLOR_SIZE, textureID, rwBLENDONE, rwBLENDONE, 8, ptank_pool::FLAG_BRIGHT, sizeof(spark_particle), update_spark_particles, debugName);
 }
+#endif
 
 namespace
 {
@@ -293,7 +322,9 @@ namespace
         F32 width;
         xVec3 loc;
         xVec3 vel;
+#if RAT || ROTU
         F32 yaccel;
+#endif
     };
 
     S32 update_glint_particles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
@@ -323,11 +354,18 @@ namespace
             if (length > p->length_clamp)
                 length = p->length_clamp;
 
+#if RAT || ROTU
             F32 Vx = p->vel.x, Vy = p->vel.y + 2.0f * p->yaccel * age1, Vz = p->vel.z;
             F32 VyAv = p->vel.y + p->yaccel * age1;
 
             F32 Vmag2 = Vx * Vx + Vy * Vy + Vz * Vz;
             F32 Uscale = length * (Vmag2 < 0.001f ? 0.0f : xinvsqrt(Vmag2));
+#else
+            F32 Vx = p->vel.x, Vy = p->vel.y, Vz = p->vel.z;
+
+            F32 Vmag2 = Vx * Vx + Vy * Vy + Vz * Vz;
+            F32 Uscale = length * (Vmag2 < EPSILON ? 0.0f : xinvsqrt(Vmag2));
+#endif
             F32 Ux = Vx * Uscale;
             F32 Uy = Vy * Uscale;
             F32 Uz = Vz * Uscale;
@@ -335,7 +373,11 @@ namespace
             F32 age2 = age1 * age1;
             xVec4 loc;
             loc.x = p->loc.x + Vx * age1 - 0.5f * Ux;
+#if RAT || ROTU
             loc.y = p->loc.y + VyAv * age1 - 0.5f * Uy;
+#else
+            loc.y = p->loc.y + Vy * age1 + -10.0f * age2 - 0.5f * Uy;
+#endif
             loc.z = p->loc.z + Vz * age1 - 0.5f * Uz;
             loc.w = 0.5f * length;
             xIF_SPHERE_VISIBLE((RwV3d&)loc, loc.w) {
@@ -350,7 +392,11 @@ namespace
 
                 F32 Rx = Vy * Az - Ay * Vz, Ry = Vz * Ax - Az * Vx, Rz = Vx * Ay - Ax * Vy;
                 F32 Rmag2 = Rx * Rx + Ry * Ry + Rz * Rz;
+#if RAT || ROTU
                 F32 Rscale = p->width * (Rmag2 < 0.001f ? 0.0f : xinvsqrt(Rmag2));
+#else
+                F32 Rscale = p->width * (Rmag2 < EPSILON ? 0.0f : xinvsqrt(Rmag2));
+#endif
 
                 pool_mat->right.assign(Rx * Rscale, Ry * Rscale, Rz * Rscale);
                 pool_mat->up.assign(Ux, Uy, Uz);
@@ -371,18 +417,28 @@ F32 zParticleCustomRequestGlint(F32 amount, S32 systemID)
     return xParticleBatchRequest(systemID, amount);
 }
 
+#if RAT || ROTU
 void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* length_vel, S32 amount, F32 life_min,
                               F32 life_range, F32 width_min, F32 width_range, F32 length_min, F32 length_range,
                               F32 length_clamp_min, F32 length_clamp_range, F32 dt, F32 gravity, S32 systemID)
+#else
+void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* length_vel, S32 amount, F32 life_min,
+                              F32 life_range, F32 width_min, F32 width_range, F32 length_min, F32 length_range,
+                              F32 length_clamp_min, F32 length_clamp_range, F32 dt)
+#endif
 {
+#if RAT || ROTU
     F32 yaccel = -0.5f * gravity;
+#endif
     life_range *= 1.0f / 4294967296.0f;
     width_range *= 1.0f / 4294967296.0f;
     length_range *= 1.0f / 4294967296.0f;
     length_clamp_range *= 1.0f / 4294967296.0f;
     F32 age = 0.0f;
     F32 dage = dt / amount;
+#if RAT || ROTU
     if (systemID == -1) systemID = system_id.glint;
+#endif
 
     while (amount > 0) {
         xFIX_NAN_ELEM_MSG_L(421, ((xVec3*)vel)->x, "NAN found in Glint velocity.  Who did this?!?");
@@ -390,7 +446,11 @@ void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* len
         xFIX_NAN_ELEM_MSG_L(423, ((xVec3*)vel)->z, "NAN found in Glint velocity.  Who did this?!?");
 
         U8* mem;
+#if RAT || ROTU
         S32 have = xParticleBatchEmit(systemID, amount, &mem);
+#else
+        S32 have = xParticleBatchEmit(system_id.glint, amount, &mem);
+#endif
         if (!have)
             break;
         glint_particle* p = (glint_particle*)mem;
@@ -400,7 +460,9 @@ void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* len
             p->width = width_min + width_range * xrand_RandomInt32();
             p->age = age;
             p->age_rate = 1.0f / life;
+#if RAT || ROTU
             p->yaccel = yaccel;
+#endif
             p->loc = *loc;
             p->vel = *vel;
             p->length_vel = *length_vel;
@@ -415,10 +477,12 @@ void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* len
     }
 }
 
+#if RAT || ROTU
 void zParticleCustomCreateGlintSystem(S32& systemID, U32 textureID, const char* debugName)
 {
     register_particle_system(systemID, PGT_COLOR_MAT, textureID, rwBLENDONE, rwBLENDONE, 8, ptank_pool::FLAG_BRIGHT, sizeof(glint_particle), update_glint_particles, debugName);
 }
+#endif
 
 namespace
 {
@@ -542,8 +606,10 @@ F32 zParticleCustomRequestPebble(F32 amount)
 void zParticleCustomEmitPebble(const xVec3* loc, const xVec3* vel, S32 amount, F32 plane_y, F32 size_min,
                                F32 size_range, F32 dt)
 {
+#if RAT || ROTU
     if (amount <= 0)
         return;
+#endif
 
     size_range *= 1.0f / 4294967296.0f;
     F32 age = 0.0f;
@@ -874,8 +940,10 @@ void zParticleCustomSceneEnter()
                              rwBLENDONE, 8, ptank_pool::FLAG_BRIGHT, sizeof(glint_particle), update_glint_particles, "glint");
     register_particle_system(system_id.pebble, PGT_POS_COLOR_SIZE, tweak::pebble::texture,
                              rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 0, ptank_pool::FLAG_ZWRITE, sizeof(pebble_particle), update_pebble_particles, "pebble");
+#if RAT || ROTU
     register_particle_system(system_id.pebble_no_coll, PGT_POS_COLOR_SIZE, tweak::pebble::texture,
                              rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 0, ptank_pool::FLAG_ZWRITE, sizeof(pebble_particle_no_coll), update_pebble_particles_no_coll, "pebble_no_coll");
+#endif
     register_particle_system(system_id.dust, PGT_POS_COLOR_SIZE_UV2, tweak::dust::texture,
                              rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 6, 0, sizeof(dust_particle), update_dust_particles, "dust");
     register_particle_system(system_id.fire_smoke, PGT_POS_COLOR_SIZE, tweak::fire_smoke::texture,
