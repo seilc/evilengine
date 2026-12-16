@@ -45,6 +45,8 @@
 #include "zNPCTypes.h"
 #endif
 
+#include "decomp.h"
+
 xTWEAKABLE F32 THROW_MAX_ANGLE = M_PI * 30.0f / 180.0f;
 xTWEAKABLE F32 SIN_THROW_MAX_ANGLE = 0.5f;
 xTWEAKABLE F32 COS_THROW_MAX_ANGLE = 0.8660254f;
@@ -682,20 +684,10 @@ void EmitRibbon(RunningThrow& thr, xVec3& currentPosition, xVec3& lastPosition)
 
 } // namespace
 
-// UNUSED: needed to match (speculative code)
-void zThrowableSystemAddTarget(const xVec3* target, U8 priority)
-{
 #if DEBUG || RELEASE
-    for (S32 i = 0; i < addedTargetsCount; i++) {
-        xASSERT(addedTargets[i].target != target);
-    }
+DECOMP_FORCEACTIVE("addedTargets[i].target != target", "addedTargetsCount < addedTargetsMaxCount",
+                   "Increase the max count for throwable added targets")
 #endif
-    xASSERT_MSG(addedTargetsCount < addedTargetsMaxCount, "Increase the max count for throwable added targets");
-
-    addedTargets[addedTargetsCount].target = target;
-    addedTargets[addedTargetsCount].priority = priority;
-    addedTargetsCount++;
-}
 
 namespace {
 

@@ -33,6 +33,8 @@
 #include "zNPCMgr.h"
 #endif
 
+#include "decomp.h"
+
 #include <stdio.h>
 
 #define MAX_INDEX 960
@@ -1316,30 +1318,10 @@ void zLaserBeam::cb_dispatch(xBase* from, xBase* to, U32 event, const F32* argf,
     e.dispatch(from, event, argf, argw, argwi);
 }
 
-// UNUSED: needed to match (speculative code)
-void zLaserBeam::renderShadow(motion_data& motionData)
-{
-    xMat4x3 mat;
-    xVec3 perpDir;
-    xBox box;
-    xVec2 radius;
-
-    xMat4x3Identity(&mat);
-    mat.pos.Average(motionData.start, motionData.end);
-
-    xVec3Cross(&perpDir, &xVec3::m_UnitAxisX, &motionData.dir);
-    perpDir.safe_normalize(xVec3::m_UnitAxisZ);
-    mat.at = perpDir;
-    xVec3Cross(&mat.right, &mat.up, &mat.at);
-
-    box.upper = motionData.start;
-    box.lower = motionData.end;
-    box.lower.y -= 10.0f;
-
-    radius.x = asset->beam.thickness;
-    radius.y = motionData.dist * 0.5f;
-    simpleShadowDecal.CastDecalBox(&mat, 1.0f, radius, box, true, true);
-}
+DECOMP_FORCEBLOCK((xVec3* v, const xVec3& a) {
+    v->Average(a, a);
+})
+DECOMP_FORCEFLOAT(10.0f)
 
 #if DEBUG || RELEASE
 namespace {

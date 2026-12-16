@@ -2065,67 +2065,14 @@ namespace
 #endif
 
 #if DEBUG || RELEASE
-    // UNUSED: needed to match (speculative code)
-    void render_subset(U32 owner)
-    {
-        if (!decals_sorted) {
-            decals_sorted = true;
-            for (S32 i = 0; i < decals_used; i++) {
-                render_list[i] = &decals[i];
-            }
-            qsort(render_list, decals_used, sizeof(decal_instance*), compare_decals);
-        }
+    void render_subset(U32 owner); // UNUSED
 
-        begin_render();
-
-        decal_instance* decal;
-        decal_instance** it = render_list;
-        decal_instance** const end = it + decals_used;
-        while (it != end) {
-            decal = *it;
-            if (decal->type != DECAL_TYPE_ATOMIC) {
-                break;
-            }
-
-            if (decal->ec.owner == owner && !check_driver_hidden(*decal)) {
-                xRenderStateBlendAndZModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1], FALSE, TRUE);
-                render_decal_atomic(*decal);
-            }
-
-            it++;
-        }
-
-        begin_render_immediate();
-
-        RwTexture* texture = NULL;
-        const xMat4x3* driver = NULL;
-        const decal_instance* prev_rendered = NULL;
-        for (; it != end; it++) {
-            decal = *it;
-            if (decal->ec.owner == owner && !check_driver_hidden(*decal)) {
-                if (texture != decal->texture || driver != decal->driver ||
-                    xFXHighDynamicRangeIsBright() != (decal->ec.blend_mode == BLEND_MODE_BRIGHT) ||
-                    (prev_rendered && !xfeq0(prev_rendered->conv_translation - decal->conv_translation))) {
-                    flush_render_immediate(prev_rendered);
-                    driver = decal->driver;
-                    xRenderStateBlendModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1]);
-                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
-
-                    if (texture != decal->texture) {
-                        texture = decal->texture;
-                        RwRaster* raster = RwTextureGetRaster(texture);
-                        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-                    }
-                }
-
-                render_decal_immediate(*decal);
-                prev_rendered = decal;
-            }
-        }
-
-        end_render_immediate(prev_rendered);
-        end_render(NULL);
-    }
+    DECOMP_FORCEBLOCK((const decal_instance& decal) {
+        check_driver_hidden(decal);
+        render_decal_atomic(decal);
+        xFXHighDynamicRangeIsBright();
+        render_decal_immediate(decal);
+    })
 #endif
 
 #if DEBUG || RELEASE
@@ -3589,41 +3536,11 @@ void xDecalSimple::Reset()
     numFrameSkipCount = MAX_FRAMES_TO_SKIP;
 }
 
-// UNUSED: needed to match (speculative code)
-void xDecalSimple::Render(xMat4x3* Mat, F32 intensity, F32 size)
-{
-    static xTWEAKABLE S32 num_frameSkipCount = 10;
-
-    if (count < 0) {
-        count = num_frameSkipCount;
-
-        xRay3 ray;
-        ray.origin = Mat->pos;
-        ray.dir.assign(0.0f, -1.0f, 0.0f);
-        ray.min_t = 0.0f;
-        ray.max_t = 4.0f;
-        ray.flags = XRAY3_USE_MAX;
-
-        xCollis coll;
-        xRayHitsScene(globals.sceneCur, &ray, &coll);
-
-        renderDecal = true;
-        forceRenderOnBoth = false;
-        renderOnJSP = true;
-        if (coll.flags & k_HIT_IT) {
-            xEnt* ep = (xEnt*)coll.optr;
-            if (ep && zGooIs(ep)) {
-                forceRenderOnBoth = true;
-            }
-        }
-    } else {
-        count--;
-    }
-
-    if (renderDecal) {
-        CastDecal(Mat, intensity, size, renderOnJSP || forceRenderOnBoth, !renderOnJSP || forceRenderOnBoth);
-    }
-}
+DECOMP_FORCEFLOAT(-1.0f)
+DECOMP_FORCEFLOAT(4.0f)
+DECOMP_FORCEBLOCK((xEnt* ep) {
+    zGooIs(ep);
+})
 
 void xDecalSimple::RenderOnJSPOrEnts(xMat4x3* Mat, F32 intensity, F32 size)
 {

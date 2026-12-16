@@ -1078,7 +1078,6 @@ void add_interp_tweak(const char* cat, const char* title, xParInterp& pi)
 void verify_tables()
 {
 #if DEBUG
-    // UNUSED: needed to match (speculative code)
     if (0) {
         static bool verified = false;
 

@@ -1017,57 +1017,15 @@ S32 xCapsuleIsectsEnvClosestToLine(const xCapsule* c, const xEnv* env, xCollis* 
     return FALSE;
 }
 
-static const xCapsule* cb_cap;
 S32 xcollide_docam;
 
-// UNUSED: needed to match (speculative code)
-void xCapsuleHitsEnt(xScene*, xRay3*, xQCData*, xEnt* ent, void* data)
-{
-    xASSERT(ent);
+#if DEBUG || RELEASE
+DECOMP_FORCEACTIVE("ent")
+#endif
 
-    xCollis* coll = (xCollis*)data;
-    xASSERT(coll);
-
-    xCollis c;
-    c.flags = 0;
-
-    if (!xCapsuleIsectsModelClosestToLine(cb_cap, xcollide_docam ? ent->camcollModel : ent->model, &c)) {
-        return;
-    }
-
-    if (c.dist < coll->dist) {
-        *coll = c;
-        coll->optr = ent;
-    }
-}
-
-// UNUSED: needed to match (speculative code)
-S32 xCapsuleIsectsSceneClosestToLine(const xCapsule* c, xScene* sc, xCollis* colls)
-{
-    xCapsuleIsectsEnvClosestToLine(c, sc->env, colls);
-
-    cb_cap = c;
-
-    xLine3 ln;
-    ln.p1 = c->start;
-    ln.p2 = c->end;
-
-    xRay3 ray;
-    xVec3Copy(&ray.origin, &ln.p1);
-    xVec3Sub(&ray.dir, &ln.p2, &ln.p1);
-    ray.max_t = xVec3Length(&ray.dir);
-    F32 one_len = 1.0f / MAX(ray.max_t, EPSILON);
-    xVec3SMul(&ray.dir, &ray.dir, one_len);
-    ray.flags = XRAY3_USE_MAX;
-
-    xQCData qcr;
-    xQuickCullForRay(&qcr, &ray);
-
-    xRayHitsGrid(&colls_grid, sc, &ray, xCapsuleHitsEnt, &qcr, colls);
-    xRayHitsGrid(&colls_oso_grid, sc, &ray, xCapsuleHitsEnt, &qcr, colls);
-
-    return colls->flags & k_HIT_IT;
-}
+DECOMP_FORCEBLOCK((xQCData* qcd, xRay3* ray) {
+    xQuickCullForRay(qcd, ray);
+})
 
 U32 xBoxHitsSphere(const xBox* a, const xSphere* b, xCollis* coll)
 {
