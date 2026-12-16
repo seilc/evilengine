@@ -178,7 +178,9 @@ void zVolumeEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 
     switch (toEvent) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         vol->Reset();
         break;
     case eEventOccludeOn:
