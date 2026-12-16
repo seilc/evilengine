@@ -127,12 +127,13 @@ void xSndMixerSetDampVolume(xSndMixerFaderName eMixerFader, F32 fVolume);
 void xSndMixerSetDampVolumeOthers(xSndMixerFaderName eMixerFader, F32 fVolume); // UNUSED
 void xSndMixerResetDampVolumes();
 F32 xSndMixerGetOutputVolume(S16 eSoundCategory);
-#elif IN_JUL19
-void xSndMgrSetVolume(S16 eSoundCategory, F32 fVolume);
-F32 xSndMgrGetVolume(S16 eSoundCategory);
 #else
 void xSndMgrSetUserVolume(S16 eSoundCategory, F32 fVolume);
 F32 xSndMgrGetUserVolume(S16 eSoundCategory);
+#if IN_JUL19
+void xSndMgrSetVolume(S16 eSoundCategory, F32 fVolume);
+F32 xSndMgrGetVolume(S16 eSoundCategory);
+#endif
 F32 xSndMgrGetDampedVolume(S16 eSoundCategory);
 #endif
 void xSndMgrStopSounds(xEnt* pParent); // UNUSED
