@@ -1321,7 +1321,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zVentType.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zVolume.cpp"),
             GameObject(Matching, "Engine/Game/zWater.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zWaterhose.cpp"),
+            GameObject(Matching, "Engine/Game/zWaterhose.cpp"),
             GameObject(Matching, "Engine/Game/zWireFrameAsset.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zZipLine.cpp"),
         ],
