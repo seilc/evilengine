@@ -770,7 +770,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iSnd.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iSystem.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iTime.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU/US", "ROTU/EU"), "Engine/Core/gc/iTRC.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iTRC.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iWater.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/screenshot.c", sym="off"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/fxembm.c", sym="on"),
