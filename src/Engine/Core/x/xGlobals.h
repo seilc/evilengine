@@ -113,7 +113,9 @@ struct xGlobals
 #endif
     bool firstStartPressed;
     bool fromLauncher;
+#if !IN_JUL19
     bool skipAssertWithController;
+#endif
 #if RAT || ROTU
     bool enableHelperAI;
     bool enableHelperAIAttack;

@@ -35,11 +35,17 @@ namespace {
 
 enum
 {
+#if RAT || ROTU
     MAX_JOT_BLOCKS = 64, // GUESSED NAME
     MAX_JOT_LINE_BLOCKS = 64, // GUESSED NAME
     MAX_CONTEXT_BUFFER_BLOCKS = 64, // GUESSED NAME
+#endif
     MAX_FONTS = 4,
+#if RAT || ROTU
     MAX_LAYOUTS = 16,
+#else
+    MAX_LAYOUTS = 1,
+#endif
     MAX_ENTRIES = 16,
     MAX_ARGS = 32,
     MAX_RECUR = 16,
@@ -48,12 +54,15 @@ enum
     MAX_CACHED_MODELS = 8, // GUESSED NAME
     MAX_CPU_TIMES = 1, // GUESSED NAME
     MAX_FORMAT_TAGS = 128, // GUESSED NAME
+#if RAT || ROTU
     CONTEXT_BUFFER_BLOCK_SIZE = 64,
+#endif
     CHAR_VERT_SIZE = 6,
     CHAR_VERT_SIZE_SHADOWED = 12,
     vert_buffer_size = 240
 };
 
+#if RAT || ROTU
 xtextbox::jot_block jot_blocks[MAX_JOT_BLOCKS];
 xtextbox::jot_line_block jot_line_blocks[MAX_JOT_LINE_BLOCKS];
 xtextbox::context_buffer_block context_buffer_blocks[MAX_CONTEXT_BUFFER_BLOCKS];
@@ -145,12 +154,17 @@ inline xtextbox::jot_line_block* allocate_jot_line_block()
     xFAIL_MSG_L(354, "Out of jot line blocks!!");
     return NULL;
 }
+#endif
 
 struct font_asset
 {
     enum
     {
+#if IN_JUL19
+        MAX_SET_SIZE = 127
+#else
         MAX_SET_SIZE = 160
+#endif
     };
 
     U32 tex_id;
@@ -193,15 +207,27 @@ struct font_data
 char* default_font_texture[2] = { "font_in", "Font_IN_Futura" };
 
 font_asset default_font_assets[] = {
-#if IN2_SEP15
+#if IN2_SEP15 || IN_OCT05
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2\xB1" },
+#elif IN_JUL19
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6" },
+#elif IN_SEP12 || IN_SEP13
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" },
 #else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" },
 #endif
+#if IN_JUL19
+    { 0, 0, 0, 18, 22, 14, 0, { 1, 0 }, 0x0, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789?!.,;:+-=/&()%\"'_<>*[]@#{}\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xFC\xFB\xF9\xE2\xE4\xE0\xEA\xE8\xE9\xEE\xF6\xF4\xE7\xF1\xA9\xAE\xD1\xC5\xC6\xE5\xE6" },
+#else
     { 0, 0, 0, 18, 22, 14, 0, { 1, 0 }, 0x0, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789?!.,;:+-=/&()%\"'_<>*[]@#{}\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xFC\xFB\xF9\xE2\xE4\xE0\xEA\xE8\xE9\xEE\xF6\xF4\xE7\xF1\xA9\xAE\xD1\xC5\xC6\xE5\xE6\xD8\xF8\xED" },
+#endif
     { 1, 148, 232, 6, 8, 18, 0, { 0, 0 }, 0x9, 0.0f, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ,./*+-=:;%<>[]|()_" },
-#if IN2_SEP15
+#if IN2_SEP15 || IN_OCT05
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2\xB1" }
+#elif IN_JUL19
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6" }
+#elif IN_SEP12 || IN_SEP13
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" }
 #else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" }
 #endif
@@ -211,8 +237,10 @@ font_data active_fonts[MAX_FONTS];
 RwTexture* codepage_textures[MAX_CODEPAGES];
 size_t active_fonts_size;
 size_t codepage_textures_size;
+#if RAT || ROTU
 basic_rect<F32>* codepage_tex_bounds;
 basic_rect<F32>* codepage_bounds;
+#endif
 RwIm2DVertex vert_buffer[vert_buffer_size];
 size_t vert_buffer_used;
 RwReal rcz, nsz;
@@ -232,11 +260,13 @@ inline U32 getCharacter(const char* stream)
     return nextCharacter(stream);
 }
 
+#if RAT || ROTU
 inline bool ProportionalLFont()
 {
     xRegion region = xSTGetLocalizationEnum();
     return region == eRegionRU;
 }
+#endif
 
 basic_rect<S32> find_bounds(const xColor* bits, const basic_rect<S32>& r, S32 pitch)
 {
@@ -322,6 +352,7 @@ bool reset_font_spacing(font_asset& a)
     return true;
 }
 
+#if RAT || ROTU
 bool InitCodePageBounds()
 {
     S32 currChar = 0;
@@ -372,6 +403,7 @@ bool InitCodePageBounds()
     }
     return true;
 }
+#endif
 
 basic_rect<F32> get_tex_bounds(const font_data& fd, U8 i)
 {
@@ -427,6 +459,12 @@ bool init_font_data(font_data& fd)
         xASSERT_L(705, i < font_asset::MAX_SET_SIZE);
         U8 c = a.char_set[i];
         fd.char_index[c] = i;
+#if IN_JUL19
+        if ((a.flags & 0x1) && c >= 'A' && c <= 'Z')
+            fd.char_index[c - 'A' + 'a'] = i;
+        else if ((a.flags & 0x2) && c >= 'a' && c <= 'z')
+            fd.char_index[c - 'a' + 'A'] = i;
+#else
         if (a.flags & 0x1) {
             if (c >= 'A' && c <= 'Z')
                 fd.char_index[c - 'A' + 'a'] = i;
@@ -438,6 +476,7 @@ bool init_font_data(font_data& fd)
             else if (c >= 0xE0 && c <= 0xFE)
                 fd.char_index[c - 0x20] = i;
         }
+#endif
 
         fd.tex_bounds[i] = get_tex_bounds(fd, i);
         fd.bounds[i] = get_bounds(fd, i);
@@ -455,6 +494,7 @@ bool init_font_data(font_data& fd)
         tail_index++;
     }
 
+#if !IN_JUL19
     if (fd.char_index[0xA0] == 0xFF) {
         xASSERT_L(746, tail_index < 255);
         fd.char_index[0xA0] = tail_index;
@@ -462,6 +502,7 @@ bool init_font_data(font_data& fd)
         fd.bounds[tail_index].assign(0, -a.baseline / (F32)a.dv, (a.flags & 0x8) ? 1.0f : 0.5f, 1);
         tail_index++;
     }
+#endif
 
     if (fd.char_index['\n'] == 0xFF) {
         xASSERT_L(756, tail_index < 255);
@@ -472,18 +513,29 @@ bool init_font_data(font_data& fd)
     }
 
     xASSERT_L(764, tail_index < 255);
+#if IN_JUL19
+    if (fd.char_index[0xFF] != 0xFF)
+        fd.fixed_width_character = fd.char_index[0xFF];
+    else
+        fd.fixed_width_character = 0;
+#else
     fd.fixed_width_character = tail_index;
     fd.tex_bounds[fd.fixed_width_character].assign(0, 0, 0, 0);
     fd.bounds[fd.fixed_width_character].assign(0, -a.baseline / (F32)a.dv, 1, 1);
+#endif
     return true;
 }
 
 void start_tex_render(U32 font)
 {
+#if RAT || ROTU
     RwCamera* cam = RwCameraGetCurrentCamera();
     if (!cam)
         cam = globals.screen->icam;
     rcz = 1.0f / RwCameraGetNearClipPlane(cam);
+#else
+    rcz = 1.0f / RwCameraGetNearClipPlane(RwCameraGetCurrentCamera());
+#endif
     nsz = RwIm2DGetNearScreenZ();
     xASSERT_L(779, font < active_fonts_size);
     const font_data& fd = active_fonts[font];
@@ -613,6 +665,7 @@ inline void mchar_render(U32 c, U32 font_index, basic_rect<F32> bounds, const ba
                          xColor shadowColor, F32 shadowOffsetX, F32 shadowOffsetY)
 {
     U32 offset = c % CHARS_PER_CODEPAGE;
+#if RAT || ROTU
     basic_rect<F32> src, dest;
 
     if (ProportionalLFont()) {
@@ -643,6 +696,18 @@ inline void mchar_render(U32 c, U32 font_index, basic_rect<F32> bounds, const ba
         dest.x += bounds.x;
         dest.y += bounds.y;
     }
+#else
+    basic_rect<F32> src;
+    src.x = (offset % 12) * (21.0f / 256);
+    src.y = (offset / 12) * (21.0f / 256);
+    src.w = 21.0f / 256;
+    src.h = 21.0f / 256;
+    const font_data& fd = active_fonts[font_index];
+    basic_rect<F32> dest = fd.bounds[fd.fixed_width_character];
+    dest.scale(bounds.w, bounds.h);
+    dest.x += bounds.x;
+    dest.y += bounds.y;
+#endif
 
     tex_render_shadowed(src, dest, clip, color, shadowColor, shadowOffsetX, shadowOffsetY, 0.0f);
 }
@@ -734,6 +799,23 @@ xModelInstance* load_model(U32 id)
     return &model;
 }
 
+#if !RAT && !ROTU
+struct
+{
+    RwBool fogenable;
+    RwBool vertexalphaenable;
+    RwBool zwriteenable;
+    RwBool ztestenable;
+#if IN_RETAIL
+    RwInt32 cullmode;
+#endif
+    RwUInt32 srcblend;
+    RwUInt32 destblend;
+    RwUInt32 shademode;
+    RwTextureFilterMode filter;
+} oldrs;
+#endif
+
 } // namespace
 
 void xfont::init()
@@ -773,22 +855,63 @@ void xfont::init()
         codepage_textures[codepage_textures_size] = (RwTexture*)xSTFindAsset(xStrHash(filename));
     }
 
+#if RAT || ROTU
     if (codepage_textures_size && ProportionalLFont()) {
         codepage_tex_bounds = (basic_rect<F32>*)xMEMALLOC_L(codepage_textures_size * sizeof(basic_rect<F32>) * CHARS_PER_CODEPAGE, 16, eMemMgrTag_UI, 0, 1142);
         codepage_bounds = (basic_rect<F32>*)xMEMALLOC_L(codepage_textures_size * sizeof(basic_rect<F32>) * CHARS_PER_CODEPAGE, 16, eMemMgrTag_UI, 0, 1143);
         InitCodePageBounds();
     }
+#endif
 
     init_model_cache();
+#if RAT || ROTU
     init_layout_blocks();
+#endif
 }
 
 void xfont::set_render_state(RwRaster* raster)
 {
+#if !RAT && !ROTU
+    RwRenderStateGet(rwRENDERSTATEFOGENABLE, &oldrs.fogenable);
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &oldrs.srcblend);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &oldrs.destblend);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &oldrs.vertexalphaenable);
+    RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldrs.shademode);
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &oldrs.zwriteenable);
+    RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &oldrs.ztestenable);
+#if IN_RETAIL
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &oldrs.cullmode);
+#endif
+    RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &oldrs.filter);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+#if IN_RETAIL
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+#endif
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 }
 void xfont::restore_render_state()
 {
+#if !RAT && !ROTU
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)oldrs.fogenable);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)oldrs.srcblend);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)oldrs.destblend);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)oldrs.vertexalphaenable);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)oldrs.shademode);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)oldrs.zwriteenable);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)oldrs.ztestenable);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)oldrs.filter);
+#if IN_RETAIL
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)oldrs.cullmode);
+#endif
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 }
 
@@ -801,6 +924,7 @@ basic_rect<F32> xfont::bounds(U32 c) const
         return r;
     }
     const font_data& fd = active_fonts[id];
+#if RAT || ROTU
     basic_rect<F32> r;
 #if IN2_OCT21
     if (ProportionalLFont()) {
@@ -814,8 +938,13 @@ basic_rect<F32> xfont::bounds(U32 c) const
     else
         r = fd.bounds[fd.fixed_width_character];
 #endif
+#else
+    basic_rect<F32> r = fd.bounds[fd.fixed_width_character];
+#endif
     r.scale(width, height);
+#if !IN_JUL19
     r.w += space;
+#endif
     return r;
 }
 
@@ -827,8 +956,12 @@ basic_rect<F32> xfont::bounds(char c) const
     if (i == 0xFF) return basic_rect<F32>::m_Null;
     basic_rect<F32> r = fd.bounds[i];
     r.scale(width, height);
+#if IN_JUL19
+    r.w += space;
+#else
     if (r.w > 0)
         r.w += space;
+#endif
     return r;
 }
 
@@ -858,7 +991,9 @@ basic_rect<F32> xfont::bounds(const char* text, size_t text_size, F32 max_width,
     const char* s = text;
     while (s - text < text_size && *s) {
         U32 c = nextCharacter(s);
+#if !IN_JUL19
         if (c == 0x3FFF) continue;
+#endif
 
         F32 dx;
         if (c < 0x100) {
@@ -867,9 +1002,11 @@ basic_rect<F32> xfont::bounds(const char* text, size_t text_size, F32 max_width,
             dx = fd.bounds[charIndex].w * width;
         } else {
             const font_data& fd = active_fonts[id];
+#if RAT || ROTU
             if (ProportionalLFont())
                 dx = width * codepage_bounds[c - 0x100].w;
             else
+#endif
                 dx = fd.bounds[fd.fixed_width_character].w * width;
         }
         if (r.w + dx > max_width) break;
@@ -983,11 +1120,17 @@ void xfont::irender(const char* text, size_t text_size, F32 x, F32 y) const
                 if (whichCodePage == codePage) {
                     mchar_render(c, id, bounds, clip, color, shadowColor, shadowOffsetX, shadowOffsetY);
                 }
+#if RAT || ROTU
                 if (ProportionalLFont()) {
                     bounds.x += width * codepage_bounds[c].w + space;
                 } else {
                     bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
                 }
+#elif IN_JUL19
+                bounds.x += width + space;
+#else
+                bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
+#endif
             } else {
                 U32 charIndex = fd.char_index[c];
                 if (charIndex != 0xFF)
@@ -1004,15 +1147,26 @@ void xfont::irender(const char* text, size_t text_size, F32 x, F32 y) const
     const char* s = text;
     while (s - text < text_size && *s) {
         U32 c = nextCharacter(s);
+#if !IN_JUL19
         if (c == 0x3FFF) {
             continue;
         }
+#endif
 
         if (c >= 0x100) {
+#if RAT || ROTU
             if (ProportionalLFont())
                 bounds.x += width * codepage_bounds[c - 0x100].w + space;
             else
                 bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
+#elif IN_JUL19
+            if (c == 0x3FFF) {
+                continue;
+            }
+            bounds.x += width + space;
+#else
+            bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
+#endif
         } else {
             char_render(c, id, bounds, clip, color, shadowColor, shadowOffsetX, shadowOffsetY);
             U32 charIndex = fd.char_index[c];
@@ -1091,6 +1245,7 @@ const char* parse_next_tag_jot(xtextbox::jot& a, const xtextbox& tb, const xtext
 const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtextbox&, const char* text, size_t text_size)
 {
     U32 c = getCharacter(text);
+#if !IN_JUL19
     bool hasSpaceChar = false;
     if (xtextbox::get_japanese_word_breaking() && c >= 0x100) {
         if (text_size >= 5 && getCharacter(text + 2) == 0x3FFF)
@@ -1098,6 +1253,7 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
         else
             a.flag.japanese_break = true;
     }
+#endif
 
     a.s.text = text;
     a.flag.merge = true;
@@ -1105,6 +1261,10 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
     a.context = NULL;
     a.context_size = 0;
 
+#if IN_JUL19
+    a.s.size = c < 0x80 ? 1 : 2;
+    a.bounds = tb.font.bounds(c);
+#else
     if (hasSpaceChar) {
         a.s.size = getCharacter(a.s.text + 4) >= 0x80 ? 6 : 5;
         a.bounds = tb.font.bounds(a.s.text, a.s.size);
@@ -1112,6 +1272,7 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
         a.s.size = c < 0x80 ? 1 : 2;
         a.bounds = tb.font.bounds(c);
     }
+#endif
 
     switch (c) {
     case '\n':
@@ -1326,12 +1487,17 @@ void stop_render(const xtextbox& tb)
 
 struct tl_cache_entry
 {
+#if RAT || ROTU
     bool hasData;
+#else
+    U32 used;
+#endif
     iTime last_used;
     xtextbox::layout tl;
 };
 
 tl_cache_entry tl_cache[MAX_LAYOUTS];
+#if RAT || ROTU
 const iTime decay_time = iTimeFromSec(1.0f);
 
 U32 clear_oldest_layout(bool withData)
@@ -1373,10 +1539,13 @@ U32 clear_oldest_layout(bool withData)
     tl_cache[index].tl.clear();
     return index;
 }
+#endif
 } // namespace
 
 xtextbox::callback xtextbox::text_cb = { xtextbox::text_render, NULL, NULL };
+#if !IN_JUL19
 bool xtextbox::japanese_word_breaking;
+#endif
 void xtextbox::text_render(const jot& j, const xtextbox& tb, F32 x, F32 y)
 {
     tb.font.irender(j.s.text, j.s.size, x, y);
@@ -1456,6 +1625,7 @@ void log_cache(bool) {}
 #endif
 } // namespace
 } // namespace tweaker
+#if RAT || ROTU
 xtextbox::jot& xtextbox::layout::get_jot(size_t index) const
 {
     xASSERT_FMT_L(1976, (S32)index >= 0, "Your index is greater than 2147483648 (2 to the 31st power), which means it is probably negative and there was some signed/unsigned mismatch");
@@ -1615,9 +1785,13 @@ void xtextbox::layout::get_max_bounds(F32& maxWidth, F32& maxHeight) const
             maxHeight = line.bounds.h;
     }
 }
+#endif
 
 xtextbox::layout& xtextbox::temp_layout(bool cache) const
 {
+#if !RAT && !ROTU
+    const iTime decay_time = iTimeFromSec(1.0f);
+#endif
     iTime cur_time = iTimeGet();
     bool refresh = false;
     size_t index = 0;
@@ -1636,17 +1810,45 @@ xtextbox::layout& xtextbox::temp_layout(bool cache) const
 
     if (index >= MAX_LAYOUTS) {
         refresh = true;
+#if RAT || ROTU
         index = clear_oldest_layout(false);
+#else
+        S32 min_used = 1000000000;
+        index = 0;
+        for (size_t i = 0; i < MAX_LAYOUTS; i++) {
+            tl_cache_entry& e = tl_cache[i];
+            if (cur_time - e.last_used > decay_time) {
+                index = i;
+                break;
+            }
+
+            S32 used = e.used;
+            if (e.tl.dynamics_size) used -= 10;
+            if (e.tl.jots_size() > 50) used += 10;
+            if (used < min_used) {
+                index = i;
+                min_used = used;
+            }
+        }
+#endif
     }
 
     tl_cache_entry& e = tl_cache[index];
     if (refresh) {
+#if RAT || ROTU
         e.tl.refresh(*this, true);
         e.last_used = cur_time;
+#else
+        e.used = 0;
+        e.tl.refresh(*this, true);
+#endif
     } else {
         e.tl.tb = *this;
     }
     if (cache) {
+#if !RAT && !ROTU
+        e.used++;
+#endif
         e.last_used = cur_time;
     }
 
@@ -1758,10 +1960,14 @@ void xtextbox::layout::refresh(const xtextbox& tb, bool force)
 
 void xtextbox::layout::clear()
 {
+#if RAT || ROTU
     clear_jots();
     clear_jot_lines();
     clear_context_buffers();
     _jots_size = _lines_size = dynamics_size = 0;
+#else
+    _jots_size = _lines_size = context_buffer_size = dynamics_size = 0;
+#endif
     tb = xtextbox::create();
 }
 
@@ -1775,8 +1981,13 @@ void xtextbox::layout::refresh_end(const xtextbox& tb)
 
 void xtextbox::layout::trim_line(jot_line& line)
 {
+#if RAT || ROTU
     for (size_t i = line.last - 1; i >= line.first; i--) {
         jot& a = get_jot(i);
+#else
+    for (S32 i = line.last - 1; i >= (S32)line.first; i--) {
+        jot& a = _jots[i];
+#endif
         if (!a.flag.ethereal) {
             if (a.flag.invisible) {
                 erase_jots(i, i + 1);
@@ -1785,11 +1996,18 @@ void xtextbox::layout::trim_line(jot_line& line)
             break;
         }
 
+#if RAT || ROTU
         if (i == 0) break;
     }
 
     for (size_t i = line.first; i < line.last; i++) {
         jot& a = get_jot(i);
+#else
+    }
+
+    for (size_t i = line.first; i < line.last; i++) {
+        jot& a = _jots[i];
+#endif
         if (!a.flag.ethereal) {
             if (a.flag.invisible) {
                 erase_jots(i, i + 1);
@@ -1810,14 +2028,20 @@ void xtextbox::layout::erase_jots(size_t first, size_t last)
     size_t offset = last - first;
     _jots_size -= offset;
     for (size_t i = first; i < _jots_size; i++) {
+#if RAT || ROTU
         jot& a = get_jot(i);
         a = get_jot(i + offset);
+#else
+        jot& a = _jots[i];
+        a = _jots[i + offset];
+#endif
     }
 }
 
 void xtextbox::layout::merge_line(jot_line& line)
 {
     xASSERT_L(2455, line.last >= line.first);
+#if RAT || ROTU
     if (line.last <= line.first) {
         return;
     }
@@ -1825,6 +2049,12 @@ void xtextbox::layout::merge_line(jot_line& line)
     for (size_t i = line.first + 1; i != line.last; i++) {
         jot& a1 = get_jot(d);
         jot& a2 = get_jot(i);
+#else
+    size_t d = line.first;
+    for (size_t i = line.first + 1; i != line.last; i++) {
+        jot& a1 = _jots[d];
+        jot& a2 = _jots[i];
+#endif
         if (!a1.flag.ethereal && !a2.flag.ethereal && a1.flag.merge && a2.flag.merge && a1.cb == a2.cb) {
             xASSERT_L(2468, a2.s.text >= a1.s.text);
             a1.s.size = a2.s.size + (a2.s.text - a1.s.text);
@@ -1833,8 +2063,12 @@ void xtextbox::layout::merge_line(jot_line& line)
         } else {
             d++;
             if (d != i) {
+#if RAT || ROTU
                 jot& jot_d = get_jot(d);
                 jot_d = a2;
+#else
+                _jots[d] = a2;
+#endif
             }
         }
     }
@@ -1847,13 +2081,21 @@ void xtextbox::layout::bound_line(jot_line& line)
 {
     line.bounds.w = line.bounds.h = line.baseline = 0;
     for (size_t i = line.first; i != line.last; i++) {
+#if RAT || ROTU
         jot& a = get_jot(i);
+#else
+        jot& a = _jots[i];
+#endif
         if (a.flag.ethereal) continue;
         if (-a.bounds.y > line.baseline) line.baseline = -a.bounds.y;
     }
 
     for (size_t i = line.first; i != line.last; i++) {
+#if RAT || ROTU
         jot& a = get_jot(i);
+#else
+        jot& a = _jots[i];
+#endif
         if (a.flag.ethereal) continue;
         a.bounds.x = line.bounds.w;
         line.bounds.w += a.bounds.w;
@@ -1861,12 +2103,20 @@ void xtextbox::layout::bound_line(jot_line& line)
         if (total_height > line.bounds.h) line.bounds.h = total_height;
     }
 
+#if RAT || ROTU
     line.page_break = line.last > line.first && get_jot(line.last - 1).flag.page_break;
+#else
+    line.page_break = line.last > line.first && _jots[line.last - 1].flag.page_break;
+#endif
 }
 
 bool xtextbox::layout::fit_line(bool isLastLine)
 {
+#if RAT || ROTU
     jot_line& line = get_jot_line(_lines_size);
+#else
+    jot_line& line = _lines[_lines_size];
+#endif
     xASSERT_L(2518, line.last > line.first);
     if (line.bounds.w > tb.bounds.w) {
         switch (tb.flags & 0x30) {
@@ -1878,16 +2128,41 @@ bool xtextbox::layout::fit_line(bool isLastLine)
             bound_line(line);
             return false;
         default:
+#if RAT || ROTU
             size_t i = line.last - 1;
             for (; i > line.first; i--) {
                 jot& a = get_jot(i);
                 if (a.flag.word_break)
                     { line.last = i + 1; break; }
                 if (get_jot(i - 1).flag.word_end)
+#else
+            S32 i = line.last - 1;
+            for (; i > (S32)line.first; i--) {
+                if (_jots[i].flag.word_break)
+                    { line.last = i + 1; break; }
+                if (_jots[i - 1].flag.word_end)
+#endif
                     { line.last = i; break; }
+#if RAT || ROTU
                 if (a.flag.japanese_break)
                     { line.last = i; break; }
+#elif !IN_JUL19
+                if (_jots[i].flag.japanese_break)
+                    { line.last = i; break; }
+#endif
             }
+
+#if IN_JUL19
+            for (i = line.last - 2; i >= (S32)line.first; i -= 2) {
+                jot& current = _jots[i];
+                if (current.s.size < 2 || getCharacter(current.s.text + current.s.size - 2) != 0x3FFF) {
+                    i++;
+                    break;
+                }
+            }
+
+            if (i > (S32)line.first && i != line.last - 1) line.last = i;
+#endif
 
             if (line.last <= line.first) line.last = line.first + 1;
             trim_line(line);
@@ -1905,9 +2180,15 @@ bool xtextbox::layout::fit_line(bool isLastLine)
 
 void xtextbox::layout::next_line()
 {
+#if RAT || ROTU
     jot_line& line = get_jot_line(_lines_size);
     _lines_size++;
     jot_line& nline = get_new_jot_line();
+#else
+    jot_line& line = _lines[_lines_size];
+    _lines_size++;
+    jot_line& nline = _lines[_lines_size];
+#endif
     nline.first = line.last;
     nline.last = _jots_size;
     nline.bounds.x = 0;
@@ -1918,18 +2199,26 @@ void xtextbox::layout::next_line()
 void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
 {
     if (start_text == 0) {
+#if RAT || ROTU
         clear_jots();
         clear_jot_lines();
         clear_context_buffers();
         _jots_size = _lines_size = dynamics_size = 0;
+#else
+        _jots_size = _lines_size = context_buffer_size = dynamics_size = 0;
+#endif
     }
     if (!tb.texts_size) return;
 
     start_layout(ctb);
+#if RAT || ROTU
     gCurrentLayout = this;
 
     F32 initialWidth = tb.font.width, initialHeight = tb.font.height;
     jot_line& first_line = get_new_jot_line();
+#else
+    jot_line& first_line = _lines[_lines_size];
+#endif
     first_line.first = 0;
     first_line.bounds.w = 0;
     first_line.bounds.x = 0;
@@ -1946,11 +2235,17 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
     text_index++;
     for (;;) {
         const char* next;
+#if RAT || ROTU
         U8 temp_context_buffer[CONTEXT_BUFFER_BLOCK_SIZE];
 
         jot& a = get_new_jot();
         jot_line& line = get_new_jot_line();
         a.context = temp_context_buffer;
+#else
+        jot& a = _jots[_jots_size];
+        jot_line& line = _lines[_lines_size];
+        a.context = &context_buffer[context_buffer_size];
+#endif
         a.context_size = 0;
         a.reset_flags();
         a.cb = NULL;
@@ -1978,11 +2273,17 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
 
         next = parse_next_jot(a, tb, ctb, s, end - s);
 
+#if RAT || ROTU
         if (a.context == temp_context_buffer) {
             size_t context_size = (a.context_size + 3) & ~3;
             xASSERT_FMT_L(2652, context_size <= CONTEXT_BUFFER_BLOCK_SIZE, "Context data too big for block.  Increase CONTEXT_BUFFER_BLOCK_SIZE.");
             a.context = add_context_data(temp_context_buffer, context_size);
         }
+#else
+        if (a.context == &context_buffer[context_buffer_size]) {
+            context_buffer_size += (a.context_size + 3) & ~3;
+        }
+#endif
         _jots_size++;
 
         if (a.cb && a.cb->layout_update) {
@@ -2018,7 +2319,11 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
         }
     }
 
+#if RAT || ROTU
     jot_line& last_line = get_jot_line(_lines_size);
+#else
+    jot_line& last_line = _lines[_lines_size];
+#endif
     if (last_line.first < _jots_size) {
         last_line.last = _jots_size;
         fit_line(true);
@@ -2026,17 +2331,25 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
     }
 
     for (size_t i = 0; i < _jots_size; i++) {
+#if RAT || ROTU
         if (get_jot(i).flag.dynamic) {
+#else
+        if (_jots[i].flag.dynamic) {
+#endif
             xASSERT_L(2712, dynamics_size < MAX_DYNAMICS);
             dynamics[dynamics_size++] = i;
         }
     }
 
+#if RAT || ROTU
     free_unused_blocks();
     tb.font.width = initialWidth;
     tb.font.height = initialHeight;
+#endif
     stop_layout(ctb);
+#if RAT || ROTU
     gCurrentLayout = NULL;
+#endif
 }
 
 void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
@@ -2047,24 +2360,44 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
     tb = ctb;
     start_render(ctb);
 
+#if RAT || ROTU
     size_t begin_line = 0;
 
     for (;;) {
         if (begin_line >= _lines_size) {
+#else
+    S32 begin_line = 0;
+
+    for (;;) {
+        if (begin_line >= (S32)_lines_size) {
+#endif
             stop_render(ctb);
             return;
         }
+#if RAT || ROTU
         if (get_jot_line(begin_line).last > begin_jot) break;
         begin_line++;
     }
 
     for (size_t i = 0; i < begin_jot; i++) {
         jot& j = get_jot(i);
+#else
+        if ((S32)_lines[begin_line].last > begin_jot) break;
+        begin_line++;
+    }
+
+    for (S32 i = 0; i < begin_jot; i++) {
+        jot& j = _jots[i];
+#endif
         if (j.cb && j.cb->render_update)
             j.cb->render_update(j, tb, ctb);
     }
 
+#if RAT || ROTU
     F32 top = get_jot_line(begin_line).bounds.y;
+#else
+    F32 top = _lines[begin_line].bounds.y;
+#endif
     size_t li = begin_line - 1;
     S32 line_last = -1;
     F32 x = 0, y = 0;
@@ -2072,7 +2405,11 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
         if (i >= line_last) {
             li++;
             xASSERT_L(2764, li < _lines_size);
+#if RAT || ROTU
             const jot_line& line = get_jot_line(li);
+#else
+            const jot_line& line = _lines[li];
+#endif
             x = tb.bounds.x + line.bounds.x;
             line_last = line.last;
             y = tb.bounds.y + line.bounds.y + line.baseline - top;
@@ -2089,7 +2426,11 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
                 y += tb.bounds.h - _lines_size * line.bounds.h - (_lines_size - 1) * tb.line_space;
             if (line.page_break && end_jot > line_last) end_jot = line_last;
         }
+#if RAT || ROTU
         jot& j = get_jot(i);
+#else
+        jot& j = _jots[i];
+#endif
         if (!j.cb) continue;
         if (j.cb->render_update)
             j.cb->render_update(j, tb, ctb);
@@ -2107,6 +2448,7 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
     if (end_jot < begin_jot) end_jot = _jots_size;
     if (begin_jot >= end_jot) return 0;
 
+#if RAT || ROTU
     size_t begin_line = 0;
 
     for (;;) {
@@ -2122,6 +2464,23 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
     for (;;) {
         if (i == _lines_size) break;
         const jot_line& line = get_jot_line(i);
+#else
+    S32 begin_line = 0;
+
+    for (;;) {
+        if (begin_line >= (S32)_lines_size) return 0;
+        if ((S32)_lines[begin_line].last > begin_jot) break;
+        begin_line++;
+    }
+
+    F32 top = _lines[begin_line].bounds.y;
+    max += top;
+    S32 i = begin_line;
+
+    for (;;) {
+        if (i == (S32)_lines_size) break;
+        const jot_line& line = _lines[i];
+#endif
         if (line.bounds.y + line.bounds.h > max) { i--; break; }
         if ((S32)line.last >= end_jot) break;
         if (line.page_break) break;
@@ -2129,9 +2488,15 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
     }
 
     if (i < begin_line) return 0;
+#if RAT || ROTU
     const jot_line& line = get_jot_line(i);
     size = ((S32)line.last >= end_jot ? end_jot : line.last) - begin_jot;
     return line.bounds.y + line.bounds.h - top + _lines_size * tb.line_space;
+#else
+    const jot_line& line = _lines[i];
+    size = ((S32)line.last >= end_jot ? end_jot : line.last) - begin_jot;
+    return line.bounds.y + line.bounds.h - top;
+#endif
 }
 
 bool xtextbox::layout::changed(const xtextbox& ctb)
@@ -2144,7 +2509,11 @@ bool xtextbox::layout::changed(const xtextbox& ctb)
         return true;
     for (S32 i = dynamics_size; i > 0;) {
         i--;
+#if RAT || ROTU
         jot& j = get_jot(dynamics[i]);
+#else
+        jot& j = _jots[dynamics[i]];
+#endif
         U32 oldval = xStrHash((const char*)j.context, j.context_size);
         parse_next_jot(j, tb, ctb, j.s.text, j.s.size);
         U32 val = xStrHash((const char*)j.context, j.context_size);
@@ -2458,10 +2827,19 @@ void render_tag_model(const xtextbox::jot& j, const xtextbox& tb, F32 x, F32 y)
 
     tex_flush();
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+#if RAT || ROTU
     xRenderStateZModesSet(TRUE, TRUE);
     xModelRender2D(*mtc.model, dst, from, to);
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
     xRenderStateZModesSet(FALSE, FALSE);
+#else
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    xModelRender2D(*mtc.model, dst, from, to);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+#endif
 }
 void parse_tag_model(xtextbox::jot& a, const xtextbox& tb, const xtextbox&, const xtextbox::split_tag& ti)
 {
@@ -2651,7 +3029,9 @@ void parse_tag_counter(xtextbox::jot& j, const xtextbox&, const xtextbox&, const
 {
     j.reset_flags();
     j.flag.invisible = j.flag.ethereal = true;
+#if RAT || ROTU
     j.flag.insert = j.flag.dynamic = true;
+#endif
     if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size)
         return;
     U32 id = xStrHash(ti.value.text, ti.value.size);
@@ -2810,12 +3190,17 @@ inline void set_rect_verts(RwIm2DVertex* vert, F32 x, F32 y, F32 w, F32 h, xColo
 void render_fill_rect(const basic_rect<F32>& bounds, xColor color)
 {
     if (bounds.empty()) return;
+#if RAT || ROTU
     RwReal rcz, nsz;
     RwCamera* cam = RwCameraGetCurrentCamera();
     if (!cam)
         cam = globals.screen->icam;
     rcz = 1.0f / RwCameraGetNearClipPlane(cam);
     nsz = RwIm2DGetNearScreenZ();
+#else
+    RwReal rcz = 1.0f / RwCameraGetNearClipPlane(RwCameraGetCurrentCamera());
+    RwReal nsz = RwIm2DGetNearScreenZ();
+#endif
     xfont::set_render_state(NULL);
     RwIm2DVertex vert[4];
     basic_rect<F32> r = bounds;
@@ -2892,7 +3277,11 @@ static void PrintWIPText()
         color.a = dropcolor.a * fadePer;
         dropcolor.a = dropcolor.a * fadePer;
 
+#if IN_JUL19
+        basic_rect<F32> bounds = { 0, 1.0f - NSCREENY(30), 1.0f - NSCREENX(30), NSCREENY(30) };
+#else
         basic_rect<F32> bounds = { 0, 1.0f - 2.0f * NSCREENY(30), 1.0f - NSCREENX(30), NSCREENY(30) };
+#endif
         static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(20), NSCREENY(20), 0), bounds, 0x1);
 
         tb.set_text(TXT_WIP);
