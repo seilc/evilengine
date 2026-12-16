@@ -116,6 +116,7 @@ F32 xrand_GenRandFloat()
     return fRandFloat;
 }
 
+#if RAT || ROTU
 F32 xrand_GenRandFloatLessThanOne()
 {
     U32 y;
@@ -138,6 +139,7 @@ F32 xrand_GenRandFloatLessThanOne()
 
     return fRandFloat;
 }
+#endif
 
 U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxCount, xRandomChoiceRule rule)
 {
@@ -146,8 +148,13 @@ U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxC
     case xRandomChoiceRule_ANY_EXCEPT_LAST:
         do {
             choice = xrand_RandomChoice(maxCount);
+#if RAT || ROTU
         } while (maxCount > 1 && choice == randomChoiceData);
         randomChoiceData = choice;
+#else
+        } while (maxCount > 1 && ((1 << choice) & randomChoiceData));
+        randomChoiceData = 1 << choice;
+#endif
         break;
     case xRandomChoiceRule_ANY:
         choice = xrand_RandomChoice(maxCount);
@@ -155,8 +162,10 @@ U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxC
     case xRandomChoiceRule_ANY_NOT_CHOSEN:
     {
         xASSERT_FMT_L(298, maxCount < 32, "xRandomChoiceRule_ANY_NOT_CHOSEN only works for sets that have 32 elements or less in them. Only first 32 will work!");
+#if RAT || ROTU
         if (maxCount >= 32)
             maxCount = 32;
+#endif
         xASSERT_L(301, randomChoiceDataSize < maxCount);
         U32 ithUnplayed = xrand_RandomChoice(maxCount - randomChoiceDataSize) + 1;
         U32 testMask = 1;
@@ -176,25 +185,45 @@ U32 xrand_RandomChoice(U32& randomChoiceData, U8& randomChoiceDataSize, U32 maxC
                 randomChoiceDataSize = 1;
                 randomChoiceData = 1 << choice;
             } else {
+#if !IN_JUL19
                 randomChoiceDataSize = 0;
+#endif
                 randomChoiceData = 0;
             }
         }
         break;
     }
     case xRandomChoiceRule_IN_ORDER:
+#if RAT || ROTU
         choice = randomChoiceData;
         if (choice >= maxCount)
             choice = 0;
         randomChoiceData = choice + 1;
+#else
+        choice = randomChoiceDataSize;
+        randomChoiceData |= 1 << choice;
+        randomChoiceDataSize++;
+        if (randomChoiceDataSize == maxCount) {
+            randomChoiceDataSize = 0;
+            randomChoiceData = 0;
+        }
+#endif
         break;
     case xRandomChoiceRule_IN_ORDER_RANDOM:
         if (randomChoiceData == 0)
+#if RAT || ROTU
             randomChoiceData = (U8)xrand_RandomChoice(maxCount);
         choice = randomChoiceData;
         if (choice >= maxCount)
             choice = 0;
         randomChoiceData = choice + 1;
+#else
+            randomChoiceDataSize = xrand_RandomChoice(maxCount);
+        choice = randomChoiceDataSize;
+        randomChoiceDataSize++;
+        if (randomChoiceDataSize == maxCount)
+            randomChoiceDataSize = 0;
+#endif
         break;
     }
     return choice;
