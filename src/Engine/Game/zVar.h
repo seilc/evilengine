@@ -125,6 +125,9 @@ U32 zVarEntryCB_SndFXVol(void* = NULL);
 U32 zVarEntryCB_MCAvailable(void*);
 U32 zVarEntryCB_VibrationOnP1(void*);
 U32 zVarEntryCB_VibrationOnP2(void*);
+#if !RAT && !ROTU
+U32 zVarEntryCB_VibrationOn(void*);
+#endif
 U32 zVarEntryCB_SubtitlesOn(void*);
 void zVarSetArea(U32 sceneID); // UNUSED
 char* zVMCB_SoundMusicVolume(char* dst); // UNUSED

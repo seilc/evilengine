@@ -1316,7 +1316,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zUIText.cpp"),
             GameObject(Matching, "Engine/Game/zUIUserString.cpp"),
             GameObject(Matching, "Engine/Game/zUIUVs.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zVar.cpp"),
+            GameObject(Matching, "Engine/Game/zVar.cpp"),
             GameObject(Matching, "Engine/Game/zVent.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zVentType.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zVolume.cpp"),
