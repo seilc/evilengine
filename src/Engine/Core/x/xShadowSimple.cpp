@@ -21,9 +21,13 @@ struct xShadowSimpleQueue
     xShadowSimpleCache* cache;
     U32 priority;
     const xMat4x3* modelMatrix;
+#if RAT || ROTU
     S32 hasMatCopy;
+#endif
     F32 radius;
+#if !IN_JUL19
     F32 height;
+#endif
     F32 ecc;
 };
 
@@ -46,7 +50,9 @@ struct zSimpleShadow
 #define MAX_COLL_QUEUE 2
 
 static xShadowSimpleQueue sCollQueue[MAX_COLL_QUEUE];
+#if RAT || ROTU
 static xMat4x3 sCollModelMatrices[MAX_COLL_QUEUE];
+#endif
 static RxRenderStateVector xrsv;
 static RwIm3DVertex sShadVert[MAX_SHAD_VERTS];
 static RwRaster* sShadRasters[MAX_SHAD_RASTERS];
@@ -110,9 +116,11 @@ static S32 shadowRayEntCB(xEnt* ent, void* cbdata)
         return TRUE;
     }
 
+#if RAT || ROTU
     if (xModelIsPreinstanced(ent->model)) {
         return TRUE;
     }
+#endif
     F32 oldHeight = cbparam->cache->shadowHeight;
     RwFrame* frame = RpAtomicGetFrame(m->Data);
     RwFrameTransform(frame, m->Mat, rwCOMBINEREPLACE);
@@ -194,13 +202,17 @@ static void xShadowSimple_CalcCorners(xShadowSimpleCache* cache, const xMat4x3* 
         xVec3 tempnorm;
         xMat3x3RMulVec(&tempnorm, (xMat3x3*)cache->castOnEnt->model->Mat, &cache->poly.norm);
         xVec3Normalize(&tempnorm, &tempnorm);
+#if RAT || ROTU
         if (xabs(tempnorm.y) <= EPSILON) {
             cache->dydx = -tempnorm.x;
             cache->dydz = -tempnorm.z;
         } else {
+#endif
             cache->dydx = -tempnorm.x / tempnorm.y;
             cache->dydz = -tempnorm.z / tempnorm.y;
+#if RAT || ROTU
         }
+#endif
     }
 
     xVec3 shadowRight, shadowAt;
@@ -261,7 +273,9 @@ static void xShadowSimple_AddVerts(xShadowSimpleCache* cache)
 void xShadowSimple_Init()
 {
     memset(sCollQueue, 0, sizeof(sCollQueue));
+#if RAT || ROTU
     memset(sCollModelMatrices, 0, sizeof(sCollModelMatrices));
+#endif
 
     RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_shadow_round);
     if (tex) {
@@ -290,7 +304,9 @@ void xShadowSimple_Init()
 void xShadowSimple_Reset()
 {
     memset(sCollQueue, 0, sizeof(sCollQueue));
+#if RAT || ROTU
     memset(sCollModelMatrices, 0, sizeof(sCollModelMatrices));
+#endif
 }
 
 void xShadowSimple_CacheInit(xShadowSimpleCache* cache, xEnt* ent, U8 alpha)
@@ -358,13 +374,19 @@ void xShadowSimple_CacheInit(xShadowSimpleCache* cache, U8 alpha)
 
 void xShadowSimple_Add(xShadowSimpleCache* cache, xEnt* ent, F32 radius, F32 ecc)
 {
+#if RAT || ROTU
     xShadowSimple_Add_Expert(cache, (xMat4x3*)ent->model->Mat, cache->alpha, radius, 10.0f, ecc, false);
+#else
+    xShadowSimple_Add_Expert(cache, (xMat4x3*)ent->model->Mat, cache->alpha, radius, 10.0f, ecc);
+#endif
 }
 
+#if RAT || ROTU
 void xShadowSimple_Add(xShadowSimpleCache* cache, xMat4x3* entMat, F32 radius, F32 ecc)
 {
     xShadowSimple_Add_Expert(cache, entMat, cache->alpha, radius, 10.0f, ecc, true);
 }
+#endif
 
 void xShadowSimple_Render()
 {
@@ -372,7 +394,11 @@ void xShadowSimple_Render()
         if (sCollQueue[qnum].cache) {
             xShadowSimpleCache* cache = sCollQueue[qnum].cache;
 
+#if IN_JUL19
+            xShadowSimple_SceneCollide(cache, &sCollQueue[qnum].modelMatrix->pos, 10.0f);
+#else
             xShadowSimple_SceneCollide(cache, &sCollQueue[qnum].modelMatrix->pos, sCollQueue[qnum].height);
+#endif
             cache->pos = sCollQueue[qnum].modelMatrix->pos;
             cache->at = sCollQueue[qnum].modelMatrix->at;
             xShadowSimple_CalcCorners(cache, sCollQueue[qnum].modelMatrix, sCollQueue[qnum].radius,
@@ -388,26 +414,76 @@ void xShadowSimple_Render()
 
     RxRenderStateVectorLoadDriverState(&xrsv);
 
+#if RAT || ROTU
     xRenderStateBlendAndZModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, FALSE, TRUE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+#else
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDINVSRCCOLOR);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDDESTCOLOR);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+#endif
 
+#if IN_JUL19
+    for (U32 i = 0, j; i < sShadVertCount;) {
+#else
     for (U32 i = 0, j; i < sShadVertCount; i = j) {
+#endif
         RwRaster* raster = sShadRasters[i / 6];
 
         j = i;
         while (j < sShadVertCount && sShadRasters[j / 6] == raster) j += 6;
 
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)raster);
+#if IN_JUL19
+        RwIm3DTransform(sShadVert + i, j - i, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        i = j;
+        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+#else
         xIMRenderLegacy(sShadVert + i, j - i, NULL, rwPRIMTYPETRILIST);
+#endif
     }
 
+#if IN_JUL19
+    RwIm3DEnd();
+#endif
+
+#if RAT || ROTU
     xRenderStateBlendAndZModesSet(xrsv.SrcBlend, xrsv.DestBlend,
                                   (xrsv.Flags & rxRENDERSTATEFLAG_ZWRITEENABLE) ? TRUE : FALSE, TRUE);
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)xrsv.ShadeMode);
+#else
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)xrsv.SrcBlend);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)xrsv.DestBlend);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)xrsv.ShadeMode);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)((xrsv.Flags & rxRENDERSTATEFLAG_ZWRITEENABLE) ? TRUE : FALSE));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)((xrsv.Flags & rxRENDERSTATEFLAG_VERTEXALPHAENABLE) ? TRUE : FALSE));
+#endif
 
     sShadVertCount = 0;
 }
+
+#if !IN_JUL19
+void xShadowSimple_CacheInit_Expert(xShadowSimpleCache* cache, RwRaster* rast, U8 alpha)
+{
+    memset(cache, 0, sizeof(xShadowSimpleCache));
+    cache->envHeight = HUGE;
+    cache->shadowHeight = HUGE;
+    cache->flags = 0x3;
+    cache->alpha = alpha;
+    cache->collSkipsItem = NULL;
+    cache->radiusOptional = -1.0f;
+    cache->tol_movement = 0.1f;
+
+    if (rast) {
+        cache->ptr_raster = rast;
+    } else {
+        cache->ptr_raster = sShadRaster;
+    }
+}
+#endif
 
 inline void XSSC_Add_NudgeItAndFudgeIt(xShadowSimpleCache* cache, const xMat4x3* mat_owner)
 {
@@ -434,9 +510,11 @@ inline void XSSC_Add_NudgeItAndFudgeIt(xShadowSimpleCache* cache, const xMat4x3*
         vert = &xformvert[0];
     } else {
         vert = &cache->poly.vert[0];
+#if !IN_JUL19
         if (vert->x == HUGE) {
             return;
         }
+#endif
     }
 
     F32 nx, nz, pdot;
@@ -458,12 +536,19 @@ inline void XSSC_Add_NudgeItAndFudgeIt(xShadowSimpleCache* cache, const xMat4x3*
         cache->dydz * (mat_owner->pos.z - vert->z);
 }
 
+#if RAT || ROTU
 inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat_owner, F32 radius, F32 height, F32 ecc, bool copyMat)
+#elif IN_JUL19
+inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat_owner, F32 radius, F32 ecc)
+#else
+inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat_owner, F32 radius, F32 height, F32 ecc)
+#endif
 {
     for (S32 i = 0; i < MAX_COLL_QUEUE; i++) {
         if (!sCollQueue[i].cache) {
             sCollQueue[i].cache = cache;
             sCollQueue[i].priority = sCollQueue[i].cache->collPriority;
+#if RAT || ROTU
             sCollQueue[i].hasMatCopy = copyMat;
             if (copyMat) {
                 xMat4x3Copy(&sCollModelMatrices[i], mat_owner);
@@ -471,8 +556,13 @@ inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat
             } else {
                 sCollQueue[i].modelMatrix = mat_owner;
             }
+#else
+            sCollQueue[i].modelMatrix = mat_owner;
+#endif
             sCollQueue[i].radius = radius;
+#if !IN_JUL19
             sCollQueue[i].height = height;
+#endif
             sCollQueue[i].ecc = ecc;
             return TRUE;
         }
@@ -484,13 +574,16 @@ inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat
             }
             for (S32 j = 0; j >= i; j--) {
                 sCollQueue[j + 1] = sCollQueue[j];
+#if RAT || ROTU
                 if (sCollQueue[j + 1].hasMatCopy) {
                     xMat4x3Copy(&sCollModelMatrices[j + 1], &sCollModelMatrices[j]);
                     sCollQueue[j + 1].modelMatrix = &sCollModelMatrices[j + 1];
                 }
+#endif
             }
             sCollQueue[i].cache = cache;
             sCollQueue[i].priority = sCollQueue[i].cache->collPriority;
+#if RAT || ROTU
             sCollQueue[i].hasMatCopy = copyMat;
             if (copyMat) {
                 xMat4x3Copy(&sCollModelMatrices[i], mat_owner);
@@ -498,8 +591,13 @@ inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat
             } else {
                 sCollQueue[i].modelMatrix = mat_owner;
             }
+#else
+            sCollQueue[i].modelMatrix = mat_owner;
+#endif
             sCollQueue[i].radius = radius;
+#if !IN_JUL19
             sCollQueue[i].height = height;
+#endif
             sCollQueue[i].ecc = ecc;
             return TRUE;
         }
@@ -508,12 +606,18 @@ inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat
     return FALSE;
 }
 
+#if RAT || ROTU
 void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owner, U8 alpha, F32 radius, F32 height, F32 ecc, bool copyMat)
+#else
+void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owner, U8 alpha, F32 radius, F32 height, F32 ecc)
+#endif
 {
     xASSERT_L(771, cache);
+#if RAT || ROTU
     if (radius > 10.0f) {
         return;
     }
+#endif
     cache->alpha = alpha;
     if (radius >= 0.0f) {
         cache->radiusOptional = radius;
@@ -524,7 +628,9 @@ void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owne
 
     if (cache->flags & 0x1) {
         cache->flags &= (U16)~0x1;
+#if !IN_JUL19
         cache->poly.vert[0].x = HUGE;
+#endif
 
         xShadowSimple_SceneCollide(cache, &mat_owner->pos, height);
 
@@ -538,8 +644,12 @@ void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owne
     } else {
         U32 ownerMoved;
         if (cache->flags & 0x8) {
+#if RAT || ROTU
             xVec3 delta;
             delta.Sub(cache->pos, mat_owner->pos);
+#else
+            xVec3 delta = cache->pos - mat_owner->pos;
+#endif
             F32 ds2_moved = delta.length2();
             ownerMoved = (ds2_moved > xsqr(cache->tol_movement));
         } else {
@@ -563,7 +673,13 @@ void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owne
         else
             cache->collPriority += 2;
 
+#if RAT || ROTU
         S32 added = XSSC_Add_ShoveIntoQueue(cache, mat_owner, radius, height, ecc, copyMat);
+#elif IN_JUL19
+        S32 added = XSSC_Add_ShoveIntoQueue(cache, mat_owner, radius, ecc);
+#else
+        S32 added = XSSC_Add_ShoveIntoQueue(cache, mat_owner, radius, height, ecc);
+#endif
         if (!added) {
             xShadowSimple_CalcCorners(cache, mat_owner, radius, ecc);
             xShadowSimple_AddVerts(cache);
