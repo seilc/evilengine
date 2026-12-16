@@ -1269,7 +1269,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSurface.cpp"),
             GameObject(Matching, "Engine/Game/zSymbol.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTalkBox.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTaskBox.cpp"),
+            GameObject(Matching, "Engine/Game/zTaskBox.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTextBox.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zThrowableSystem.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zTimeHandler.cpp", sym="on"),

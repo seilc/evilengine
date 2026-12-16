@@ -95,7 +95,11 @@ void ztaskbox::write(xSerial& s)
     s.Write((U8)state);
 }
 
+#if RAT || ROTU
 void ztaskbox::start_talk(zNPC::zNPCBaseIN2* npc)
+#else
+void ztaskbox::start_talk(zNPC::base* npc)
+#endif
 {
     if (!current) return;
     if (current != this) {
@@ -152,6 +156,13 @@ void ztaskbox::disable()
     stop_talk();
     flag.enabled = 0;
     set_state(STATE_INVALID);
+}
+
+bool ztaskbox::enabled()
+{
+    if (!current) return false;
+    if (current == this && flag.enabled) return true;
+    return current->enabled();
 }
 
 void ztaskbox::reset()
@@ -286,7 +297,11 @@ const char* ztaskbox::get_text(U32 id)
     xGroup* text_group = (xGroup*)zSceneFindObject(id);
     if (text_group) {
         if (text_group->baseType != eBaseTypeGroup) return NULL;
+#if RAT || ROTU
         id = xGroupGetAny(text_group);
+#else
+        id = text_group->get_any();
+#endif
     }
 
     if (!id) return NULL;
@@ -303,7 +318,9 @@ void ztaskbox::cb_dispatch(xBase*, xBase* to, U32 event, const F32*, xBase*, U32
 
     switch (event) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         e.reset();
         break;
     case eEventStartConversation:
