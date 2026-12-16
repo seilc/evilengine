@@ -3,8 +3,10 @@
 
 #include "xMath.h"
 
+#if !IN_JUL19
 RwReal old_near_plane = -HUGE;
 RwReal old_far_plane = -HUGE;
+#endif
 
 void xRenderSceneEnter()
 {
@@ -14,6 +16,7 @@ void xRenderSceneExit()
 {
 }
 
+#if !IN_JUL19
 void xRenderStateSetZBias(RwReal bias)
 {
     xASSERT_L(182, (old_near_plane == -HUGE) && (old_far_plane == -HUGE));
@@ -49,9 +52,15 @@ void xRenderStateResetZBias()
 }
 
 static void* old_alpha_discard_value_gc;
+#if !RAT && !ROTU
+static bool alphaDiscardCurrentlySet = false;
+#endif
 
 void xRenderStateSetAlphaDiscard(RwInt32 value)
 {
+#if !RAT && !ROTU
+    alphaDiscardCurrentlySet = true;
+#endif
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &old_alpha_discard_value_gc);
 
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, value);
@@ -67,8 +76,24 @@ void xRenderStateSetAlphaDiscard(RwInt32 value)
 
 void xRenderStateResetAlphaDiscard()
 {
+#if RAT || ROTU
     xRenderStateSetAlphaDiscard(0);
+#else
+    alphaDiscardCurrentlySet = false;
+
+    RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, (RwUInt32)old_alpha_discard_value_gc);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, (RwUInt32)old_alpha_discard_value_gc);
+
+    if ((RwUInt32)old_alpha_discard_value_gc & 0xff) {
+        _rwDlRenderStateSetZCompLoc(GX_FALSE);
+        GXSetZCompLoc(GX_FALSE);
+    } else {
+        _rwDlRenderStateSetZCompLoc(GX_TRUE);
+        GXSetZCompLoc(GX_TRUE);
+    }
+#endif
 }
+#endif
 
 void xRenderFixUntexturedBegin(RpAtomic*)
 {
