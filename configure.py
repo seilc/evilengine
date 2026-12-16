@@ -1261,7 +1261,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zShrapnel.cpp"),
             GameObject(Matching, "Engine/Game/zShrapnelEmitter.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSlideCamera.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSmashRing.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zSmashRing.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSmoke.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSparkEmitter.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSplash.cpp", sym="on"),

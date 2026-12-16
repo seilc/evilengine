@@ -14,6 +14,9 @@
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#if !RAT && !ROTU
+#include "zMain.h"
+#endif
 
 #include <string.h>
 
@@ -150,8 +153,22 @@ namespace
 
     void get_scene_parameters(S32& max_rings, S32& ring_emitters_max)
     {
+#if RAT || ROTU
         max_rings = DEFAULT_MAX_RINGS;
         ring_emitters_max = DEFAULT_RING_EMITTERS_MAX;
+#else
+        switch (globals.sceneCur->sceneID) {
+        case IDTAG('N','I','0','3'):
+        case IDTAG('N','J','0','3'):
+            max_rings = DEFAULT_MAX_RINGS;
+            ring_emitters_max = DEFAULT_RING_EMITTERS_MAX;
+            break;
+        default:
+            max_rings = 0;
+            ring_emitters_max = 0;
+            break;
+        }
+#endif
     }
 } // namespace
 
@@ -357,7 +374,11 @@ void module_type::update_rings(F32 dt)
 void module_type::render_rings()
 {
     xASSERT_L(355, rings_used > 0);
+#if RAT || ROTU
     zRenderState(eRenderStateSmashRing);
+#else
+    zRenderState(SDRS_SmashRing);
+#endif
 
     if (flag.sort_rings) {
         quicksort_int(rings, rings_used, sizeof(ring_type), 0);
@@ -436,16 +457,22 @@ void module_type::render_rings()
     }
     xASSERT_L(450, (pos - lock.pos) == verts_size);
     render_ring_batch(lock);
+#if RAT || ROTU
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+#endif
 }
 
 void module_type::render_ring_batch(xIMLockContext& lock)
 {
+#if RAT || ROTU
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
     xIMRender(lock, NULL, rwIM3D_VERTEXUV | rwIM3D_NOCLIP | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLFRONT);
 
     xIMRender(lock, NULL, rwIM3D_VERTEXUV | rwIM3D_NOCLIP | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+#else
+    xIMRender(lock, NULL);
+#endif
     xIMUnlock(lock);
 }
 
@@ -475,7 +502,11 @@ void module_type::debug_update(F32 dt)
     }
     else if (tweak::debug::test_ring::loop) {
         if (tweak::debug::test_ring::track_player) {
+#if RAT || ROTU
             debug->test_ring_center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+            debug->test_ring_center = xEntGetFrame(ZPLAYER)->pos;
+#endif
             debug->test_ring_center.y += tweak::debug::test_ring::yoffset;
         }
         if (!debug->test_ring_emitter.active()) {
@@ -635,7 +666,11 @@ void zSmashRingEmitter::update(F32 dt)
         ring->yaccel_rise = act->yaccel_rise;
         ring->yaccel_fall = act->yaccel_fall;
         ring->radius0 = r;
+#if RAT || ROTU
         ring->radius1 = r + 5.0f * dr;
+#else
+        ring->radius1 = r;
+#endif
         ring->u = xurand();
         ring->du = act->du;
         ring->dcos = act->dcos;
