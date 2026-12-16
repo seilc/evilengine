@@ -1174,7 +1174,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGrid.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHangable.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHitParameters.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHud.cpp", sym="on" if GAME == "RAT" else None),
+            GameObject(Matching, "Engine/Game/zHud.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zIncrediSlam.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zInteraction.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zJSPExtraData.cpp", sym="on"),
