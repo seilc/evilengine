@@ -54,7 +54,7 @@ struct xParabola
 inline void xParabolaEvalPos(const xParabola* p, xVec3* pos, F32 time)
 {
     xVec3Copy(pos, &p->initPos);
-    pos->AddScale(p->initVel, time);
+    xVEC3ADDSCALED(pos, &p->initVel, time);
     pos->y -= 0.5f * p->gravity * time * time;
 }
 inline void xParabolaEvalVel(const xParabola* p, xVec3* vel, F32 time)
@@ -90,7 +90,7 @@ xCollsIdx xCollideGetCollsIdx(const xCollis* coll, const xVec3* tohit, const xMa
 xCollsIdx xCollideGetCollsIdxWithNormal(const xCollis* coll, const xVec3* tohit, const xVec3* normal, const xMat3x3* mat); // UNUSED
 U32 xSphereHitsSphere(const xSphere* a, const xSphere* b, xCollis* coll);
 U32 xSphereHitsBox(const xSphere* a, const xBox* b, xCollis* coll);
-U32 xSphereHitsOBB(const xSphere* a, const xBox* b, const xMat4x3* m, xCollis* coll); // UNUSED
+U32 xSphereHitsOBB(const xSphere* a, const xBox* b, const xMat4x3* m, xCollis* coll);
 U32 xSphereHitsOBB_nu(const xSphere* s, const xBox* b, const xMat4x3* m, xCollis* coll);
 U32 xSphereHitsOBB_nu(const xSphere* sph, const xBox* box, const xMat4x3* mat, const xMat3x3* nmat, const xVec3* scale, xCollis* coll); // UNUSED
 U32 xSphereHitsModel(const xSphere* b, const xModelInstance* m, xCollis* coll);
@@ -128,7 +128,9 @@ void xBoxForModel(xBox& o, const xModelInstance* m, bool childModels);
 void xBoxForIModelLocal(xBox& o, const RpAtomic* imodel, bool initBox);
 void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels);
 void xSphereForModel(xSphere& o, const xModelInstance* model, bool childModels);
+#if !IN_JUL19
 U32 xRayHitsModelSingle(const xRay3* r, const xModelInstance* m, xCollis* coll);
+#endif
 U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll);
 #if RAT
 U32 xRayHitsJSP(const xRay3* r, const xJSPHeader* jsp, xCollis* coll);

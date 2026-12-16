@@ -70,6 +70,8 @@ struct xVec3
         xVec3 v = { y * c.z - c.y * z, z * c.x - c.z * x, x * c.y - c.x * y };
         return v;
     }
+
+    xVec3 get_abs() const { xVec3 temp = *this; return temp.set_abs(); }
 #endif
 
     F32 normalize()

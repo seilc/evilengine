@@ -815,7 +815,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xClimate.cpp"),
             GameObject(Matching, "Engine/Core/x/xClumpColl.cpp"),
             GameObject(Matching, "Engine/Core/x/xCM.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xCollide.cpp"),
+            GameObject(Matching, "Engine/Core/x/xCollide.cpp"),
             GameObject(Matching, "Engine/Core/x/xCollideFast.cpp"),
             GameObject(Matching, "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xCollideSpherePolygon.cpp", sym="on"),
