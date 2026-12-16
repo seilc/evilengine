@@ -1117,7 +1117,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCheat.cpp"),
             GameObject(Matching, "Engine/Game/zCheckpoint.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFX.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCineFXShared.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zCineFXShared.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFXTableSceneUT11.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFXTableTest.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCollGeom.cpp"),

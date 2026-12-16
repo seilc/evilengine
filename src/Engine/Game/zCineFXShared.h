@@ -154,7 +154,7 @@ inline void zCinFX_clamp_bone_index(S32*, RpAtomic*)
 #endif
 void zCinFX_Generic_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit); // UNUSED
 void zCinFX_GenNCINInput_Upd(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, S32 killit); // UNUSED
-void zCinFX_CycleOnce_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit); // UNUSED
+void zCinFX_CycleOnce_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit);
 #if DEBUG || RELEASE
 void zCinFX_IndexInput_Twk(const char* prefix_root, NCINEntry* fxrec);
 void zCinFX_BasicInput_Twk(const char* prefix_root, NCINEntry* fxrec);

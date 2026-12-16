@@ -68,6 +68,18 @@ void zCinFX_GenNCINInput_Upd(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, S32 k
     zCinFX_Generic_Upd(csnmgr, fxrec, killit);
 }
 
+void zCinFX_CycleOnce_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
+{
+    xASSERT(fxrec->flg_stat & NCIN_FXF_ACTIVE);
+    xASSERT(!(fxrec->flg_stat & NCIN_FXF_DONE));
+
+    if (killit) {
+        fxrec->flg_stat |= NCIN_FXF_DONE;
+    } else if (!(fxrec->flg_stat & NCIN_FXF_START)) {
+        fxrec->flg_stat |= NCIN_FXF_DONE;
+    }
+}
+
 #if DEBUG || RELEASE
 void zCinFX_IndexInput_Twk(const char* prefix_root, NCINEntry* fxrec)
 {
