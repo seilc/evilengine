@@ -12,7 +12,6 @@
 #include "xFX.h"
 #include "xFont.h"
 #include "xGrid.h"
-#include "xLight.h"
 #include "xLightKit.h"
 #include "xModel.h"
 #include "xModelBucket.h"
@@ -26,19 +25,22 @@
 #include "zCollGeom.h"
 #include "zDestructible.h"
 #include "zEvent.h"
-#include "zFXGoo.h"
 #include "zGlobals.h"
-#include "zGoo.h"
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zLOD.h"
 #include "zMain.h"
-#include "zMeshCircle.h"
-#include "zNavigationMesh.h"
 #include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zScene.h"
 #include "zToss.h"
+#if RAT || ROTU
+#include "xLight.h"
+#include "zFXGoo.h"
+#include "zGoo.h"
+#include "zMeshCircle.h"
+#include "zNavigationMesh.h"
+#endif
 #if RAT
 #include "zContextObject.h"
 #endif
@@ -46,11 +48,16 @@
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileTrackingGrub.h"
 #endif
+#if !RAT && !ROTU
+#include "zCam.h"
+#endif
 
 #include <stdlib.h>
 #include <string.h>
 
+#if RAT || ROTU
 #define MAX_ENT_SURFS 32
+#endif
 
 static U32 sMgrCount;
 static zSimpleMgr* sMgrList;
@@ -59,6 +66,7 @@ static xEnt** sSimpleCustomList;
 
 static void zEntSimpleObj_Move(xEnt*, xScene*, F32, xEntFrame*);
 
+#if RAT || ROTU
 namespace {
 void CollisionReset(zEntSimpleObj* ent)
 {
@@ -85,6 +93,11 @@ void CollisionOn(zEntSimpleObj* ent)
     ent->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
 }
 } // namespace
+#elif !IN_JUL19
+namespace {
+void hack_run_at_60();
+} // namespace
+#endif
 
 static S32 CmpSimpleMgr(const void* a, const void* b)
 {
@@ -93,10 +106,17 @@ static S32 CmpSimpleMgr(const void* a, const void* b)
     if (simpA->lodAtomic[0] > simpB->lodAtomic[0]) return 1;
     if (simpA->lodAtomic[0] < simpB->lodAtomic[0]) return -1;
 
+#if RAT || ROTU
     xLightKitBlendInfo blendInfoA, blendInfoB;
     xLightKit_GetBlendInfo(blendInfoA, simpA->model);
     xLightKit_GetBlendInfo(blendInfoB, simpB->model);
     return xLightKit_Compare(blendInfoA, blendInfoB);
+#else
+    if (simpA->lkit > simpB->lkit) return 1;
+    if (simpA->lkit < simpB->lkit) return -1;
+
+    return 0;
+#endif
 }
 
 static void VisUpdateSimpleMgr(xEnt* ent)
@@ -114,6 +134,10 @@ static void VisUpdateSimpleMgr(xEnt* ent)
 void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 {
     U32 i;
+
+#if !RAT && !ROTU && !IN_JUL19
+    hack_run_at_60();
+#endif
 
     sMgrCount = 0;
     sMgrList = NULL;
@@ -173,11 +197,18 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                 F32 duration = iAnimDuration(ent->anim);
                 S32 frameCount = duration / dt;
                 S32 boneCount = ((iAnimSKBHeader*)ent->anim)->BoneCount;
+#if !RAT && !ROTU
+                ent->fastMatList = (RwMatrix*)xMEMALLOC(boneCount * frameCount * sizeof(RwMatrix), 16, eMemMgrTag_Anim, 0);
+#endif
                 xQuat* q0 = (xQuat*)g_iAnim_workBuffer;
                 xVec3* t0 = (xVec3*)(q0 + IANIM_MAX_BONES + 1);
                 F32 t;
 
+#if RAT || ROTU
                 RwMatrix* fastMatList = (RwMatrix*)xMEMALLOC_L(boneCount * frameCount * sizeof(RwMatrix), 16, eMemMgrTag_Anim, 0, 274);
+#else
+                RwMatrix* fastMatList = ent->fastMatList;
+#endif
 
                 S32 i;
                 for (i = 0, t = 0.0f; i < frameCount; fastMatList += boneCount, t += dt, ++i) {
@@ -185,6 +216,11 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                     iModelAnimMatrices(ent->model->Data, q0, t0, fastMatList);
                 }
             }
+#if !RAT && !ROTU
+            else {
+                ent->fastMatList = NULL;
+            }
+#endif
         }
     }
 
@@ -226,6 +262,13 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 
         if (lod) {
             F32 distscale;
+#if IN_JUL19
+            distscale = xsqr(entList[i]->model->Mat->right.x) + xsqr(entList[i]->model->Mat->right.y) +
+                        xsqr(entList[i]->model->Mat->right.z);
+            if (distscale < xsqr(0.01f)) {
+                distscale = 1.0f;
+            }
+#else
             if (lod->flags & k_ZLODTABLE_IGNORE_SCALE)
                 distscale = 1.0f;
             else {
@@ -235,6 +278,7 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                     distscale = 1.0f;
                 }
             }
+#endif
             smgr->lodDist0 = lod->lodDist[0] ? lod->lodDist[0] * distscale : HUGE;
             smgr->noRenderDist = lod->noRenderDist ? lod->noRenderDist * distscale : HUGE;
 
@@ -277,6 +321,9 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
         smgr->model = entList[i]->model;
         smgr->mat = entList[i]->model->Mat;
         smgr->ent = entList[i];
+#if !RAT && !ROTU
+        smgr->lkit = entList[i]->model->LightKit;
+#endif
 
         RwMatrixUpdate(smgr->mat);
 
@@ -328,7 +375,9 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
         }
 #endif
 
+#if RAT || ROTU
         xModelUpdate(smgr->ent->model, dt);
+#endif
 
         U32 smgrFlags = smgr->flags;
         if (!(smgrFlags & 0x1)) {
@@ -396,14 +445,20 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
 
         RpAtomic* modelData = smgr->lodAtomic[picklod];
         modelData->worldBoundingSphere = *(RwSphere*)&smgr->worldBound;
+#if RAT || ROTU
         xLightKit_Enable(*smgr->model, xglobals->currWorld);
+#else
+        xLightKit_Enable(smgr->lkit, xglobals->currWorld);
+#endif
 
 #if DEBUG || RELEASE
         if (xModelRenderLogEnabled()) {
             xModelRenderLogSetEntity(smgr->ent);
         }
 #endif
+#if RAT || ROTU
         xLightAddLocal(ent->model);
+#endif
         if (smgr->model->Flags & ModelInstance_ExternalColor) {
             xModelMaterialMul(smgr->model, smgr->model->RedMultiplier, smgr->model->GreenMultiplier, smgr->model->BlueMultiplier);
             iModelRender(modelData, smgr->mat);
@@ -411,7 +466,9 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
         } else {
             iModelRender(modelData, smgr->mat);
         }
+#if RAT || ROTU
         xLightRemoveLocal(ent->model);
+#endif
     }
 
     if (currPipeFlags & eFOGDISABLE) {
@@ -421,7 +478,9 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
     }
 
+#if RAT || ROTU
     xRenderStateResetAlphaDiscard();
+#endif
 }
 
 void zEntSimpleObj_MgrCustomUpdate(zScene* s, F32 dt)
@@ -434,7 +493,13 @@ void zEntSimpleObj_MgrCustomUpdate(zScene* s, F32 dt)
         }
 #endif
 
+#if RAT || ROTU
         sSimpleCustomList[i]->update(sSimpleCustomList[i], s, dt);
+#else
+        if (!(sSimpleCustomList[i]->baseFlags & k_XBASE_IS_UPDATE_CULLED)) {
+            sSimpleCustomList[i]->update(sSimpleCustomList[i], s, dt);
+        }
+#endif
     }
 }
 void zEntSimpleObj_MgrCustomRender()
@@ -504,7 +569,13 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
 
     ent->pflags = 0;
 
+#if RAT || ROTU
     CollisionReset(ent);
+#else
+    ent->penby |= k_XENT_COLLTYPE_PC;
+    ent->collType = ent->sasset->collType;
+    ent->chkby = ent->collType ? (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC) : k_XENT_COLLTYPE_NONE;
+#endif
 
     ent->move = NULL;
     ent->update = (xEntUpdateCallback)zEntSimpleObj_Update;
@@ -525,10 +596,14 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
     RpAtomic* modelData;
 
     xASSERT_FMT_L(907, asset->modelInfoID, "Asset (ID: 0x%08X) has no modelInfoID", asset->id);
+#if RAT || ROTU
     if (asset->modelInfoID)
         modelData = (RpAtomic*)xSTFindAsset(asset->modelInfoID, &tmpsize);
     else
         modelData = NULL;
+#else
+    modelData = (RpAtomic*)xSTFindAsset(asset->modelInfoID, &tmpsize);
+#endif
 
     void* animData = NULL;
     if (!(ent->miscflags & 0x1) && ent->asset->modelInfoID && ent->model && ent->model->Anim &&
@@ -572,7 +647,9 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
             }
 
             if (ent->destructible) {
+#if RAT || ROTU
                 ent->destructible->owner = 0;
+#endif
                 ent->destructible->base_model = ent->model;
                 ent->destructible->base_collision = ent->collModel;
                 ent->destructible->has_animation = true;
@@ -598,6 +675,38 @@ void zEntSimpleObj_CustomMove(xEnt* ent, xScene*, F32, xEntFrame* frame)
     xMat4x3Copy(&frame->mat, (xMat4x3*)ent->model->Mat);
 }
 
+#if !RAT && !ROTU
+static void zEntSimple_Orientation(const xMat4x3& mat, RwMatrix* modelmat, bool use_world_up)
+{
+    F32 right_len = xVec3Length(modelmat->right.x, modelmat->right.y, modelmat->right.z);
+    F32 up_len = xVec3Length(modelmat->up.x, modelmat->up.y, modelmat->up.z);
+    F32 at_len = xVec3Length(modelmat->at.x, modelmat->at.y, modelmat->at.z);
+
+    modelmat->at.x = mat.pos.x - modelmat->pos.x; modelmat->at.y = mat.pos.y - modelmat->pos.y; modelmat->at.z = mat.pos.z - modelmat->pos.z;
+
+    xVec3 _up_ = { 0.0f, 1.0f, 0.0f }, _at_ = { modelmat->at.x, modelmat->at.y, modelmat->at.z }, _right_; xVec3Cross(&_right_, &_up_, &_at_);
+    if (use_world_up) {
+        xVec3Cross(&_at_, &_right_, &_up_);
+    } else {
+        xVec3Cross(&_up_, &_at_, &_right_);
+    }
+
+    xVec3Normalize(&_at_, &_at_);
+    xVec3Normalize(&_up_, &_up_);
+    xVec3Normalize(&_right_, &_right_);
+
+    modelmat->at.x = _at_.x * at_len;
+    modelmat->at.y = _at_.y * at_len;
+    modelmat->at.z = _at_.z * at_len;
+    modelmat->up.x = _up_.x * up_len;
+    modelmat->up.y = _up_.y * up_len;
+    modelmat->up.z = _up_.z * up_len;
+    modelmat->right.x = _right_.x * right_len;
+    modelmat->right.y = _right_.y * right_len;
+    modelmat->right.z = _right_.z * right_len;
+}
+#endif
+
 void zEntSimpleObj_Update(zEntSimpleObj* ent, xScene* sc, F32 dt)
 {
     xEntUpdate(ent, sc, dt);
@@ -605,11 +714,19 @@ void zEntSimpleObj_Update(zEntSimpleObj* ent, xScene* sc, F32 dt)
     bool use_world_up = ent->sflags & 0x100 ? true : false;
 
     if (ent->sflags & 0x20) {
+#if RAT || ROTU
         zEntSetOrientation(globals.cam->mat, ent->model->Mat, use_world_up);
+#else
+        zEntSimple_Orientation(zCamGetMatrix(), ent->model->Mat, use_world_up);
+#endif
     }
 
     if (ent->sflags & 0x40) {
+#if RAT || ROTU
         zEntSetOrientation(CURPLAYERS[0]->frame->mat, ent->model->Mat, use_world_up);
+#else
+        zEntSimple_Orientation(ZPLAYER->frame->mat, ent->model->Mat, use_world_up);
+#endif
     }
 
     if (ent->destructible) {
@@ -643,9 +760,11 @@ void zEntSimpleObj_Setup(zEntSimpleObj* ent)
         zEntSetup(ent);
     }
 
+#if !IN_JUL19
     if (ent->destructible && !ent->destructible->base_collision && ent->collModel) {
         ent->destructible->base_collision = ent->collModel;
     }
+#endif
 }
 
 void zEntSimpleObj_Save(zEntSimpleObj* ent, xSerial* s)
@@ -691,6 +810,7 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
             }
 #endif
 
+#if RAT || ROTU
             xSurface* surfaces[MAX_ENT_SURFS];
             S32 i, j;
             xModelInstance* model;
@@ -725,15 +845,35 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
                 else
                     model->Surf = surfaces[k];
             }
+#else
+            xSurface* surface;
+
+            if (ent->model) {
+                surface = ent->model->Surf;
+                xModelInstanceFree(ent->model, true);
+                ent->model = NULL;
+            }
+
+            ent->model = xEntLoadModel(NULL, imodel, ent->destructible->base_model);
+            ent->model->Surf = surface;
+#endif
 
             xASSERT_L(1204, ent->model != NULL);
 
+#if IN_JUL19
+            ent->model->Flags &= (U16)~ModelInstance_NoRender;
+            ent->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
+            ent->model->modelID = ent->destructible->base_modelID;
+
+            xBoxForModelLocal(ent->bound.box.box, ent->model, false);
+#else
             xModelSetLightKit(ent->model, pLightKit, 0.0f);
 
             ent->model->Flags &= (U16)~ModelInstance_NoRender;
             ent->model->modelID = ent->destructible->base_modelID;
 
             xBoxForModelLocal(ent->bound.box.box, ent->model, true);
+#endif
             ent->bound.mat = (xMat4x3*)ent->model->Mat;
             xQuickCullForBound(&ent->bound.qcd, &ent->bound);
             xBoundUpdate(&ent->bound);
@@ -773,7 +913,13 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
     if (ent->sasset->flags & 0x10) {
         ent->sflags |= 0x100;
     }
+#if RAT || ROTU
     CollisionReset(ent);
+#else
+    ent->penby |= k_XENT_COLLTYPE_PC;
+    ent->collType = ent->sasset->collType;
+    ent->chkby = ent->collType ? (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC) : k_XENT_COLLTYPE_NONE;
+#endif
 
     ent->move = NULL;
     ent->update = (xEntUpdateCallback)zEntSimpleObj_Update;
@@ -814,7 +960,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 #if RAT
     xASSERT_L(1327, s->baseType == eBaseTypeStatic || s->baseType == eBaseTypeTrackPhysics ||
                         s->baseType == eBaseTypeRubbleChunk || s->baseType == eBaseTypeCarryableObject);
-#else
+#elif !IN_JUL19
     xASSERT(s->baseType == eBaseTypeStatic || s->baseType == eBaseTypeTrackPhysics ||
             s->baseType == eBaseTypeRubbleChunk);
 #endif
@@ -834,7 +980,12 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventCollision_Visible_On:
+#if RAT || ROTU
         CollisionOn(s);
+#else
+        s->collType = k_XENT_COLLTYPE_STAT;
+        s->chkby |= k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+#endif
         xEntShow(s);
         xGridRemove(&s->gridb);
         if (s->bupdate)
@@ -844,7 +995,12 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventCollisionOn:
+#if RAT || ROTU
         CollisionOn(s);
+#else
+        s->collType = k_XENT_COLLTYPE_STAT;
+        s->chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+#endif
         if (s->bupdate) {
             s->bupdate(s, (xVec3*)&s->model->Mat->pos);
         } else {
@@ -853,7 +1009,12 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventCollisionReset:
+#if RAT || ROTU
         CollisionReset(s);
+#else
+        s->collType = s->sasset->collType;
+        s->chkby = s->collType ? (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC) : k_XENT_COLLTYPE_NONE;
+#endif
         if (s->bupdate) {
             s->bupdate(s, (xVec3*)&s->model->Mat->pos);
         } else {
@@ -863,7 +1024,11 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventCollision_Visible_Off:
         s->collType = k_XENT_COLLTYPE_NONE;
+#if RAT || ROTU
         s->chkby &= (U8)~(k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC | k_XENT_COLLTYPE_INHIBIT);
+#else
+        s->chkby &= (U8)~(k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC);
+#endif
         xEntHide(s);
         break;
 
@@ -885,7 +1050,9 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zEntSimpleObj_Reset(s, globals.sceneCur);
         break;
 
@@ -914,6 +1081,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 #endif
         break;
 
+#if RAT || ROTU
     case eEventSetGoo:
         zGooAdd(s, toParam[0], toParam[1]);
         break;
@@ -928,11 +1096,16 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     case eEventGooMelt:
         zFXGooEventMelt(s);
         break;
+#endif
 
     case eEventLaunchShrapnel: {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
         if (shrap && shrap->initCB) {
+#if RAT || ROTU
             shrap->initCB(shrap, s->model, NULL, NULL, NULL);
+#else
+            shrap->initCB(shrap, s->model, NULL, NULL);
+#endif
         }
         break;
     }
@@ -945,6 +1118,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventSetOpacity:
+#if RAT || ROTU
         if (toParam[0] < 0.0f || toParam[0] > 1.0f)
             break;
         if (toParam[1] <= 0.0f)
@@ -962,9 +1136,28 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         s->opacity.oldPipeFlags |= s->model->Pipe.Flags & ePIPEZBUFFER_ZFIRST;
         s->model->Pipe.Flags |= ePIPEZBUFFER_DISABLE;
         s->model->Pipe.Flags &= ~ePIPEZBUFFER_ZFIRST;
+#else
+#if IN_JUL19
+        if (toParam[0] > 0.0f && s->model) {
+            s->model->Alpha = toParam[0];
+        }
+#else
+        if (toParam[0] >= 0.0f && s->model) {
+            s->model->Alpha = toParam[0];
+        }
+#endif
+
+        s->opacity.delta_opacity = toParam[1];
+        s->opacity.delta_opacity_2 = toParam[2];
+#endif
         break;
 
     case eEventSetLightKit:
+#if !RAT && !ROTU
+        if (s->smgr) {
+            s->smgr->lkit = (xLightKit*)toParamWidget;
+        }
+#endif
         xModelSetLightKit(s->model, (xLightKit*)toParamWidget, toParam[0]);
         break;
 
@@ -982,10 +1175,15 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventThrow:
         if (!z::toss::find(s)) {
+#if RAT || ROTU
             z::toss::Add(z::toss(s, (pointer_asset*)toParamWidget, toParam[0], toParam[1], toParam[2], from));
+#else
+            z::toss::add(z::toss(s, (pointer_asset*)toParamWidget, toParam[0], toParam[1], toParam[2], from));
+#endif
         }
         break;
 
+#if RAT || ROTU
     case eEventLaunchGrub: {
         xVec3* offset = (xVec3*)toParam;
 #if ROTU
@@ -1023,6 +1221,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
             circle->SetActivate(false, toParam[0]);
         break;
     }
+#endif
 
 #if RAT
     case eEventSetMagneticOn:
@@ -1051,3 +1250,335 @@ void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object)
     if (object->smgr)
         iModelWorldBoundSphere(object->model->Data, object->model->Mat, &object->smgr->worldBound);
 }
+
+#if !RAT && !ROTU && !IN_JUL19
+namespace {
+void stay_hidden_dammit(xEnt* ent);
+
+void banish_entity(zEntSimpleObj* ent)
+{
+    ent->sflags |= 0x10;
+    ent->asset->flags &= (U8)~k_XENT_IS_VISIBLE;
+    ent->flags &= (U8)~k_XENT_IS_VISIBLE;
+    ent->visUpdate = stay_hidden_dammit;
+    ent->chkby = k_XENT_COLLTYPE_NONE;
+    ent->penby = k_XENT_COLLTYPE_NONE;
+    ent->asset->pflags = 0;
+    ent->pflags = 0;
+    ent->asset->moreFlags = k_MORE_FLAGS_COLL_OFF;
+    ent->moreFlags = k_MORE_FLAGS_COLL_OFF;
+}
+
+void stay_hidden_dammit(xEnt* ent)
+{
+    banish_entity((zEntSimpleObj*)ent);
+}
+
+void hide_entities(const U32* ids, S32 size)
+{
+    U32 bytes = size * sizeof(U32);
+    U32* hide = (U32*)xMEMPUSHTEMP(bytes, 0);
+    memcpy(hide, ids, bytes);
+
+    zScene& scene = *globals.sceneCur;
+    zEntSimpleObj* it = (zEntSimpleObj*)scene.baseList[eBaseTypeStatic], *end = it + scene.baseCount[eBaseTypeStatic];
+
+    for (; it != end; it++) {
+        U32 id = it->id;
+        for (S32 i = 0; i < size; i++) {
+            if (id == hide[i]) {
+                banish_entity(it);
+                size--;
+                hide[i] = hide[size];
+                break;
+            }
+        }
+    }
+
+    xMEMPOPTEMP(hide);
+}
+
+const U32 hs01_hidden_entities[] = {
+    HASH_glow_traffic_light_hs01,
+    HASH_glow_traffic_light_hs010,
+    HASH_glow_traffic_light_hs011,
+    HASH_glow_traffic_light_hs012,
+    HASH_glow_traffic_light_hs013,
+    HASH_glow_traffic_light_hs014,
+    HASH_glow_traffic_light_hs015,
+    HASH_glow_traffic_light_hs016,
+    HASH_glow_traffic_light_hs017,
+    HASH_glow_traffic_light_hs018,
+    HASH_glow_traffic_light_hs019,
+    HASH_glow_traffic_light_hs02,
+    HASH_glow_traffic_light_hs020,
+    HASH_glow_traffic_light_hs021,
+    HASH_glow_traffic_light_hs022,
+    HASH_glow_traffic_light_hs023,
+    HASH_glow_traffic_light_hs024,
+    HASH_glow_traffic_light_hs025,
+    HASH_glow_traffic_light_hs026,
+    HASH_glow_traffic_light_hs027,
+    HASH_glow_traffic_light_hs028,
+    HASH_glow_traffic_light_hs029,
+    HASH_glow_traffic_light_hs03,
+    HASH_glow_traffic_light_hs030,
+    HASH_glow_traffic_light_hs031,
+    HASH_glow_traffic_light_hs032,
+    HASH_glow_traffic_light_hs033,
+    HASH_glow_traffic_light_hs034,
+    HASH_glow_traffic_light_hs035,
+    HASH_glow_traffic_light_hs036,
+    HASH_glow_traffic_light_hs037,
+    HASH_glow_traffic_light_hs038,
+    HASH_glow_traffic_light_hs039,
+    HASH_glow_traffic_light_hs04,
+    HASH_glow_traffic_light_hs040,
+    HASH_glow_traffic_light_hs041,
+    HASH_glow_traffic_light_hs042,
+    HASH_glow_traffic_light_hs043,
+    HASH_glow_traffic_light_hs044,
+    HASH_glow_traffic_light_hs045,
+    HASH_glow_traffic_light_hs046,
+    HASH_glow_traffic_light_hs047,
+    HASH_glow_traffic_light_hs048,
+    HASH_glow_traffic_light_hs049,
+    HASH_glow_traffic_light_hs05,
+    HASH_glow_traffic_light_hs050,
+    HASH_glow_traffic_light_hs051,
+    HASH_glow_traffic_light_hs052,
+    HASH_glow_traffic_light_hs053,
+    HASH_glow_traffic_light_hs054,
+    HASH_glow_traffic_light_hs055,
+    HASH_glow_traffic_light_hs056,
+    HASH_glow_traffic_light_hs057,
+    HASH_glow_traffic_light_hs058,
+    HASH_glow_traffic_light_hs059,
+    HASH_glow_traffic_light_hs06,
+    HASH_glow_traffic_light_hs060,
+    HASH_glow_traffic_light_hs061,
+    HASH_glow_traffic_light_hs062,
+    HASH_glow_traffic_light_hs063,
+    HASH_glow_traffic_light_hs064,
+    HASH_glow_traffic_light_hs065,
+    HASH_glow_traffic_light_hs066,
+    HASH_glow_traffic_light_hs067,
+    HASH_glow_traffic_light_hs068,
+    HASH_glow_traffic_light_hs069,
+    HASH_glow_traffic_light_hs07,
+    HASH_glow_traffic_light_hs070,
+    HASH_glow_traffic_light_hs071,
+    HASH_glow_traffic_light_hs072,
+    HASH_glow_traffic_light_hs073,
+    HASH_glow_traffic_light_hs074,
+    HASH_glow_traffic_light_hs075,
+    HASH_glow_traffic_light_hs076,
+    HASH_glow_traffic_light_hs077,
+    HASH_glow_traffic_light_hs078,
+    HASH_glow_traffic_light_hs079,
+    HASH_glow_traffic_light_hs08,
+    HASH_glow_traffic_light_hs080,
+    HASH_glow_traffic_light_hs081,
+    HASH_glow_traffic_light_hs082,
+    HASH_glow_traffic_light_hs083,
+    HASH_glow_traffic_light_hs084,
+    HASH_glow_traffic_light_hs085,
+    HASH_glow_traffic_light_hs09,
+    HASH_mailbox_hs014,
+    HASH_mailbox_hs015,
+    HASH_mailbox_hs016,
+    HASH_mailbox_hs017,
+    HASH_mailbox_hs018,
+    HASH_mailbox_hs019,
+    HASH_mailbox_hs020,
+    HASH_mailbox_hs021,
+    HASH_mailbox_hs022,
+    HASH_mailbox_hs023,
+    HASH_mailbox_hs04,
+    HASH_mailbox_hs05,
+    HASH_mailbox_hs06,
+    HASH_plant_shrubrectangle_hs017,
+    HASH_plant_shrubrectangle_hs018,
+    HASH_plant_shrubrectangle_hs019,
+    HASH_plant_shrubrectangle_hs033,
+    HASH_plant_shrubrectangle_hs034,
+    HASH_plant_shrubrectangle_hs035,
+    HASH_plant_shrubrectangle_hs036,
+    HASH_plant_shrubrectangle_hs037,
+    HASH_plant_shrubrectangle_hs038,
+    HASH_plant_shrubrectangle_hs039,
+    HASH_plant_shrubrectangle_hs040,
+    HASH_plant_shrubrectangle_hs041,
+    HASH_plant_shrubrectangle_hs042,
+    HASH_plant_shrubrectangle_hs043,
+    HASH_roadsign_speed35_hs010,
+    HASH_roadsign_speed35_hs011,
+    HASH_roadsign_speed35_hs09,
+    HASH_roadsign_speed35_hs08,
+    HASH_shadow_plant_hs08,
+    HASH_shadow_plant_hs09,
+    HASH_shadow_plant_hs010,
+    HASH_shadow_plant_hs011,
+    HASH_shadow_plant_hs012,
+    HASH_shadow_plant_hs013,
+    HASH_shadow_plant_hs014,
+    HASH_shadow_plant_hs015,
+    HASH_shadow_plant_hs016,
+    HASH_shadow_plant_hs017,
+    HASH_streetlight_hs025,
+    HASH_streetlight_hs026,
+    HASH_streetlight_hs027,
+    HASH_streetlight_hs028,
+    HASH_streetlight_hs029,
+    HASH_streetlight_hs030,
+    HASH_streetlight_hs031,
+    HASH_streetlight_hs032,
+    HASH_streetlight_hs033,
+    HASH_streetlight_hs034,
+    HASH_streetlight_hs035,
+    HASH_streetlight_hs036,
+    HASH_streetlight_hs037,
+    HASH_streetlight_hs038,
+    HASH_streetlight_hs039,
+    HASH_streetlight_hs040,
+    HASH_streetlight_hs041,
+    HASH_streetlight_hs042,
+    HASH_streetlight_hs043,
+    HASH_streetlight_hs044,
+    HASH_streetlight_hs045,
+    HASH_streetlight_hs046,
+    HASH_streetlight_hs047,
+    HASH_streetlight_hs048,
+    HASH_streetlight_hs049,
+    HASH_streetlight_hs050,
+    HASH_streetlight_hs051,
+    HASH_streetlight_hs052,
+    HASH_streetlight_hs053,
+    HASH_streetlight_hs056,
+    HASH_streetlight_hs057,
+    HASH_streetlight_hs058,
+    HASH_streetlight_hs059,
+    HASH_streetlight_hs060,
+    HASH_streetlight_hs061,
+    HASH_streetlight_hs062,
+    HASH_streetlight_hs063,
+    HASH_streetlight_hs064,
+    HASH_streetlight_hs065,
+    HASH_streetlight_hs066,
+    HASH_streetlight_hs067,
+    HASH_streetlight_hs068,
+    HASH_streetlight_hs069,
+    HASH_streetlight_hs07,
+    HASH_streetlight_hs070,
+    HASH_streetlight_hs071,
+    HASH_streetlight_hs072,
+    HASH_tree_greencard_hs010,
+    HASH_tree_greencard_hs011,
+    HASH_tree_greencard_hs012,
+    HASH_tree_greencard_hs013,
+    HASH_tree_greencard_hs014,
+    HASH_tree_greencard_hs015,
+    HASH_tree_greencard_hs016,
+    HASH_tree_greencard_hs017,
+    HASH_tree_greencard_hs02,
+    HASH_tree_greencard_hs04,
+    HASH_tree_greencard_hs05,
+    HASH_tree_greencard_hs06,
+    HASH_tree_greencard_hs07,
+    HASH_tree_greencard_hs08,
+    HASH_tree_greencard_hs09,
+    HASH_tree_round_planter_hs011,
+    HASH_tree_round_planter_hs012,
+    HASH_tree_round_planter_hs013,
+    HASH_tree_round_planter_hs014,
+    HASH_tree_round_planter_hs015,
+    HASH_tree_round_planter_hs016,
+    HASH_tree_round_planter_hs026,
+    HASH_tree_round_planter_hs027,
+    HASH_tree_round_planter_hs028,
+    HASH_tree_round_planter_hs029,
+    HASH_tree_round_planter_hs030,
+    HASH_tree_round_planter_hs031,
+    HASH_tree_round_planter_hs032,
+    HASH_tree_round_planter_hs033,
+    HASH_tree_round_planter_hs034,
+    HASH_tree_round_planter_hs035,
+    HASH_tree_round_planter_hs036,
+    HASH_tree_round_planter_hs037,
+    HASH_tree_round_planter_hs038,
+    HASH_tree_round_planter_hs039,
+    HASH_tree_round_planter_hs040,
+    HASH_tree_round_planter_hs041,
+    HASH_tree_round_planter_hs042,
+    HASH_tree_round_planter_hs043,
+    HASH_tree_round_planter_hs044,
+    HASH_tree_round_planter_hs045,
+    HASH_tree_round_planter_hs046,
+    HASH_tree_round_planter_hs047,
+    HASH_tree_round_planter_hs048,
+    HASH_tree_round_planter_hs049,
+    HASH_tree_round_planter_hs08,
+    HASH_tree_round_planter_hs09,
+    HASH_bus_cover_hs012,
+    HASH_bus_cover_hs013,
+    HASH_FIREHYD_WATER_SIMP_08,
+    HASH_FIREHYD_WATER_SIMP_09,
+    HASH_FIREHYD_WATER_SIMP_10,
+    HASH_FIREHYD_WATER_SIMP_11,
+    HASH_flagpole_hs01,
+    HASH_flagpole_hs010,
+    HASH_flagpole_hs011,
+    HASH_flagpole_hs014,
+    HASH_flagpole_hs02,
+    HASH_flagpole_hs03,
+    HASH_flagpole_hs05,
+    HASH_flagpole_hs06,
+    HASH_flagpole_hs07,
+    HASH_flagpole_hs08,
+    HASH_flagpole_hs09,
+    HASH_manholecover_hs011,
+    HASH_manholecover_hs012,
+    HASH_manholecover_hs013,
+    HASH_manholecover_hs014,
+    HASH_manholecover_hs015,
+    HASH_manholecover_hs016,
+    HASH_manholecover_hs017,
+    HASH_manholecover_hs018,
+    HASH_manholecover_hs019,
+};
+
+const U32 rs01_hidden_entities[] = {
+    HASH_console_curved_glowcard_rs_006,
+    HASH_console_curved_glowcard_rs_007,
+    HASH_console_straight_a_glowcard_rs_04,
+    HASH_console_curved_nodest_rs_014,
+    HASH_console_curved_nodest_rs_015,
+    HASH_console_straight_a_nodest_rs_010,
+};
+
+struct hidden_entity_set // GUESSED NAME
+{
+    S32 scene; // GUESSED NAME
+    const U32* ids; // GUESSED NAME
+    S32 size; // GUESSED NAME
+};
+
+const hidden_entity_set hidden_entities[] = {
+    { IDTAG('H','S','0','1'), hs01_hidden_entities, ARRAY_LENGTH(hs01_hidden_entities) },
+    { IDTAG('R','S','0','1'), rs01_hidden_entities, ARRAY_LENGTH(rs01_hidden_entities) },
+};
+
+void hack_run_at_60()
+{
+    S32 scene = globals.sceneCur->sceneID;
+
+    for (S32 i = 0; i < ARRAY_LENGTH(hidden_entities); i++) {
+        const hidden_entity_set& set = hidden_entities[i];
+        if (set.scene == scene) {
+            hide_entities(set.ids, set.size);
+            return;
+        }
+    }
+}
+} // namespace
+#endif
