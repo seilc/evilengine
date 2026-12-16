@@ -173,9 +173,9 @@ static S32 SetupShadow()
     }
 
     if (ShadowAA) {
-        res2 = res * 2;
+        res2 = res * 2; // FAKEMATCH: invented values
     } else {
-        res2 = res;
+        res2 = res; // FAKEMATCH: invented values
     }
 
     ShadowCamera = ShadowCameraCreatePersp(res);
@@ -1494,7 +1494,7 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
         if (shadow_tri_depth_cull && cache->polyCount > 1) {
             if (cache->maxDepth - cache->minDepth > shadow_max_tri_seperation) {
                 xShadowPoly* polys = cache->poly;
-                polys = cache->poly;
+                polys = cache->poly; // FAKEMATCH: dead store
                 F32 limit = cache->minDepth + shadow_max_tri_seperation;
                 for (S32 i = 0; i < cache->polyCount;) {
                     if (polys[i].depth > limit) {

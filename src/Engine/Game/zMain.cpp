@@ -1359,6 +1359,7 @@ void zMainMemCardSpaceQuery()
     if (globals.demoType == zDT_NONE) {
 #if RAT
         return;
+        // FAKEMATCH: dead code after return
         bytesNeeded = availOnDisk = neededFiles = do_chk = fullCard = activeCard = resultCode = i = iTRC_CHECK();
         formatInProgress = formatFailed = A_pressed = B_pressed = D_pressed = (startupError = (eStartupErrors)i) != eNoError; workArea = (char*)i;
         zMainMemCardQueryPost(bytesNeeded, availOnDisk, neededFiles, do_chk + fullCard + formatInProgress + formatFailed + startupError + activeCard + (S32)workArea + resultCode + A_pressed + B_pressed + D_pressed + i);

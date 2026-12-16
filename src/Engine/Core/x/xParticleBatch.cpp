@@ -114,7 +114,7 @@ namespace {
         {
             const system_bucket& b1 = *(const system_bucket*)e1;
             const system_bucket& b2 = *(const system_bucket*)e2;
-            return (*this)(*(const system_bucket*)e1, *(const system_bucket*)e2);
+            return (*this)(*(const system_bucket*)e1, *(const system_bucket*)e2); // FAKEMATCH: cast
         }
 
         S32 operator()(const system_bucket& b1, const system_bucket& b2) const
@@ -557,7 +557,7 @@ namespace {
         xASSERT_L(741, (sysid1 < systems_size) && (sysid2 < systems_size));
         const xParticleBatchSystem& isys1 = systems[sysid1];
         const xParticleBatchSystem& isys2 = systems[sysid2];
-        return compare_systems(systems[sysid1], systems[sysid2]);
+        return compare_systems(systems[sysid1], systems[sysid2]); // FAKEMATCH: invented arguments
     }
 
 }

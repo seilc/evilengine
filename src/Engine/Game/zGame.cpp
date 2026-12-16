@@ -876,7 +876,7 @@ void zGameLoop()
             xPadNormalizeAnalog(mPad[i], 40, 127);
         }
 
-        *(volatile F32*)&globals.update_dt = sTimeElapsed;
+        *(volatile F32*)&globals.update_dt = sTimeElapsed; // FAKEMATCH: volatile
 
         zGameExtras_SceneUpdate(sTimeElapsed);
 
@@ -1176,7 +1176,7 @@ void zGameLoop()
 
             sprintf(tmpstr, " \n");
 
-            if (memfree % 3) {
+            if (memfree % 3) { // FAKEMATCH: invented condition
             }
 
             static xtextbox tb =

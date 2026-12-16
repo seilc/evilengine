@@ -2200,14 +2200,14 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     case zHS_MELEE_HIGH:
     case zHS_MELEE_MID:
     case zHS_MELEE_LOW:
-        if (xabs(knockback.x) > 0.0f) {}
+        if (xabs(knockback.x) > 0.0f) {} // FAKEMATCH: invented condition
     case zHS_FIRE:
 #if RAT
     case zHS_LASERBEAM:
 #endif
     case zHS_LEDGE_UP:
     case zHS_MELEE_UP:
-        if (xabs(knockback.x) > 0.0f) {}
+        if (xabs(knockback.x) > 0.0f) {} // FAKEMATCH: invented condition
         break;
     }
 
