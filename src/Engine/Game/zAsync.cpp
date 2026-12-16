@@ -50,7 +50,9 @@ void Allocate()
         screen->Init();
     }
 
+#if !IN_JUL19
     zUIMgrEnableHDR(false);
+#endif
 }
 
 void Free()
@@ -59,10 +61,14 @@ void Free()
         screen->Exit();
     }
 
+#if !IN_JUL19
     iAsyncEnd();
     GXDrawDone();
+#endif
 
+#if RAT || ROTU
     _rwFrameSyncDirty();
+#endif
 
     RpWorldRemoveLight(world, light);
     RwFrameDestroy(frame);
@@ -104,14 +110,20 @@ void* RenderThread(void*)
 
             RwRGBA bg = { 0, 0, 0, 0 };
 
+#if !IN_JUL19
             iAsyncLockRW();
+#endif
 
             RwCamera* currentCamera = RwCameraGetCurrentCamera();
 
+#if !IN_JUL19
             diskError = iTRCDisk::CheckDiskErrorInHigherPriorityThread();
+#endif
 
             if (currentCamera || xMemScratchInUse()) {
+#if !IN_JUL19
                 iAsyncUnlockRW();
+#endif
                 iprintf("Async rendering thread interrupting render/scratch pad operation!\n");
                 iAsyncEndUpdate();
 
@@ -122,28 +134,38 @@ void* RenderThread(void*)
                 continue;
             }
 
+#if RAT || ROTU
             if (cam && RwCameraGetRaster(cam)) {
+#endif
                 RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
                 RwCameraBeginUpdateWrapper(cam);
 
                 if (screen) {
+#if RAT || ROTU
                     if (globals.screen || cam) {
+#endif
                         screen->Update(dt);
                         screen->Render();
+#if RAT || ROTU
                     } else {
                         iprintf("\nGlobals.Screen and current camera were NULL. Not rendering Loading Screen");
                     }
+#endif
                 }
 
                 RwCameraEndUpdate(cam);
                 RwCameraShowRaster(cam, NULL, 1);
+#if RAT || ROTU
             }
+#endif
 
             if (currentCamera) {
                 RwCameraBeginUpdateWrapper(currentCamera);
             }
 
+#if !IN_JUL19
             iAsyncUnlockRW();
+#endif
         }
 #if DEBUG || RELEASE
         else {
