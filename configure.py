@@ -1110,7 +1110,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCamMarker.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCamPlayer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamPool.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCamPreset.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zCamPreset.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamSpline.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamSplineCommonMix.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamTargetSpline.cpp", sym="on"),
