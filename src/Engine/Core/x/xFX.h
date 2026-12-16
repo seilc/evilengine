@@ -142,6 +142,9 @@ struct xFXRibbon
     bool valid() const { return cfg && cfg->curve_size > 0 && cfg->life_time > 0.0f; }
 
     bool visible() const { return act != NULL; }
+#if IN_JUL19
+    const config_type* get_config() const { return cfg; }
+#endif
 
     size_t size() const { return (act == NULL) ? 0 : act->joints.size(); }
     bool empty() const { return (act == NULL) ? true : act->joints.empty(); }
