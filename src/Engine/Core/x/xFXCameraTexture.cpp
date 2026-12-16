@@ -16,7 +16,9 @@
 
 bool xFXCameraTexture::create(S32 w, S32 h, bool need_zwrite, S32 bpp, S32 zbpp)
 {
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     cam = 0;
     raster = bgraster = zraster = 0;
@@ -73,7 +75,9 @@ bool xFXCameraTexture::create(S32 w, S32 h, bool need_zwrite, S32 bpp, S32 zbpp)
 
 void xFXCameraTexture::destroy()
 {
+#if RAT || ROTU
     _rwFrameSyncDirty();
+#endif
 
     if (texture)
         RwTextureDestroy(texture);
@@ -125,13 +129,17 @@ void xFXCameraTexture::begin_render(S32 clear_flags, U32 fbmsk_write, U32, F32 n
     if (fbmsk_write != iDrawGetFBMSK()) {
         iDrawSetFBMSK(fbmsk_write);
     }
+#if RAT || ROTU
     cam->frameBuffer->width--;
     cam->frameBuffer->height--;
+#endif
 
     RwCameraClear(cam, (RwRGBA*)&bgcolor, clear_flags);
 
+#if RAT || ROTU
     cam->frameBuffer->width++;
     cam->frameBuffer->height++;
+#endif
 
     RwFrameGetLTM(RwCameraGetFrame(cam))->flags |= rwMATRIXTYPEORTHONORMAL;
 
@@ -159,7 +167,12 @@ void xFXCameraTexture::end_render()
 
 void xFXCameraTexture::render_background()
 {
+#if RAT || ROTU
     zRenderState(eRenderStateFill);
+#else
+    zRenderState(SDRS_Fill);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)bgraster);
 
     RwIm2DVertex* vert = (RwIm2DVertex*)xMEMPUSHTEMP_L(sizeof(RwIm2DVertex) * 6, 0, 276);
