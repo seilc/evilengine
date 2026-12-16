@@ -834,7 +834,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xFXCameraTexture.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xFXHighDynamicRange.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xGrid.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xGroup.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xGroup.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHierarchyBound.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xhipio.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHud.cpp"),
