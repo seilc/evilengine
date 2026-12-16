@@ -1137,7 +1137,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zConfiguration.cpp"),
             GameObject(Matching, "Engine/Game/zConversation.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCutsceneMgr.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zDestructible.cpp"),
+            GameObject(Matching, "Engine/Game/zDestructible.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zDispatcher.cpp"),
             GameObject(Matching, "Engine/Game/zDust.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zEconomics.cpp", sym="on"),

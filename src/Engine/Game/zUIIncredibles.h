@@ -25,6 +25,7 @@ enum UnlockFeature
 namespace stats
 {
     void reset();
+    void add(const char* name, F32 value);
 }
 #endif
 
