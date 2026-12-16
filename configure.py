@@ -779,7 +779,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/gc/iDraw.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iEnv.cpp"),
             GameObject(Matching, "Engine/Core/gc/iFile.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iFMV.cpp"),
+            GameObject(Matching, "Engine/Core/gc/iFMV.cpp"),
             GameObject(Matching, "Engine/Core/gc/iFX.cpp"),
             GameObject(Matching, "Engine/Core/gc/iLight.cpp"),
             GameObject(Matching, "Engine/Core/gc/iMath.cpp"),
