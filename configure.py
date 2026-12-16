@@ -1128,7 +1128,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zCineFXTableSceneUT11.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFXTableTest.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCollGeom.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCombat.cpp", sym="on" if GAME == "RAT" else None),
+            GameObject(Matching, "Engine/Game/zCombat.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zCombatAttack.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCombatCombo.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCombatEffects.cpp", sym="on" if GAME == "RAT" else None),
