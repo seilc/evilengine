@@ -16,7 +16,7 @@
 #include "zScene.h"
 #if RAT
 #include "zINPC.h"
-#else
+#elif ROTU
 #include "zNPC.h"
 #endif
 
@@ -25,8 +25,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#if RAT || ROTU
 #define MAX_NEARBY_TRIGGERS 48
 #define MAX_SPECIAL_TRIGGERS 448 // GUESSED NAME
+#endif
 
 #if DEBUG || RELEASE
 bool gDrawAllTriggers;
@@ -71,12 +73,17 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
     ent->frame = (xEntFrame*)xMEMALLOC_L(sizeof(xEntFrame), 0, eMemMgrTag_Trigger, 0, 79);
     memset(ent->frame, 0, sizeof(xEntFrame));
 
+#if RAT || ROTU
     const xTriggerAsset* tasset = &ent->Asset();
+#endif
     if (ent->subType == eEntTriggerTypeBox) {
         xVec3 boxUpper, boxLower, center;
 
         xMat3x3Euler(&ent->frame->mat, &asset->ang);
 
+#if !RAT && !ROTU
+        const xTriggerAsset* tasset = (xTriggerAsset*)(asset + 1);
+#endif
         boxUpper = tasset->p[1];
         boxLower = tasset->p[0];
         xVec3Sub(&boxUpper, &boxUpper, &asset->pos);
@@ -93,6 +100,7 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
         ent->triggerBox.upper.y = -ent->triggerBox.lower.y;
         ent->triggerBox.upper.z = -ent->triggerBox.lower.z;
 
+#if RAT || ROTU
         if (tasset->flags & eJumpVolume) {
             xVec3 v1, pointOnPlane, normal;
 
@@ -141,6 +149,7 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
                 ent->jumpTriggerExtra.jumpFaces[3] = 3;
             }
         }
+#endif
     }
 
     ent->move = NULL;
@@ -148,12 +157,17 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
     ent->eventFunc = zEntTriggerEventCB;
 
     if (ent->linkCount)
+#if RAT || ROTU
         ent->link = (xLinkAsset*)(&ent->Asset() + 1);
+#else
+        ent->link = (xLinkAsset*)((xTriggerAsset*)(ent->asset + 1) + 1);
+#endif
     else
         ent->link = NULL;
 
     ent->entered = 0;
 
+#if RAT || ROTU
     if (!(tasset->flags & (eSpecialVolumesMask | eInteractionVolume))) {
         xEntDriveInit(&ent->drive, ent);
         ent->drive.flags = 1;
@@ -161,6 +175,10 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
     if (tasset->flags & eCameraTransitionVolume) {
         xCamTransition::AddTriggerTransition(*ent);
     }
+#else
+    xEntDriveInit(&ent->drive, ent);
+    ent->drive.flags = 1;
+#endif
 }
 
 void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
@@ -168,6 +186,7 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
     if (!xBaseIsEnabled(trig)) {
         return;
     }
+#if RAT || ROTU
     xTriggerAsset* tasset = &trig->Asset();
     if (!(tasset->flags & (eSpecialVolumesMask | eInteractionVolume))) {
         xEntDriveUpdate(&trig->drive, sc, dt);
@@ -175,9 +194,20 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
 
     U32 i;
     const xLinkAsset* link = trig->link;
+#else
+    xEntDriveUpdate(&trig->drive, sc, dt);
+    U32 i;
+    const xLinkAsset* link = trig->link;
+    xTriggerAsset* tasset = (xTriggerAsset*)(trig->asset + 1);
+#endif
     for (i = 0; i < trig->linkCount; i++) {
         if (link->chkAssetID && link->srcEvent >= eEventEnterEntity && link->srcEvent <= eEventExitEntityFLAG) {
+#if RAT || ROTU
             bool collide = false;
+#else
+            xIsect isect;
+            S32 collide = FALSE;
+#endif
             if (link->chkAssetID) {
                 xEnt* chkEnt = NULL;
                 xBase* chkBase = zSceneFindObject(link->chkAssetID);
@@ -189,15 +219,20 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
                     zNPCBase* npcBase = (zNPCBase*)chkBase;
                     if (zINPC::IsNPCActive(npcBase))
                         chkEnt = zINPC::GetNPCEnt(npcBase);
-#else
+                } else {
+                    chkEnt = (xEnt*)chkBase;
+                }
+#elif ROTU
                 if (chkBase->baseType == eBaseTypeNPC) {
                     zNPC::zNPCInstance* inst = (zNPC::zNPCInstance*)chkBase;
                     if (inst->ShouldHaveData() && inst->get_flags().activated && inst->get_data())
                         chkEnt = (xEnt*)inst->get_data();
-#endif
                 } else {
                     chkEnt = (xEnt*)chkBase;
                 }
+#else
+                chkEnt = (xEnt*)chkBase;
+#endif
 
                 if (chkEnt) {
                     xVec3* chkPos;
@@ -206,7 +241,55 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
                     } else {
                         chkPos = (xVec3*)&chkEnt->model->Mat->pos;
                     }
+#if RAT || ROTU
                     collide = trig->PointIntersects(*chkPos);
+#else
+                    switch (trig->subType) {
+                    case eEntTriggerTypeBox:
+                    {
+                        xVec3 xformVec;
+                        xMat4x3ToLocal(&xformVec, &trig->frame->mat, chkPos);
+                        iBoxIsectVec(&trig->triggerBox, &xformVec, &isect);
+                        collide = isect.penned <= 0.0f;
+                        break;
+                    }
+                    case eEntTriggerTypeSphere:
+                    {
+                        xSphere sphere;
+                        xIsect isect;
+                        sphere.center = tasset->p[0];
+                        sphere.r = tasset->p[1].x;
+                        iSphereIsectVec(&sphere, chkPos, &isect);
+                        collide = isect.penned <= 0.0f;
+                        break;
+                    }
+                    case eEntTriggerTypeCylinder:
+                    {
+                        xCylinder cylinder;
+                        xIsect isect;
+                        cylinder.center = tasset->p[0];
+                        cylinder.r = tasset->p[1].x;
+                        cylinder.h = tasset->p[1].y;
+                        iCylinderIsectVec(&cylinder, chkPos, &isect);
+                        collide = isect.penned <= 0.0f;
+                        break;
+                    }
+                    case eEntTriggerTypeCircle:
+                    {
+                        xSphere sphere;
+                        xIsect isect;
+                        sphere.center = tasset->p[0];
+                        sphere.r = tasset->p[1].x;
+                        iSphereIsectVec(&sphere, chkPos, &isect);
+                        collide = isect.penned <= 0.0f;
+                        break;
+                    }
+                    case eEntTriggerTypeQuad:
+                        break;
+                    case eEntTriggerTypeRect:
+                        break;
+                    }
+#endif
                 }
             }
 
@@ -293,14 +376,20 @@ void zEntTriggerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
 {
     xASSERT_L(401, to);
     zEntTrigger* trig = (zEntTrigger*)to;
+#if RAT || ROTU
     xTriggerAsset* tasset = &trig->Asset();
+#endif
     switch (toEvent) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zEntTriggerReset(trig);
         break;
     case eEventMount:
+#if RAT || ROTU
         if (!(tasset->flags & (eSpecialVolumesMask | eInteractionVolume))) {
+#endif
             if (toParamWidget) {
                 F32 mt = EPSILON;
                 if (toParam[0]) {
@@ -308,10 +397,14 @@ void zEntTriggerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
                 }
                 xEntDriveMount(&trig->drive, (xEnt*)toParamWidget, mt, NULL);
             }
+#if RAT || ROTU
         }
+#endif
         break;
     case eEventDismount:
+#if RAT || ROTU
         if (!(tasset->flags & (eSpecialVolumesMask | eInteractionVolume))) {
+#endif
             if (toParamWidget) {
                 F32 mt = EPSILON;
                 if (toParam[0]) {
@@ -319,7 +412,9 @@ void zEntTriggerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
                 }
                 xEntDriveDismount(&trig->drive, mt);
             }
+#if RAT || ROTU
         }
+#endif
         break;
     }
 }
@@ -351,7 +446,11 @@ void zEntTriggerReset(zEntTrigger* ent)
         xVec3 boxUpper, boxLower, center;
         xMat3x3Euler(&ent->frame->mat, &ent->asset->ang);
 
+#if RAT || ROTU
         tasset = &ent->Asset();
+#else
+        tasset = (xTriggerAsset*)(ent->asset + 1);
+#endif
         boxUpper = tasset->p[1];
         boxLower = tasset->p[0];
         xVec3Sub(&boxUpper, &boxUpper, &ent->asset->pos);
@@ -376,9 +475,15 @@ bool zEntTriggerHitsSphere(const zEntTrigger& trig, const xSphere& o, const xVec
         return false;
     }
     const xTriggerAsset& asset = zEntTriggerAsset(trig);
+#if RAT || ROTU
     if ((asset.flags & eDirectionalTrigger) && !(asset.flags & eSpecialVolumesMask) && dir.dot(asset.direction) <= 0.0f) {
         return false;
     }
+#else
+    if ((asset.flags & eDirectionalTrigger) && dir.dot(asset.direction) <= 0.0f) {
+        return false;
+    }
+#endif
 
     switch (trig.subType) {
     case eEntTriggerTypeBox:
@@ -507,6 +612,7 @@ void zEntTriggerDMDrawthem()
         }
     }
 
+#if RAT || ROTU
     for (i = 0; i < globals.sceneCur->numSpecialTriggers; i++) {
         trig = (zEnt*)globals.sceneCur->specialTriggers[i];
         if (trig) {
@@ -520,6 +626,7 @@ void zEntTriggerDMDrawthem()
             }
         }
     }
+#endif
 }
 
 void zEntTriggerDebugModeCB()
@@ -613,7 +720,9 @@ void zEntTriggerDebugDraw(xBase* btrig)
                     dir.Sub(tasset->safeAreaCenter, trig->frame->mat.pos);
 
                     xDrawArrow(&trig->frame->mat.pos, &dir, false, 1.0f);
+#if RAT || ROTU
                     xDrawCircle(&tasset->safeAreaCenter, (F32)tasset->safeAreaRadius / 100.0f, 32);
+#endif
                 }
 
                 if ((tasset->flags & eDirectionalTrigger) && (gDrawAllTriggers || gDrawAllTheRest)) {
@@ -813,6 +922,7 @@ bool xRayHitsTrigger(const xVec3& start, const xVec3& end, const xVec3& dir, F32
     return out_vec.length2() <= radius_squ;
 }
 
+#if RAT || ROTU
 xSpacePartitionTree2D zSpecialTriggersTree::SpecialTriggersTree;
 
 void zSpecialTriggersTree::UpdateMinMax(zEntTrigger* trigger, F32& min, F32& max)
@@ -1131,3 +1241,4 @@ void zSpecialTriggersTree::GetTolerance(zEntTrigger* trigger, F32& toleranceLow,
         toleranceHigh = boxLowerVert.y;
     }
 }
+#endif
