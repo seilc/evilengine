@@ -18,6 +18,9 @@
 #if ROTU
 #include "xSpacePartitionTree.h"
 #endif
+#if INCREDIBLES
+#include "zMain.h"
+#endif
 
 #include <rpskin.h>
 #include <stdio.h>
@@ -68,6 +71,26 @@ namespace {
 
     struct volume_data
     {
+#if !RAT && !ROTU
+        enum volume_type_enum
+        {
+            VOLUME_POINT,
+            VOLUME_SPHERE,
+            VOLUME_SPHERE_EDGE,
+            VOLUME_CIRCLE,
+            VOLUME_CIRCLE_EDGE,
+            VOLUME_LINE,
+            VOLUME_CAPSULE,
+            VOLUME_CAPSULE_EDGE,
+            VOLUME_CYLINDER,
+            VOLUME_CYLINDER_EDGE,
+            VOLUME_MODEL_VERT,
+            VOLUME_MODEL_SURFACE,
+            MAX_VOLUME
+        };
+
+        volume_type_enum type;
+#endif
         F32 radius;
         union
         {
@@ -131,7 +154,9 @@ struct zParticleLocator::activity_data
     xEnt* attach_to;
     xMat4x3 buffer_mat;
     xMat4x3* attach_mat;
+#if RAT || ROTU
     bool edge_only;
+#endif
 };
 
 #if DEBUG || RELEASE
@@ -256,10 +281,12 @@ namespace {
         return true;
     }
 
+#if RAT || ROTU
     void edge_emit_point(zParticleLocator::activity_data& activity, bool edge_only)
     {
         activity.edge_only = edge_only;
     }
+#endif
 
     void get_offset_sphere(xVec3& offset, volume_data& data)
     {
@@ -281,17 +308,21 @@ namespace {
     bool setup_volume_sphere(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         S32 edge_only = asset.volume_flags & k_PARTICLE_VOLUME_EDGE;
+#if RAT || ROTU
         activity.edge_only = edge_only ? true : false;
+#endif
         activity.get_offset = edge_only ? get_offset_sphere_edge : get_offset_sphere;
         activity.volume.radius = asset.volume.sphere.radius;
         return true;
     }
 
+#if RAT || ROTU
     void edge_emit_sphere(zParticleLocator::activity_data& activity, bool edge_only)
     {
         activity.edge_only = edge_only;
         activity.get_offset = edge_only ? get_offset_sphere_edge : get_offset_sphere;
     }
+#endif
 
     void get_offset_circle(xVec3& offset, volume_data& data)
     {
@@ -313,6 +344,7 @@ namespace {
         offset.assign(rr * icos(ang), rr * isin(ang), z);
     }
 
+#if RAT || ROTU
     void edge_emit_circle(zParticleLocator::activity_data& activity, bool edge_only)
     {
         activity.edge_only = edge_only;
@@ -321,13 +353,20 @@ namespace {
         else
             activity.get_offset = edge_only ? get_offset_circle_edge : get_offset_circle;
     }
+#endif
     bool setup_volume_circle(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         activity.volume.radius = asset.volume.circle.radius;
+#if RAT || ROTU
         activity.volume.circle.height = asset.volume.circle.height;
         bool edge_only = (asset.volume_flags & k_PARTICLE_VOLUME_EDGE) ? true : false;
 
         edge_emit_circle(activity, edge_only);
+#else
+        bool edge_only = (asset.volume_flags & k_PARTICLE_VOLUME_EDGE) ? true : false;
+
+        activity.get_offset = edge_only ? get_offset_circle_edge : get_offset_circle;
+#endif
         if (asset.volume.circle.arc_length >= 2.0f * M_PI - 0.001f)
             activity.volume.circle.ang_delta = 2.0f * M_PI / 4294967296.0f;
         else
@@ -396,7 +435,9 @@ namespace {
     {
         const zParticleAsset::volume_line_data& line = asset.volume.line;
         S32 edge_only = asset.volume_flags & k_PARTICLE_VOLUME_EDGE;
+#if RAT || ROTU
         activity.edge_only = edge_only ? true : false;
+#endif
         volume_data& ovolume = activity.volume;
         ovolume.radius = line.radius;
         ovolume.line.length = line.length;
@@ -417,6 +458,7 @@ namespace {
         return true;
     }
 
+#if RAT || ROTU
     void edge_emit_line(zParticleLocator::activity_data& activity, bool edge_only)
     {
         const zParticleAsset::volume_line_data& line = activity.asset->volume.line;
@@ -431,6 +473,7 @@ namespace {
             activity.get_offset = edge_only ? get_offset_capsule_edge : get_offset_capsule;
         }
     }
+#endif
 
     void get_offset_model_vert(xVec3& offset, volume_data& data)
     {
@@ -453,7 +496,9 @@ namespace {
 
     void get_offset_model_vert_expand(xVec3& offset, volume_data& data)
     {
+#if RAT || ROTU
         get_offset_model_vert(offset, data);
+#endif
     }
 
     void get_offset_model_surface(xVec3& offset, volume_data& data)
@@ -467,6 +512,7 @@ namespace {
         xEnt* attach_to = activity.attach_to;
         const zParticleAsset::volume_model_data& model = asset.volume.model;
         if (model.flags & model.FLAG_SURFACE) {
+#if RAT || ROTU
             activity.get_offset = get_offset_model_surface;
 
             if (!attach_to) {
@@ -479,6 +525,9 @@ namespace {
             activity.volume.model_surface.popper->state = popper_data::STATE_ON;
             activity.volume.model_surface.popper->ent = attach_to;
             setup_popper_emitter(*activity.volume.model_surface.popper);
+#else
+            return false;
+#endif
         } else {
             activity.get_offset = model.expand <= 0.0f ? get_offset_model_vert : get_offset_model_vert_expand;
 
@@ -504,10 +553,12 @@ namespace {
         return true;
     }
 
+#if RAT || ROTU
     void edge_emit_model(zParticleLocator::activity_data& activity, bool edge_only)
     {
         activity.edge_only = edge_only;
     }
+#endif
 
     void get_offset_box(xVec3& offset, volume_data& data)
     {
@@ -525,6 +576,7 @@ namespace {
 
         offset.assign(x, data.box.halfDim.y, z);
     }
+#if RAT || ROTU
     bool setup_volume_box(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         activity.volume.box.dim = asset.volume.box.dimensions;
@@ -541,6 +593,7 @@ namespace {
         activity.edge_only = edge_only;
         activity.get_offset = edge_only ? get_offset_box_edge : get_offset_box;
     }
+#endif
 
 } // namespace
 
@@ -549,6 +602,7 @@ void zParticleLocator::scene_enter()
     activities = xMEMNEW(eMemMgrTag_Particle) activity_data[MAX_ACTIVE];
     activities_used = 0;
 
+#if RAT || ROTU
     poppers = xMEMNEW(eMemMgrTag_Particle) popper_data[MAX_POPPERS];
 
     U32 index = 0;
@@ -559,6 +613,7 @@ void zParticleLocator::scene_enter()
         it->state = popper_data::STATE_NONE;
         index++;
     }
+#endif
 }
 
 void zParticleLocator::scene_exit()
@@ -594,7 +649,9 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
         setup_volume_circle,
         setup_volume_line,
         setup_volume_model,
+#if RAT || ROTU
         setup_volume_box
+#endif
     };
 
     if (activity) {
@@ -607,7 +664,9 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
     activity->owner = this;
     activity->asset = &asset;
     activity->attach_to = attach_to;
+#if RAT || ROTU
     ent = attach_to;
+#endif
 
     xASSERT_L(684, (asset.attach_type >= 0) && (asset.attach_type < asset.MAX_ATTACH));
     if (setup_attach_table[asset.attach_type](*activity, asset)) {
@@ -626,17 +685,20 @@ void zParticleLocator::deactivate()
     if (!activity) {
         return;
     }
+#if RAT || ROTU
     if (activity->asset->volume_type == zParticleAsset::VOLUME_MODEL) {
         const zParticleAsset::volume_model_data& model = activity->asset->volume.model;
         if (model.flags & model.FLAG_SURFACE) {
             activity->volume.model_surface.popper->state = popper_data::STATE_NONE;
         }
     }
+#endif
 
     free_activity(activity);
     activity = NULL;
 }
 
+#if RAT || ROTU
 void zParticleLocator::setEmitFromEdge(bool edgeEmit)
 {
     static const edge_emit_callback edge_emit_table[] =
@@ -651,6 +713,7 @@ void zParticleLocator::setEmitFromEdge(bool edgeEmit)
 
     edge_emit_table[activity->asset->volume_type](*activity, edgeEmit);
 }
+#endif
 
 void zParticleLocator::update(F32 dt)
 {
@@ -676,10 +739,14 @@ void zParticleLocator::make_locations(void* data, S32 stride, S32 elements, S32 
 
         get_offset(offset, volume);
 
+#if RAT || ROTU
         if (activity->asset->volume_type != zParticleAsset::VOLUME_MODEL)
             xMat4x3ToWorld(&loc, &amat, &offset);
         else
             loc = offset;
+#else
+        xMat4x3ToWorld(&loc, &amat, &offset);
+#endif
     }
 }
 
@@ -702,17 +769,24 @@ void zParticleLocator::get_center(xVec3& center) const
     }
         break;
     case zParticleAsset::VOLUME_MODEL:
+#if RAT || ROTU
         center = !ent ? mat.pos : *xBoundCenter(&ent->bound);
+#else
+        center = !activity->attach_to ? mat.pos : *xBoundCenter(&activity->attach_to->bound);
+#endif
         break;
     case zParticleAsset::VOLUME_POINT:
     case zParticleAsset::VOLUME_SPHERE:
     case zParticleAsset::VOLUME_CIRCLE:
+#if RAT || ROTU
     case zParticleAsset::VOLUME_BOX:
+#endif
     default:
         center = mat.pos;
         break;
     }
 }
+#if RAT || ROTU
 // GUESSED NAME
 #define SPHERE_SET(s, pos, radius)              \
 do {                                            \
@@ -746,6 +820,7 @@ void zParticleLocator::get_bounding_sphere(xSphere& sphere) const
         SPHERE_SET(sphere, mat.pos, 0.0f);
     }
 }
+#endif
 
 F32 zParticleLocator::get_height() const
 {
@@ -770,6 +845,7 @@ F32 zParticleLocator::get_height() const
     }
 }
 
+#if RAT || ROTU
 F32 zParticleLocator::get_area() const
 {
     switch (activity->asset->volume_type) {
@@ -808,6 +884,7 @@ F32 zParticleLocator::get_area() const
         return 0.0f;
     }
 }
+#endif
 
 inline void SkinXformVertAndNormal(xVec3* vert, xVec3* norm, const xVec3* in_vert, const xVec3* in_norm, const xMat4x3* mat, const xMat4x3* skinmat, const F32* wt, const U32* idx, const U16* vert_index, U32 count)
 {
@@ -1158,7 +1235,11 @@ void zParticleLocator::debug_render()
         return;
     }
     const xMat4x3& amat = *activity->attach_mat;
+#if RAT || ROTU
     const xVec3& ref = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+    const xVec3& ref = xEntGetFrame(ZPLAYER)->pos;
+#endif
     const xVec3& center = amat.pos;
     F32 radius = activity->volume.radius;
 
