@@ -840,7 +840,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHud.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudFontMeter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHudImage.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHudMeter.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudMeter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudModel.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudText.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudUnitMeter.cpp"),
