@@ -1,7 +1,9 @@
 #ifndef ZDESTRUCTIBLE_H
 #define ZDESTRUCTIBLE_H
 
+#if RAT || ROTU
 #include "xSpacePartitionTree.h"
+#endif
 #include "zShrapnelAsset.h"
 #include "xDestructibleAsset.h"
 #include "xSnd.h"
@@ -52,7 +54,9 @@ struct zDestructibleState
     xRumble::sphericalEmitter* rumbleHit;
     xRumble::sphericalEmitter* rumbleSwitch;
     zDestructibleStateAttachedAnimList* animList;
+#if RAT || ROTU
     zDestructibleStateFXList fxList;
+#endif
 };
 
 struct zDestructible
@@ -64,16 +68,20 @@ struct zDestructible
     U32 nstates;
     U32 hit_pts;
     U32 hit_filter;
+#if RAT || ROTU
     U32 hit_filter_excluded;
     U32 healthPoints;
     U32 expPoints;
     F32 healthChance;
     F32 expChance;
+#endif
     U32 launch_flag;
     U32 behaviour;
     U32 base_modelID;
     xSndGroupHandle sg_handle_idle;
+#if !IN_JUL19
     xSndHandle sh_handle_idle;
+#endif
     xModelInstance* base_model;
     xModelInstance* base_collision;
     zDestructibleState* dstates;
@@ -84,11 +92,15 @@ struct zDestructible
     void* notify_context;
     xEnt* root_ent;
     U32 flags;
+#if RAT || ROTU
     S32 owner;
+#endif
     bool has_animation;
     bool active;
+#if RAT || ROTU
     xModelInstance** baseChildrenList;
     S32 baseChildrenCount;
+#endif
 };
 
 #if ROTU

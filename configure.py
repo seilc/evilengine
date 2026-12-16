@@ -830,7 +830,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xDebugTweak.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xDecal.cpp"),
             GameObject(Matching, "Engine/Core/x/xDraw.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xEnt.cpp"),
+            GameObject(Matching, "Engine/Core/x/xEnt.cpp"),
             GameObject(Matching, "Engine/Core/x/xEntBoulder.cpp"),
             GameObject(Matching, "Engine/Core/x/xEntDrive.cpp"),
             GameObject(Matching, "Engine/Core/x/xEntMotion.cpp"),

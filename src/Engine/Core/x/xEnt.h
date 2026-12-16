@@ -214,7 +214,11 @@ struct xEnt : xBase
     xFFX* ffx;
     xEnt* driver;
     xEnt* driven;
+#if IN_JUL19
+    S32 driveMode;
+#else
     xEntDriveInfo* driveInfo;
+#endif
     xShadowSimpleCache* simpShadow;
     xEntShadow* entShadow;
     anim_coll_data* anim_coll;
@@ -223,10 +227,15 @@ struct xEnt : xBase
 
 struct xEntOpacity
 {
+#if RAT || ROTU
     F32 startAlpha;
     F32 endAlpha;
     F32 deltaOpacity;
     U32 oldPipeFlags;
+#else
+    F32 delta_opacity;
+    F32 delta_opacity_2;
+#endif
 };
 
 typedef xEnt*(*xEntCollCheckCallback)(xEnt*, xScene*, void*); // GUESSED NAME
@@ -289,7 +298,7 @@ void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt);
 void xEntCollideCeiling(xEnt* p, xScene* sc, F32 dt);
 void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt);
 void xEntSetMaterialMul(xEnt* ent, F32 r, F32 g, F32 b); // UNUSED
-void xEntSetNostepNormAngle(F32 angle); // UNUSED
+void xEntSetNostepNormAngle(F32 angle);
 F32 xEntGetNostepNormAngle(); // UNUSED
 xBox* xEntGetAllEntsBox();
 #if DEBUG || RELEASE
@@ -418,8 +427,12 @@ inline S32 xEntIsMagnetic(xEnt* ent)
 
 inline bool xEntMoves(const xEnt& ent)
 {
+#if RAT || ROTU
     return ent.pflags & k_XENT_IS_MOVING || ent.collType & (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC) ||
            ent.moreFlags & 0x108;
+#else
+    return ent.pflags & k_XENT_IS_MOVING || ent.collType & (k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC);
+#endif
 }
 
 inline U32 xEntIsVisible(const xEnt* ent)
