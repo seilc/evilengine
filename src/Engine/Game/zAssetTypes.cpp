@@ -685,7 +685,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
     }
 
     for (i = 0; i < zaTbl->NumFiles; i++) {
-        zaFile[i].RawData = zaBytes + (U32)zaFile[i].RawData;
+        zaFile[i].RawData = (void**)(zaBytes + (U32)zaFile[i].RawData);
 
         S32 k;
         S32 num_raw_data = zaFile[i].NumAnims[0] * zaFile[i].NumAnims[1];
@@ -700,11 +700,11 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         for (k = 0; k < num_raw_data; k++) {
 #if DEBUG || RELEASE
             if (file_first_index[i] != -1) {
-                file_used_animation[file_first_index[i] + k] = ((U32*)zaFile[i].RawData)[k];
+                file_used_animation[file_first_index[i] + k] = (U32)zaFile[i].RawData[k];
             }
 #endif
 
-            ((void**)zaFile[i].RawData)[k] = zaRaw[((U32*)zaFile[i].RawData)[k]];
+            zaFile[i].RawData[k] = zaRaw[(U32)zaFile[i].RawData[k]];
         }
     }
 
@@ -718,7 +718,7 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
         }
 #endif
 
-        fList[i] = xAnimFileNewBilinear((void**)zaFile[i].RawData, animation_name,
+        fList[i] = xAnimFileNewBilinear(zaFile[i].RawData, animation_name,
 #if DEBUG || RELEASE
                                         animation_name_id,
 #else
