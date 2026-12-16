@@ -1137,7 +1137,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zDispatcher.cpp"),
             GameObject(Matching, "Engine/Game/zDust.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zEconomics.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEGenerator.cpp"),
+            GameObject(Matching, "Engine/Game/zEGenerator.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEnergyStream.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEnt.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEntButton.cpp"),

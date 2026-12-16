@@ -16,7 +16,11 @@
 #include "zGlobals.h"
 #include "zLightning.h"
 #include "zScene.h"
+#if RAT || ROTU
 #include "zShrapnel.h"
+#else
+#include "zShrapnelAsset.h"
+#endif
 
 #include <string.h>
 
@@ -337,7 +341,9 @@ void zEGeneratorEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
         break;
 
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zEGenerator_Reset(egen, globals.sceneCur);
         break;
 
@@ -384,7 +390,11 @@ void zEGeneratorEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
     {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
         if (shrap && shrap->initCB) {
+#if RAT || ROTU
             shrap->initCB(shrap, egen->model, NULL, NULL, NULL);
+#else
+            shrap->initCB(shrap, egen->model, NULL, NULL);
+#endif
         }
         break;
     }
