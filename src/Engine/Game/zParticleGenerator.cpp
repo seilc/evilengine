@@ -144,7 +144,9 @@ void create_generators()
     generators = xMEMNEW(eMemMgrTag_Particle) zParticleGenerator*[max_generators];
 
     zParticleGenerator** gen = generators;
+#if RAT || ROTU
     if (total > 0) {
+#endif
         for (S32 i = 0; i < asses; i++) {
             zParticleAsset* asset = (zParticleAsset*)xSTFindAssetByType('DYNA', i, NULL);
             if (asset->type != type)
@@ -153,7 +155,9 @@ void create_generators()
             if (*gen)
                 gen++;
         }
+#if RAT || ROTU
     }
+#endif
     generators_used = gen - generators;
     sort_generators();
 }
@@ -197,7 +201,9 @@ void zParticleSceneExit()
     zParticleSystem** end_set = set + system_handler_set_size[1];
     for (; set != end_set; set++)
         (*set)->scene_exit();
+#if RAT || ROTU
     zParticleLocator::scene_exit();
+#endif
 }
 
 #if DEBUG || RELEASE
@@ -281,6 +287,7 @@ void zParticleRender()
 #endif
 }
 
+#if RAT || ROTU
 void zParticleSystem::reset()
 {
     zParticleGenerator** gen = generators, **end_gen = gen + generators_size;
@@ -288,27 +295,35 @@ void zParticleSystem::reset()
         (*gen)->reset();
     }
 }
+#endif
 
-void zParticleGenerator::create(zParticleSystem&, zParticleAsset& asset)
+void zParticleGenerator::create(zParticleSystem& system, zParticleAsset& asset)
 {
     xBaseInit(this, &asset);
     this->asset = &asset;
     baseType = eBaseTypeParticleGenerator;
     flags = 0;
     eventFunc = event_handler;
+#if RAT || ROTU
     if (linkCount) link = (xLinkAsset*)((U8*)(&asset + 1) + max_system_asset_size);
+#else
+    if (linkCount) link = (xLinkAsset*)((U8*)&asset + system.get_asset_size());
+#endif
     zSceneObjHashtableAdd(id, this);
 }
 
 void zParticleGenerator::reset()
 {
+#if RAT || ROTU
     lifetime = 0.0f;
+#endif
     if (asset->flags & 0x1)
         flags |= FLAG_ON;
     else
         flags &= ~FLAG_ON;
 }
 
+#if RAT || ROTU
 void zParticleGenerator::activate(xEnt*)
 {
     flags |= FLAG_ON | FLAG_RUNNING;
@@ -333,6 +348,17 @@ void zParticleGenerator::resume()
 {
     flags |= FLAG_RUNNING;
 }
+#else
+void zParticleGenerator::activate()
+{
+    flags |= FLAG_ON;
+}
+
+void zParticleGenerator::deactivate()
+{
+    flags &= ~FLAG_ON;
+}
+#endif
 
 void zParticleGenerator::event_handler(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32)
 {
@@ -341,12 +367,16 @@ void zParticleGenerator::event_handler(xBase*, xBase* to, U32 event, const F32* 
     zParticleGenerator& gen = *(zParticleGenerator*)to;
     switch (event) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         gen.reset();
         break;
     case eEventOn:
         gen.activate();
+#if RAT || ROTU
         gen.lifetime = argf[0];
+#endif
         break;
     case eEventOff:
         gen.deactivate();
@@ -369,13 +399,27 @@ xEnt* zParticleGenerator::get_attach_entity(const zParticleAsset& asset)
         return NULL;
     }
 
+#if RAT || ROTU
     xBase* ent = zSceneFindObject(id);
+#else
+    xBase* ent = (xBase*)xSTFindAsset(id);
+#endif
 
     xASSERT_FMT_L(457, (ent != 0) && xEntValidType(ent->baseType),
                   "Particle Generator %s - attach entity is not a valid entity type: %s", xSTAssetNameOrID((void*)&asset), xSTAssetNameOrID(id));
+#if RAT || ROTU
     if (!ent || !xEntValidType(ent->baseType)) {
         return NULL;
     }
+#else
+    if (!ent) {
+        return NULL;
+    }
+
+    if (!(ent->baseFlags & k_XBASE_IS_ENTITY)) {
+        return NULL;
+    }
+#endif
     xEnt* pEnt = (xEnt*)ent;
     if (pEnt->model == NULL) {
         return NULL;
@@ -411,7 +455,9 @@ void zParticleGenerator::add_tweaks(const char* prefix)
 
     zParticleAsset& a = *asset;
     xAUTOTWEAK_MEMBER(prefix, a., rate, 0.0f, 1e9f, NULL, NULL, 0, true);
+#if RAT || ROTU
     xAUTOTWEAK_MEMBER(prefix, a., emitDistance, 0.0f, 1e9f, NULL, NULL, 0, true);
+#endif
 }
 
 void zParticleGenerator::debug_render(bool all)
