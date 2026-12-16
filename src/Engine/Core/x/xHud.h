@@ -205,7 +205,23 @@ struct motive
     {
     }
 
-    inline motive(F32*, F32, F32, F32, F32, F32, motive_update_callback, motive_finish_callback); // UNUSED
+    motive(F32* value, F32 delta, F32 begin_scale, F32 final_scale, F32 begin_alpha, F32 end_alpha,
+           motive_update_callback fp_update, motive_finish_callback finish)
+        : value(value)
+        , delta(delta)
+        , begin_scale(begin_scale)
+        , final_scale(final_scale)
+        , begin_alpha(begin_alpha)
+        , end_alpha(end_alpha)
+        , elapsed(0.0f)
+        , current_scale(0.0f)
+        , fp_update(fp_update)
+        , fp_finish(finish)
+        , start_delta(0.0f)
+        , hold(false)
+        , inverse(false)
+    {
+    }
 #endif
 
     bool update(widget& w, F32 dt)
