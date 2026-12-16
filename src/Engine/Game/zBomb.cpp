@@ -126,7 +126,7 @@ void bound_damage_against_player(xBound& bound, xEnt* fromEnt, zPlayer* playerEn
     xQuickCullForBound(&bound.qcd, &bound);
 
     if (player_damage > 0) {
-        const xSphere* player_spheres[5];
+        const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
         S32 num_spheres = playerEnt->GetCollisionSpheres(player_spheres);
         for (S32 j = 0; j < num_spheres; j++) {
             xBound test_bound;
