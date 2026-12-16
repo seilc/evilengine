@@ -33,6 +33,10 @@ enum xRegion
     eRegionMaxCount = 32
 };
 
+#if IN_JUL19
+#define region_array apszRegionCode // ALIAS (evilengine)
+#endif
+
 extern char* region_array[eRegionCount];
 
 bool xRegionCodeIsValid(const char* pszRegionCode);
