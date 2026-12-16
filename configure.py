@@ -929,7 +929,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xTimer.cpp"),
             GameObject(Matching, "Engine/Core/x/xTimestamp.cpp"),
             GameObject(Matching, "Engine/Core/x/xTransient.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xTRC.cpp"),
+            GameObject(Matching, "Engine/Core/x/xTRC.cpp"),
             GameObject(Matching, "Engine/Core/x/xUpdateCull.cpp"),
             GameObject(Matching, "Engine/Core/x/xutil.cpp"),
             GameObject(Matching, "Engine/Core/x/xVec3.cpp"),
