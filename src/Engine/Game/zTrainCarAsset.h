@@ -7,6 +7,8 @@
 class zTrainCarAsset : public xDynAsset
 {
 public:
+    enum { VERSION = 7 };
+
     xEntAsset ent_asset;
     U32 parent_car;
     U32 start_spline;
