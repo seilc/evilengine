@@ -94,7 +94,9 @@ void zMovePointEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         m->on = 0;
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zMovePointReset(m);
         break;
     }
