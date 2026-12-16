@@ -451,7 +451,7 @@ void iSystemExitRWFailSafe()
     iprintf("========= Shutting down Fail Safe RenderWare =========\n");
     ret = RwEngineStop();
     ret = RwEngineClose();
-#if RAT
+#if RAT || IN2_OCT21
     _RwDlRenderMode = NULL;
 #endif
     iprintf("========= Done.\n =========");
