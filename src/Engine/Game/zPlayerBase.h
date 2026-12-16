@@ -27,7 +27,7 @@ void zPlayer_StoreCheckPoint(const zPlayerCheckPoint* checkPoints, U32 initialCa
 #else
 void zPlayer_StoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID);
 #endif
-void zPlayer_LoadCheckPoint(); // UNUSED
+void zPlayer_LoadCheckPoint();
 void zPlayerSceneInit(U32 sceneID);
 void zPlayerSceneExit();
 

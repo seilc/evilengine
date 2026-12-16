@@ -1240,7 +1240,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlatform.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlayer.cpp"),
             GameObject(Matching, "Engine/Game/zPlayerAction.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlayerBase.cpp"),
+            GameObject(Matching, "Engine/Game/zPlayerBase.cpp"),
             GameObject(Matching, "Engine/Game/zPlayerConstrainer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zPlayerContainer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zPlayerInput.cpp", sym="on"),
