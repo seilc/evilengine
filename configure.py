@@ -852,7 +852,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xhipio.cpp"),
             GameObject(Matching, "Engine/Core/x/xHud.cpp"),
             GameObject(Matching, "Engine/Core/x/xHudFontMeter.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xHudImage.cpp", sym="on"),
+            GameObject(Matching, "Engine/Core/x/xHudImage.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xHudMeter.cpp"),
             GameObject(Matching, "Engine/Core/x/xHudModel.cpp"),
             GameObject(Matching, "Engine/Core/x/xHudText.cpp", sym="on"),
