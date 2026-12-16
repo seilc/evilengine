@@ -1170,7 +1170,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zFXScreenDecal.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXShockwave.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zGame.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGameExtras.cpp"),
+            GameObject(Matching, "Engine/Game/zGameExtras.cpp"),
             GameObject(Matching, "Engine/Game/zGameState.cpp"),
             GameObject(Matching, "Engine/Game/zGoo.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zGrapple.cpp"),

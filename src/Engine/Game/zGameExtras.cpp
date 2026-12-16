@@ -352,9 +352,11 @@ static void AddToCheatPressed(U32 button)
 
 void zGameCheatsUpdate(F32 dt)
 {
+#if !IN_JUL19
     if (GCN_DEMO_PARAM) {
         return;
     }
+#endif
 
     if (zGameModeGet() != eGameMode_Pause) {
         return;
@@ -375,6 +377,7 @@ void zGameCheatsUpdate(F32 dt)
     }
 #endif
 
+#if RAT || ROTU
     S32 startover = FALSE, i = -1; xTRCPadGetPadPort(i, TRC_PadActive);
     if ((mPad[i].pressed & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1)) || (mPad[i].on & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1)))
         startover = TRUE;
@@ -385,6 +388,18 @@ void zGameCheatsUpdate(F32 dt)
         if (sCheatTimer <= 0.0f) startover = TRUE;
         else return;
     }
+#else
+    S32 startover = FALSE;
+    if ((globals.pad0->pressed & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1)) || (globals.pad0->on & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1)))
+        startover = TRUE;
+    else if ((globals.pad0->on & (k_XPAD_L1 | k_XPAD_R1)) != (k_XPAD_L1 | k_XPAD_R1))
+        startover = TRUE;
+    else if (!(globals.pad0->pressed & (k_XPAD_B | k_XPAD_C))) {
+        sCheatTimer -= dt;
+        if (sCheatTimer <= 0.0f) startover = TRUE;
+        else return;
+    }
+#endif
 
     if (!startover) {
         if (sCheatInputCount > 32) startover = TRUE;
@@ -398,11 +413,16 @@ void zGameCheatsUpdate(F32 dt)
         return;
     }
 
+#if RAT || ROTU
     {
         S32 i = -1; xTRCPadGetPadPort(i, TRC_PadActive);
         AddToCheatPressed(mPad[i].pressed & (k_XPAD_B | k_XPAD_C));
         sCheatTimer = k_CHEATTIMER_START;
     }
+#else
+    AddToCheatPressed(globals.pad0->pressed & (k_XPAD_B | k_XPAD_C));
+    sCheatTimer = k_CHEATTIMER_START;
+#endif
 
     S32 match = 0;
     GECheat* rec_next = cheatList;
