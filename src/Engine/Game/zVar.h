@@ -14,7 +14,12 @@ enum
     eVarEntrySndMusicVol,
     eVarEntrySndFXVol,
     eVarEntryMCAvailable,
-    eVarEntryVibrationOnP1,
+#if RAT || ROTU
+    eVarEntryVibrationOnP1, // GUESSED NAME
+#else
+    eVarEntryVibrationOn, // GUESSED NAME
+#endif
+    // GUESSED NAMES
     eVarEntrySubtitlesOn,
     eVarEntryCurrentSceneLetter,
     eVarEntryCurrentRoom,
@@ -35,15 +40,21 @@ enum
     eVarEntryUserSelectsYes,
     eVarEntryUserSelectsNo,
     eVarEntryUserSelectsBack,
+#if !IN_JUL19
+    // GUESSED NAMES
     eVarEntryPlayerType,
     eVarEntryIsSignedIn,
     eVarEntryPendingFriendRequest,
     eVarEntryPendingGameInvite,
     eVarEntryStriaghtToMainMenuOnXbox,
     eVarEntryShowEnglishVideos,
+#endif
+#if RAT || ROTU
+    // GUESSED NAMES
     eVarEntryIsSceneUnlocked,
     eVarEntryIsSceneCompleted,
     eVarEntryShowHints,
+#endif
 #if ROTU
     // GUESSED NAMES
     eVarEntryUpgradeMrIHealth,
@@ -64,7 +75,9 @@ enum
     eVarEntryIsHelperGuard,
     eVarEntryIsPAL,
 #endif
+#if RAT || ROTU
     eVarEntryVibrationOnP2, // GUESSED NAME
+#endif
 #if ROTU
     // GUESSED NAMES
     eVarEntryShouldShowBonus,
