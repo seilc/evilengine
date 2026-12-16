@@ -198,6 +198,7 @@
 #define HASH_leaves_groundcover_ft              0x438202E4 // xStrHash("leaves_groundcover_ft")
 #define HASH_leaves_groundcover_new_ft          0x665B1327 // xStrHash("leaves_groundcover_new_ft")
 #define HASH_LedgeUp01                          0x275AB529 // xStrHash("LedgeUp01")
+#define HASH_LensFlare01                        0x8D5DBC59 // xStrHash("LensFlare01")
 #define HASH_LgHitReact01                       0xBA191818 // xStrHash("LgHitReact01")
 #define HASH_lid_dd_MINF                        0xE71A065E // xStrHash("lid_dd.MINF")
 #define HASH_light_card_b_tl                    0x5EE75CD7 // xStrHash("light_card_b_tl")

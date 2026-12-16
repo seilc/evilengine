@@ -90,7 +90,7 @@ void xScrFxDrawSafeArea();
 void xScrFXGlareInit();
 void xScrFXGlareReset();
 void xScrFXGlareDisable(S32 id);
-S32 xScrFXGlareAdd(const xVec3* pos, F32 life, F32 intensity, F32 size, F32 r, F32 g, F32 b, F32 a, RwRaster* raster); // UNUSED
+S32 xScrFXGlareAdd(const xVec3* pos, F32 life, F32 intensity, F32 size, F32 r, F32 g, F32 b, F32 a, RwRaster* raster);
 void xScrFXGlareChange(S32 id, const xVec3* pos, F32 life, F32 intensity);
 bool xScrFXGlareActive(S32 id); // UNUSED
 void xScrFXGlareUpdate(F32 dt);
