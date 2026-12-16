@@ -174,6 +174,7 @@
 #define HASH_fx_tower_ice                       0x52311104 // xStrHash("fx_tower_ice")
 #define HASH_fx_UM_ice_clump                    0xE1BFFD55 // xStrHash("fx_UM_ice_clump")
 #define HASH_Gallery                            0x3A73C72E // xStrHash("Gallery")
+#define HASH_gc_water                           0xBE03D8FC // xStrHash("gc_water")
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")
 #define HASH_gc_wbump                           0xBE266DB6 // xStrHash("gc_wbump")
 #define HASH_generator_switch_rs                0x2FB3EB28 // xStrHash("generator_switch_rs")
@@ -445,6 +446,7 @@
 #define HASH_Walk01                             0xF933B50E // xStrHash("Walk01")
 #define HASH_wall_decals_ft                     0xCBD10856 // xStrHash("wall_decals_ft")
 #define HASH_WARP_MARKER                        0xD03C41C6 // xStrHash("WARP MARKER")
+#define HASH_water_blue_green_NJ                0xA362C765 // xStrHash("water_blue_green_NJ")
 #define HASH_Wireframe                          0x148E911C // xStrHash("Wireframe")
 
 #endif
