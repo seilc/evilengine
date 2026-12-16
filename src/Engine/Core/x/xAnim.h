@@ -194,6 +194,15 @@ typedef U32(*xAnimTransitionCallback)(xAnimTransition*, xAnimSingle*, void*); //
         ((cls*)object)->method(play, state);                                                      \
     }
 
+#if INCREDIBLES
+// GUESSED NAME
+#define ANIM_STATE_CALLBACK(cls, method)                                                          \
+    static void an##method(xAnimState* state, xAnimSingle* anim, void* object)                    \
+    {                                                                                             \
+        ((cls*)object)->method(state, anim);                                                      \
+    }
+#endif
+
 struct xAnimTransition
 {
     xAnimTransition* Next;
