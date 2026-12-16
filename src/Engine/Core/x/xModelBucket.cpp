@@ -17,7 +17,9 @@
 #include "iModel.h"
 #include "iCamera.h"
 #include "iDraw.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 
 #include <rpmatfx.h>
 #include <rpskin.h>
@@ -110,7 +112,9 @@ namespace {
 
 #if DEBUG || RELEASE
 inline S32 DBG_SkipCloneHelperComment(U32) { static U32 aid_skipComment[] = { 0 }; return TRUE; }
+#endif
 
+#if DEBUG || RELEASE || IN_JUL19
 U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
 {
     if ((pipeFlags & ePIPELINE_MASK) == ePIPELINE_CLONE) {
@@ -123,6 +127,7 @@ U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
             pipeFlags = (pipeFlags & ~ePIPELINE_MASK) | ePIPELINE_BOTH;
         }
     }
+#if DEBUG || RELEASE
     else if (!(pipeFlags & eMATFX_MASK) &&
                (pipeFlags & eLIGHT_MASK) != ePIPELIGHT_KITPRELIGHT &&
                !RpMatFXAtomicQueryEffects(data) &&
@@ -132,6 +137,7 @@ U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
             printf("CLONABLE?   Model 0x%08X  \"%s\"\n", aid, xSTAssetName(aid));
         }
     }
+#endif
 
     return pipeFlags;
 }
@@ -205,15 +211,23 @@ void xModelBucket_PreCountAlloc(S32 maxAlphaModels)
     bbox.inf.x = -100000.0f;
     bbox.inf.y = -100000.0f;
     bbox.inf.z = -100000.0f;
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     sBucketDummyWorld = RpWorldCreate(&bbox);
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 
     sBucketDummyCamera = iCameraCreate(0, 0);
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     RpWorldAddCamera(sBucketDummyWorld, sBucketDummyCamera);
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 }
 
 static RpMaterial* s_pMaterial;
@@ -255,7 +269,9 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
 
     xASSERT_L(370, atomic->geometry->triangles);
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemA);
     xASSERT_L(375, stream);
     if (stream) {
@@ -272,10 +288,14 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
         atomic->inClumpLink = backupAtomic_inClumpLink;
         RwStreamClose(stream, &rwmemA);
     }
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 
     for (i = 0; i < count; i++) {
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &rwmemA);
         xASSERT_L(407, stream);
         RwBool result = RwStreamFindChunk(stream, rwID_CLUMP, NULL, NULL);
@@ -286,9 +306,11 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
         RwStreamClose(stream, &rwmemA);
         RpClumpForAllAtomics(tempClump, GimmeAtomicCallback, &tempAtom);
         xASSERT_L(419, tempAtom);
+#if !IN_JUL19
         iAsyncUnlockRW();
 
         iAsyncLockRW();
+#endif
         RwMemory rwmemB = { NULL, 0 };
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemB);
         xASSERT_L(473, stream);
@@ -319,10 +341,14 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
                 RpSkinAtomicSetHAnimHierarchy(output[i], pHier);
             }
         }
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
     }
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     RwFree(rwmemA.start);
 
 #if DEBUG
@@ -336,14 +362,18 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
     }
 #endif
 
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 }
 
 void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
 {
     if (pipe.Flags & eMATFX_MASK) {
         while (model) {
+#if !IN_JUL19
             iAsyncLockRW();
+#endif
 
             RpMatFXAtomicEnableEffects(model);
             RpGeometry* geom = RpAtomicGetGeometry(model);
@@ -363,7 +393,9 @@ void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
                     RpMatFXMaterialSetEffects(material, rpMATFXEFFECTUVTRANSFORM);
                 }
             }
+#if !IN_JUL19
             iAsyncUnlockRW();
+#endif
 
             model = iModelFile_RWMultiAtomic(model);
         }
@@ -444,13 +476,21 @@ void xModelBucket_Init()
     xASSERT_L(816, sBucketClipCullCurr == sBucketClipCullCount);
 
     if (sBucketDummyCamera) {
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         RpWorldRemoveCamera(sBucketDummyWorld, sBucketDummyCamera);
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
         iCameraDestroy(sBucketDummyCamera);
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         RpWorldDestroy(sBucketDummyWorld);
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
         sBucketDummyCamera = NULL;
         sBucketDummyWorld = NULL;
     }
@@ -470,9 +510,11 @@ void xModelBucket_Init()
         bucket->List = NULL;
     }
 
+#if RAT || ROTU
     xTWEAK_BOOL("Debugging Options|Performance|Render Models", &sRenderModels, NULL, NULL, 0);
     xTWEAK_BOOL("Debugging Options|Performance|Render Alpha", &sRenderAlpha, NULL, NULL, 0);
     xTWEAK_BOOL("Debugging Options|Performance|Render Clones", &sRenderClones, NULL, NULL, 0);
+#endif
 }
 
 xModelBucket** xModelBucket_GetBuckets(RpAtomic* data)
@@ -557,19 +599,33 @@ void xModelBucket_Add(xModelInstance* minst, bool)
     }
 
     bool alphaFlags = (minst->Pipe.Flags & (eSRCBLEND_MASK | eDESTBLEND_MASK)) != 0;
+#if IN_JUL19
+    bool alphaProg = 1.0f != alphaFade || 1.0f != minst->Alpha;
+#else
     bool alphaLOD = 1.0f != alphaFade;
     bool alphaModel = 1.0f != minst->Alpha;
+#endif
 
     if (minst->Pipe.Flags & eALPHASORTDISABLE) {
+#if IN_JUL19
+        alphaFlags = alphaProg = false;
+#else
         alphaFlags = false;
         alphaModel = false;
+#endif
     }
     else if ((minst->Pipe.Flags & eFORCEOPAQUE_MASK) == ePIPEFORCEOPAQUE_BLEND)
         alphaFlags = false;
     else if ((minst->Pipe.Flags & eFORCEOPAQUE_MASK) == ePIPEFORCEOPAQUE_ALWAYS)
+#if IN_JUL19
+        alphaFlags = alphaProg = false;
+#else
         alphaFlags = alphaLOD = alphaModel = false;
+#endif
 
+#if !IN_JUL19
     bool alphaProg = alphaLOD || alphaModel;
+#endif
 
     if (alphaFlags || alphaProg) {
         if (sAlphaCurr < sAlphaCount) {
@@ -739,14 +795,30 @@ void xModelBucket_RenderOpaque(S32 maxLayer)
                 if (flags & eFOGDISABLE) {
                     iCameraSetFog(false);
                 }
+#if RAT || ROTU
                 xModelBucket_SetBlendAndZModes(flags);
+#else
+                if ((flags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
+                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                }
+
+                if (flags & eSRCBLEND_MASK) {
+                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)((flags >> eSRCBLEND_SHIFT) & 0xf));
+                }
+
+                if (flags & eDESTBLEND_MASK) {
+                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)((flags >> eDESTBLEND_SHIFT) & 0xf));
+                }
+#endif
 
                 if (flags & eBRIGHT) {
                     xFXHighDynamicRangeBrighten(true);
                 }
+#if RAT || ROTU
                 if (flags & eZBIAS) {
                     xRenderStateSetZBias(1.0f);
                 }
+#endif
 
                 xModelRenderSingle(minst);
 
@@ -758,14 +830,30 @@ void xModelBucket_RenderOpaque(S32 maxLayer)
                     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
                 }
 
+#if RAT || ROTU
                 xModelBucket_ResetBlendAndZModes(flags);
+#else
+                if ((flags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
+                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+                }
+
+                if (flags & eSRCBLEND_MASK) {
+                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+                }
+
+                if (flags & eDESTBLEND_MASK) {
+                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+                }
+#endif
 
                 if (flags & eBRIGHT) {
                     xFXHighDynamicRangeBrighten(false);
                 }
+#if RAT || ROTU
                 if (flags & eZBIAS) {
                     xRenderStateResetZBias();
                 }
+#endif
 
                 minst->Data = oldmodel;
 #if DEBUG || RELEASE
@@ -789,7 +877,9 @@ void xModelBucket_RenderAlphaBegin()
 {
     xModelBucketEnabled = FALSE;
     sAlphaStart = 0;
+#if RAT || ROTU
     xModelAlphaBucketEnabled = FALSE;
+#endif
 
 #if DEBUG || RELEASE
     if (!sRenderAlpha)
@@ -916,7 +1006,9 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         pipeMask &= ~eFOGDISABLE;
     }
 
+#if !IN_JUL19
     ValidateRenderStateExpectations(NULL, 0);
+#endif
 
     while (sAlphaStart < sAlphaCurr) {
         layer = sAlphaList[sAlphaStart].Layer;
@@ -950,10 +1042,18 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
 
         curPipeFlags = minst->Pipe.Flags;
         if (!(curPipeFlags & eSRCBLEND_MASK)) {
+#if RAT || ROTU
             curPipeFlags |= ePIPEBLEND_ONE << eSRCBLEND_SHIFT;
+#else
+            curPipeFlags |= ePIPEBLEND_SRCALPHA << eSRCBLEND_SHIFT;
+#endif
         }
         if (!(curPipeFlags & eDESTBLEND_MASK)) {
+#if RAT || ROTU
             curPipeFlags |= ePIPEBLEND_ZERO << eDESTBLEND_SHIFT;
+#else
+            curPipeFlags |= ePIPEBLEND_INVSRCALPHA << eDESTBLEND_SHIFT;
+#endif
         }
 
         curPipeFlags &= pipeMask;
@@ -967,26 +1067,38 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         xRenderStateCheckBlendModes((RwBlendFunction)((lastPipeFlags >> eSRCBLEND_SHIFT) & 0xf),
                                     (RwBlendFunction)((lastPipeFlags >> eDESTBLEND_SHIFT) & 0xf));
 #endif
+#if !RAT && !ROTU && !IN_JUL19
+        ValidateRenderStateExpectations(minst, lastPipeFlags);
+#endif
 
         U32 xorPipeFlags = curPipeFlags ^ lastPipeFlags;
         bool fadeChanged = false;
 
         if (xorPipeFlags || fadeChanged) {
+#if RAT || ROTU
             RwBlendFunction srcBlend = (RwBlendFunction)((curPipeFlags >> eSRCBLEND_SHIFT) & 0xf);
             RwBlendFunction destBlend = (RwBlendFunction)((curPipeFlags >> eDESTBLEND_SHIFT) & 0xf);
             srcBlend = srcBlend ? srcBlend : (RwBlendFunction)((lastPipeFlags >> eSRCBLEND_SHIFT) & 0xf);
             destBlend = destBlend ? destBlend : (RwBlendFunction)((lastPipeFlags >> eDESTBLEND_SHIFT) & 0xf);
+#endif
 
             if (xorPipeFlags & eSRCBLEND_MASK) {
                 xASSERT_FMT_L(2034, ((curPipeFlags >> eSRCBLEND_SHIFT) & 0xf) != ePIPEBLEND_SRCCOLOR,
                               "Model %s: SRCBLEND=SRCCOLOR not supported.  Use SRCBLEND=SRCALPHA.", xSTAssetNameFromPointer(minst->Data));
+#if !RAT && !ROTU
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)((curPipeFlags >> eSRCBLEND_SHIFT) & 0xf));
+#endif
             }
 
             if (xorPipeFlags & eDESTBLEND_MASK) {
                 xASSERT_FMT_L(2041, ((curPipeFlags >> eDESTBLEND_SHIFT) & 0xf) != ePIPEBLEND_SRCCOLOR,
                               "Model %s: DESTBLEND=SRCCOLOR not supported.  Use DESTBLEND=SRCALPHA.", xSTAssetNameFromPointer(minst->Data));
+#if !RAT && !ROTU
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)((curPipeFlags >> eDESTBLEND_SHIFT) & 0xf));
+#endif
             }
 
+#if RAT || ROTU
             if ((xorPipeFlags & eSRCBLEND_MASK) || (xorPipeFlags & eDESTBLEND_MASK)) {
                 if (xorPipeFlags & eZBUFFER_MASK) {
                     if ((curPipeFlags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
@@ -1006,6 +1118,15 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
                     }
                 }
             }
+#else
+            if (xorPipeFlags & eZBUFFER_MASK) {
+                if ((curPipeFlags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
+                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                } else {
+                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+                }
+            }
+#endif
 
             if (xorPipeFlags & eCULL_MASK) {
                 if ((curPipeFlags & eCULL_MASK) == ePIPECULL_FRONTONLY) {
@@ -1031,6 +1152,18 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
             lastPipeFlags = curPipeFlags;
         }
 
+#if IN_JUL19
+        if (curAlphaDiscard != lastAlphaDiscard) {
+            if (curAlphaDiscard) {
+                RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, curAlphaDiscard);
+                _rwDlRenderStateSetZCompLoc(FALSE);
+            } else {
+                RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+                _rwDlRenderStateSetZCompLoc(TRUE);
+            }
+            lastAlphaDiscard = curAlphaDiscard;
+        }
+#else
         if (curAlphaDiscard) {
             RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, curAlphaDiscard);
             GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, curAlphaDiscard);
@@ -1043,15 +1176,18 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
             GXSetZCompLoc(GX_TRUE);
         }
         lastAlphaDiscard = curAlphaDiscard;
+#endif
 
         if (curPipeFlags & eBRIGHT) {
             xASSERT_L(2174, minst->Data);
             xRenderFixUntexturedBegin(minst->Data);
         }
 
+#if RAT || ROTU
         if (curPipeFlags & eZBIAS) {
             xRenderStateSetZBias(1.0f);
         }
+#endif
 
         if ((curPipeFlags & eCULL_MASK) == ePIPECULL_BACKTHENFRONT) {
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLFRONT);
@@ -1072,9 +1208,11 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
             xRenderFixUntexturedEnd(minst->Data);
         }
 
+#if RAT || ROTU
         if (curPipeFlags & eZBIAS) {
             xRenderStateResetZBias();
         }
+#endif
 
         minst->Alpha = oldAlpha;
 
@@ -1088,11 +1226,25 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
     }
 
     if (lastPipeFlags != ((ePIPEBLEND_SRCALPHA << eSRCBLEND_SHIFT) | (ePIPEBLEND_INVSRCALPHA << eDESTBLEND_SHIFT))) {
+#if RAT || ROTU
         if ((lastPipeFlags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
             xRenderStateBlendAndZModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, TRUE, TRUE);
         } else {
             xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
         }
+#else
+        if (((lastPipeFlags >> eSRCBLEND_SHIFT) & 0xf) != ePIPEBLEND_SRCALPHA) {
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        }
+
+        if (((lastPipeFlags >> eDESTBLEND_SHIFT) & 0xf) != ePIPEBLEND_INVSRCALPHA) {
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        }
+
+        if ((lastPipeFlags & eZBUFFER_MASK) == ePIPEZBUFFER_DISABLE) {
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+        }
+#endif
 
         if ((lastPipeFlags & eCULL_MASK) == ePIPECULL_FRONTONLY || (lastPipeFlags & eCULL_MASK) == ePIPECULL_BACKTHENFRONT) {
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
@@ -1107,10 +1259,17 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         }
     }
 
+#if IN_JUL19
+    if (lastAlphaDiscard) {
+        RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
+    }
+#else
     RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
     GXSetZCompLoc(GX_TRUE);
+#endif
 }
 
 #if DEBUG || RELEASE
@@ -1208,7 +1367,9 @@ bool xModelBucket_RenderAny(S32 maxLayer)
 void xModelBucket_RenderAlphaEnd()
 {
     sAlphaCurr = 0;
+#if RAT || ROTU
     xModelAlphaBucketEnabled = TRUE;
+#endif
 }
 
 void xModelBucket_Deinit()
