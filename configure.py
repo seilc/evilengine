@@ -1156,7 +1156,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFrozoneIce.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFX.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFXEnergySystem.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFXFireTrail.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zFXFireTrail.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXGlint.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXGoo.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXLightDust.cpp", sym="on"),
