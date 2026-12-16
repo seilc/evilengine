@@ -47,6 +47,9 @@ xIniFile* xIniParse(char* buf, S32 len)
     ini = (xIniFile*)RwMallocL(
         sizeof(xIniFile) + valueAlloc * sizeof(xIniValue) + sectionAlloc * sizeof(xIniSection) + (len - lastCRLF), rwMEMHINTDUR_NADURATION, 57);
 
+#if !RAT && !ROTU
+    ini->mem = NULL;
+#endif
     ini->NumValues = 0;
     ini->NumSections = 0;
     ini->Values = (xIniValue*)(ini + 1);
@@ -109,6 +112,9 @@ xIniFile* xIniParse(char* buf, S32 len)
 
 void xIniDestroy(xIniFile* ini)
 {
+#if !RAT && !ROTU
+    RwFree(ini->mem);
+#endif
     RwFree(ini);
 }
 
