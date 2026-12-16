@@ -189,7 +189,7 @@ void xModelInit();
 void xModelInitOnce();
 void xModelExit(); // UNUSED
 void xModelPoolInit(U32 count, U32 numMatrices);
-bool xModelInstanceAvailable(S32 bones, S32 need); // UNUSED
+bool xModelInstanceAvailable(S32 bones, S32 need);
 xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags, U8 boneIndex, U8* boneRemap, xModelInstance* reuse_instance);
 #if DEBUG || RELEASE
 void xModelDebugPrintPoolUsage();
@@ -200,6 +200,9 @@ void xModelInstanceFreeDebug(xModelInstance* modelInst, bool animFree, const cha
 #define xModelInstanceFree(modelInst, animFree) xModelInstanceFree_L(modelInst, animFree, __LINE__)
 #define xModelInstanceFree_L(modelInst, animFree, line) xModelInstanceFreeDebug(modelInst, animFree, __FILE__, line, __FUNCTION__) // GUESSED NAME
 #else
+#if !RAT && !ROTU
+#define xModelInstanceFree(modelInst, animFree) xModelInstanceFree(modelInst) // ALIAS (evilengine)
+#endif
 void xModelInstanceFree(xModelInstance* modelInst, bool animFree);
 #define xModelInstanceFree_L(modelInst, animFree, line) xModelInstanceFree(modelInst, animFree) // GUESSED NAME
 #endif
@@ -226,7 +229,7 @@ void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index);
 void xModelGetBoneMat(xMat4x3& mat, const xModelInstance& model, size_t index, const xVec3& offset);
 void xModelGetBoneLocationScaled(xVec3& loc, const xModelInstance& model, size_t index);
 void xModelGetBoneMatScaled(xMat3x3& mat, const xModelInstance& model, size_t index); // UNUSED
-void xModelGetBoneMatScaled(xMat4x3& mat, const xModelInstance& model, size_t index); // UNUSED
+void xModelGetBoneMatScaled(xMat4x3& mat, const xModelInstance& model, size_t index);
 S32 xModelSphereCull(xSphere* sphere);
 S32 xModelSphereCullPlusShadow(xSphere* sphere, xVec3* shadowVec, S32* shadowOutside);
 S32 xModelBoxCull(xBox* box);
@@ -234,8 +237,11 @@ S32 xModelBoxCullPlusShadow(xBox* box, xVec3* shadowVec, S32* shadowOutside);
 S32 xModelCullGroup(xModelInstance* minst);
 S32 xModelCullGroupPlusShadow(xModelInstance* minst, F32 shadowDepth, S32* shadowOutside);
 S32 xModelCullSingle(xModelInstance* minst);
+#if !RAT && !ROTU
+#define xModelSetLightKit(minst, lightKit, transitionTime) xModelSetLightKit(minst, lightKit) // ALIAS (evilengine)
+#endif
 void xModelSetLightKit(xModelInstance* minst, xLightKit* lightKit, F32 transitionTime);
-void xModelCloneAtomic(RpAtomic** out, S32 out_size, RpAtomic* in); // UNUSED
+void xModelCloneAtomic(RpAtomic** out, S32 out_size, RpAtomic* in);
 bool xModelIsPreinstanced(const xModelInstance* model);
 bool xModelGetPipe(U32 modelID, U32 atomicNumber, xModelPipe** pipe);
 RpAtomic* xModelFindAtomic(U32 id, U32* actual_id = NULL);
@@ -329,6 +335,7 @@ inline void xModelResetMaterial(xModelInstance* modelInst)
 
 inline void xModelTagEval(xModelInstance* model, const xModelTag* tag, xVec3* dest)
 {
+#if RAT || ROTU
     if (model->Scale.x != 0.0f) {
         RwMatrix tempMat = *model->Mat;
         xMat3x3MulScale((xMat3x3*)model->Mat, (xMat3x3*)model->Mat, &model->Scale);
@@ -337,6 +344,9 @@ inline void xModelTagEval(xModelInstance* model, const xModelTag* tag, xVec3* de
     } else {
         iModelTagEval(model->Data, tag, model->Mat, dest);
     }
+#else
+    iModelTagEval(model->Data, tag, model->Mat, dest);
+#endif
 }
 inline U32 xModelTagSetup(xModelTag* tag, const xModelInstance* model, const xVec3* pos)
 {

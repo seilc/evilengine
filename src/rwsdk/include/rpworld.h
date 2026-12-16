@@ -478,6 +478,8 @@ RpAtomic* RpAtomicCreate(void);
 RwBool RpAtomicDestroy(RpAtomic* atomic);
 RpAtomic* RpAtomicSetFrame(RpAtomic* atomic, RwFrame* frame);
 RpAtomic* RpAtomicSetGeometry(RpAtomic* atomic, RpGeometry* geometry, RwUInt32 flags);
+RpAtomic* RpAtomicStreamRead(RwStream* stream);
+RpAtomic* RpAtomicStreamWrite(RpAtomic* atomic, RwStream* stream);
 RpClump* RpClumpAddAtomic(RpClump* clump, RpAtomic* atomic);
 RwBool RpClumpDestroy(RpClump* clump);
 RpClump* RpClumpForAllAtomics(RpClump* clump, RpAtomicCallBack callback, void* pData);

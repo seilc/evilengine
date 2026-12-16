@@ -2,7 +2,9 @@
 #include "xModel.h"
 
 #include "containers.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xFile.h"
@@ -43,7 +45,9 @@ S32 xModelLookupCount;
 xModelPipeLookup* xModelLookupList;
 S32 xModelInstStaticAlloc;
 S32 xModelBucketEnabled;
+#if RAT || ROTU
 S32 xModelAlphaBucketEnabled = TRUE;
+#endif
 
 #if DEBUG
 U32 xModelPoolStressDisable = 1 << eModelPoolStressor_MainLoop;
@@ -68,16 +72,28 @@ static void _xModelPipeBlendFlagsToString(U32 flag, char*& buffer); // UNUSED
 DECOMP_FORCEACTIVE("Layer %i%c", "Alpha Discard %i%c")
 #endif
 
+#if RAT || ROTU
 xModelPipe modelDefaultPipe = { 0 };
+#elif !IN_JUL19
+xModelPipe modelDefaultPipe = { 0, 0, 0x80 };
+#endif
 
 xModelPipe xModelGetPipe(RpAtomic* model)
 {
+#if IN_JUL19
+    static xModelPipe zeroPipe = { 0 };
+#endif
+
     for (S32 i = 0; i < xModelLookupCount; i++) {
         if (xModelLookupList[i].model == model) {
             return xModelLookupList[i].Pipe;
         }
     }
+#if IN_JUL19
+    return zeroPipe;
+#else
     return modelDefaultPipe;
+#endif
 }
 static RwCamera* CameraCreate(S32 width, S32 height, S32 zBuffer);
 void xModelInit()
@@ -153,6 +169,21 @@ void xModelPoolInit(U32 count, U32 numMatrices)
 #if DEBUG || RELEASE
     poolSize[numMatrices] += count;
 #endif
+}
+
+bool xModelInstanceAvailable(S32 bones, S32 need)
+{
+    S32 mats = bones + 1;
+    for (xModelPool* pool = sxModelPoolList; pool; pool = pool->Next) {
+        if (mats <= (S32)pool->NumMatrices) {
+            for (xModelInstance* m = pool->List; m; m = m->Next) {
+                if (--need <= 0) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
 xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags, U8 boneIndex, U8* boneRemap, xModelInstance* reuse_instance)
@@ -257,7 +288,11 @@ xModelInstance* xModelInstanceAllocReuse(RpAtomic* data, void* object, U16 flags
         bool nodestblend = ((dude->Pipe.Flags >> eDESTBLEND_SHIFT) & 0xf) == 0;
         bool noreallywewantitthisway = forceopaque || (nosrcblend && nodestblend);
         if (!noreallywewantitthisway) {
+#if RAT || ROTU
             dude->Pipe.Layer = 21;
+#else
+            dude->Pipe.Layer = 19;
+#endif
         }
     }
     dude->anim_coll.verts = NULL;
@@ -330,7 +365,11 @@ void xModelInstanceFree(xModelInstance* modelInst, bool animFree)
         *prev = curr->Next;
     }
 
+#if RAT || ROTU
     if (modelInst->Anim && animFree) {
+#else
+    if (modelInst->Anim) {
+#endif
         xAnimPoolFree(modelInst->Anim);
         modelInst->Anim = NULL;
     }
@@ -351,8 +390,10 @@ void xModelInstanceAttach(xModelInstance* inst, xModelInstance* parent)
 {
     xModelInstance* curr;
 
+#if RAT || ROTU
     if (!inst || !parent)
         return;
+#endif
     curr = parent;
     while (curr->Next) {
         curr = curr->Next;
@@ -377,12 +418,14 @@ void xModelUpdate(xModelInstance* modelInst, F32 timeDelta)
             xAnimPlayUpdate(modelInst->Anim, timeDelta);
         }
 
+#if RAT || ROTU
         if (modelInst->LightKitBlend) {
             modelInst->BlendTimeRemaining -= timeDelta;
             if (modelInst->BlendTimeRemaining <= 0.0f) {
                 modelInst->LightKitBlend = NULL;
             }
         }
+#endif
         modelInst = modelInst->Next;
     }
 
@@ -512,7 +555,11 @@ void xModelRenderSingle(xModelInstance* modelInst)
         }
 
         if (!xModelCullSingle(modelInst)) {
+#if RAT || ROTU
             xLightKit_Enable(*modelInst, xglobals->currWorld);
+#else
+            xLightKit_Enable(modelInst->LightKit, xglobals->currWorld);
+#endif
 
             if (modelInst->RedMultiplier != 1.0f || modelInst->GreenMultiplier != 1.0f || modelInst->BlueMultiplier != 1.0f) {
                 reset = true;
@@ -551,9 +598,13 @@ void xModelRenderSingle(xModelInstance* modelInst)
                     it = it->Parent;
                 }
 #endif
+#if RAT || ROTU
                 xLightAddLocal(modelInst);
+#endif
                 iModelRender(modelInst->Data, modelInst->Mat);
+#if RAT || ROTU
                 xLightRemoveLocal(modelInst);
+#endif
             }
         }
 
@@ -799,7 +850,9 @@ void xModel_SceneExit(RpWorld* world)
 
     RpWorldRemoveCamera(world, subcamera);
 
+#if !IN_JUL19
     iModelDeInit();
+#endif
 }
 
 void xModelAnimCollStart(xModelInstance& m)
@@ -894,11 +947,30 @@ void xModelGetBoneLocationScaled(xVec3& loc, const xModelInstance& model, size_t
     }
 }
 
+void xModelGetBoneMatScaled(xMat4x3& mat, const xModelInstance& model, size_t index)
+{
+    xASSERT(index <= model.BoneCount);
+    xMat4x3 temp_mat;
+    const xMat4x3* root_mat = (const xMat4x3*)model.Mat;
+    if (model.Scale.x != 0.0f) {
+        xMat3x3MulScaleC(&temp_mat, root_mat, model.Scale.x, model.Scale.y, model.Scale.z);
+        temp_mat.pos = root_mat->pos;
+        root_mat = &temp_mat;
+    }
+    if (index == 0) mat = *root_mat;
+    else {
+        const xMat4x3& anim_mat = *(const xMat4x3*)(model.Mat + index);
+        xMat4x3Mul(&mat, &anim_mat, root_mat);
+    }
+}
+
 S32 xModelSphereCull(xSphere* sphere)
 {
+#if !IN_JUL19
     if (sphere == NULL) {
         return TRUE;
     }
+#endif
 
     return RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), (RwSphere*)sphere) == rwSPHEREOUTSIDE;
 }
@@ -1060,7 +1132,11 @@ outside:
     return TRUE;
 }
 
+#if IN_JUL19
+S32 BoxEnable = TRUE;
+#else
 xTWEAKABLE S32 BoxEnable = TRUE;
+#endif
 
 S32 xModelCullGroup(xModelInstance* minst)
 {
@@ -1102,24 +1178,53 @@ void xModelSetLightKit(xModelInstance* minst, xLightKit* lightKit, F32 transitio
 {
     while (minst) {
         if ((minst->Pipe.Flags & eLIGHT_MASK) != ePIPELIGHT_PRELIGHTONLY) {
+#if RAT || ROTU
             if (transitionTime) {
                 minst->LightKitBlend = minst->LightKit;
                 minst->BlendDuration = minst->BlendTimeRemaining = transitionTime;
             } else {
                 minst->LightKitBlend = NULL;
             }
+#endif
             minst->LightKit = lightKit;
         } else {
             minst->LightKit = NULL;
+#if RAT || ROTU
             minst->LightKitBlend = NULL;
+#endif
         }
         minst = minst->Next;
     }
 }
 
-#if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("in->geometry->triangles", "ostream != 0", "istream != 0", "result != 0", "*out != 0")
+void xModelCloneAtomic(RpAtomic** out, S32 out_size, RpAtomic* in)
+{
+    xASSERT(in->geometry->triangles);
+
+#if !IN_JUL19
+    iAsyncLockRWSentry rw_sentry;
 #endif
+
+    RwMemory rwmem = { NULL, 0 };
+    RwStream* ostream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmem);
+    xASSERT(ostream != 0);
+    RpAtomicStreamWrite(in, ostream);
+    RwStreamClose(ostream, &rwmem);
+
+    RpAtomic** end_out = out + out_size;
+    for (; out != end_out; out++) {
+        RwStream* istream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &rwmem);
+        xASSERT(istream != 0);
+        S32 result = RwStreamFindChunk(istream, rwID_ATOMIC, NULL, NULL);
+        xASSERT(result != 0);
+        *out = RpAtomicStreamRead(istream);
+        xASSERT(*out != 0);
+        RwStreamClose(istream, &rwmem);
+        RpAtomicSetFrame(*out, RwFrameCreate());
+    }
+
+    RwFree(rwmem.start);
+}
 
 bool xModelIsPreinstanced(const xModelInstance* model)
 {
