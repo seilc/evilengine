@@ -1250,7 +1250,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zReactiveAnimation.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zReference.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRenderState.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zReticle.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zReticle.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRocket.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRubbleGenerator.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSaveLoad.cpp"),
