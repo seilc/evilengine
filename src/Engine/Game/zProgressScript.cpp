@@ -169,7 +169,9 @@ void zProgressScript_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*,
 
     switch (toEvent) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
     case eEventScriptReset:
         zProgressScript_Reset(s);
         break;
