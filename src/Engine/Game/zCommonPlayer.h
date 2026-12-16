@@ -22,6 +22,7 @@ struct zSurfAssetIN;
 class zCarryableObject;
 class zCombatAttack;
 class zInteraction;
+class zMeshPosition;
 class zNPCBase;
 class zSpringboard;
 
@@ -453,7 +454,13 @@ public:
     void DamagedFX(zHitSource source, const xVec3& hitLocation);
     virtual void EnemyKilled(zNPC::zNPCCommon* npc);
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
+#if IN_JUL19
+    virtual bool CanTakeDamage() const;
+#elif INCREDIBLES
+    virtual bool CanTakeDamage() const { return globals.player.g.TakeDamage != 0; }
+#else
     virtual bool CanTakeDamage() const { return globals.settings.TakeDamage != 0; }
+#endif
     bool IsBadlyHurt() const { return GetCombat()->currentHitPoints <= GetCombat()->maximumHitPoints / 4; }
     virtual bool IsDead() const;
     F32 GetHealthPercentage();
