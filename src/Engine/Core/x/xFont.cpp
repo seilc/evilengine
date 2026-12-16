@@ -2329,15 +2329,15 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
         }
 #if RAT || ROTU
         if (get_jot_line(begin_line).last > begin_jot) break;
+#else
+        if ((S32)get_jot_line(begin_line).last > begin_jot) break;
+#endif
         begin_line++;
     }
 
+#if RAT || ROTU
     for (size_t i = 0; i < begin_jot; i++) {
 #else
-        if ((S32)_lines[begin_line].last > begin_jot) break;
-        begin_line++;
-    }
-
     for (S32 i = 0; i < begin_jot; i++) {
 #endif
         jot& j = get_jot(i);
