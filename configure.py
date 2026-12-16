@@ -804,7 +804,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCM.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCollide.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideFast.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSpherePolygon.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSpherePolygonUnprocessed.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCollideSweptSphere.cpp", sym="on"),

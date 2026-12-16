@@ -30,6 +30,14 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius);
 #endif
 
+#if IN_JUL19
+union xiMat4x3Union
+{
+    xMat4x3 xm;
+    RwMatrix im;
+};
+#endif
+
 struct xSweptSphere
 {
     bool detect_initial_penetration;
@@ -41,16 +49,35 @@ struct xSweptSphere
     U16 xEntFilterFlags;
 #endif
     F32 dist;
+#if !IN_JUL19
     xVec3 dir;
+#else
+    xiMat4x3Union basis;
+    xiMat4x3Union invbasis;
+#endif
     xBox box;
     xQCData qcd;
+#if IN_JUL19
+    F32 boxsize;
+#endif
     F32 curdist;
+#if IN_JUL19
+    xVec3 contact;
+    bool contactInSphereSpace;
+    xVec3 worldSpaceContact;
+    bool contactInWorldSpace;
+#endif
     U32 oid;
     void* optr;
     xModelInstance* mptr;
+#if !IN_JUL19
     xVec3 worldContact;
+#endif
     S32 hitIt;
     xVec3 worldPos;
+#if IN_JUL19
+    xVec3 worldContact;
+#endif
     xVec3 worldNormal;
     xVec3 worldTangent;
     xJSPHeader* jsp;
@@ -67,6 +94,34 @@ struct xSweptSphere
     }
 #else
     xSweptSphere() {}
+#endif
+
+#if IN_JUL19
+    void SetContactWorldSpace(const xVec3& c)
+    {
+        worldSpaceContact = c;
+        contactInSphereSpace = false;
+        contactInWorldSpace = true;
+    }
+
+    void SetContactWorldSpace()
+    {
+        contactInSphereSpace = false;
+        contactInWorldSpace = true;
+    }
+
+    void SetContactSphereSpace()
+    {
+        contactInSphereSpace = true;
+        contactInWorldSpace = false;
+    }
+
+    void SetContactSphereSpace(const xVec3& c)
+    {
+        contact = c;
+        contactInSphereSpace = true;
+        contactInWorldSpace = false;
+    }
 #endif
 };
 
