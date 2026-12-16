@@ -1143,7 +1143,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zEconomics.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zEGenerator.cpp"),
             GameObject(Matching, "Engine/Game/zEnergyStream.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEnt.cpp"),
+            GameObject(Matching, "Engine/Game/zEnt.cpp"),
             GameObject(Matching, "Engine/Game/zEntButton.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEntSimpleObj.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEntTrigger.cpp"),

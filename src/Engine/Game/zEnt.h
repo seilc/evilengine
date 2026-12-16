@@ -72,8 +72,8 @@ F32 zParamGetFloat(xModelAssetParam* param, U32 size, const char* tok, F32 def);
 F32 zParamGetFloat(xModelAssetParam* param, U32 size, char* tok, F32 def);
 S32 zParamGetFloatList(xModelAssetParam* param, U32 size, const char* tok, S32 count, F32* def, F32* result); // UNUSED
 S32 zParamGetFloatList(xModelAssetParam* param, U32 size, char* tok, S32 count, F32* def, F32* result); // UNUSED
-S32 zParamGetVector(xModelAssetParam* param, U32 size, const char* tok, xVec3 def, xVec3* result); // UNUSED
-S32 zParamGetVector(xModelAssetParam* param, U32 size, char* tok, xVec3 def, xVec3* result); // UNUSED
+S32 zParamGetVector(xModelAssetParam* param, U32 size, const char* tok, xVec3 def, xVec3* result);
+S32 zParamGetVector(xModelAssetParam* param, U32 size, char* tok, xVec3 def, xVec3* result);
 void zEntGetShadowParams(xEnt* ent, xVec3* center, xVec3* radius, F32* strength, xEntShadow::radius_enum rtype);
 void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, xEntShadow::radius_enum rtype);
 void zEntSetOrientation(const xMat4x3& mat, RwMatrix* modelmat, bool use_world_up);
