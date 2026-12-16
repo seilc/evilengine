@@ -236,6 +236,7 @@
 #define HASH_Idle01                             0x6C9F2581 // xStrHash("Idle01")
 #define HASH_Impact                             0x0B22C27E // xStrHash("Impact")
 #define HASH_IncrediPower1                      0xA3D2FC86 // xStrHash("IncrediPower1")
+#define HASH_INCREDISLAM_ATTACK                 0xFEAFA608 // xStrHash("INCREDISLAM_ATTACK")
 #define HASH_JoinScreenManager                  0xC4826C9F // xStrHash("JoinScreenManager")
 #define HASH_Large                              0x3EDD71E3 // xStrHash("Large")
 #define HASH_leafclump_ft                       0x39166B00 // xStrHash("leafclump_ft")

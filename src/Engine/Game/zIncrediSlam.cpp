@@ -24,6 +24,16 @@
 #if ROTU
 #include "xSpacePartitionTree.h"
 #endif
+#if !RAT && !ROTU
+#include "xCam.h"
+#include "xRumbleManager.h"
+#include "xScreenWarp.h"
+#if IN_JUL19
+#include "zCam.h"
+#endif
+#include "zHashes.h"
+#include "zMain.h"
+#endif
 
 #include "decomp.h"
 
@@ -62,7 +72,69 @@ zIncrediSlam::zIncrediSlam()
     isFirstPass = true;
     friction = 0.0f;
 
+#if RAT || ROTU
     default_config.SetDefaults();
+#else
+    tweakSlamParticleTextureID = xStrHash("IncrediSlamDust");
+    tweakSlamWaveTextureID = xStrHash("IncrediSlamShockwave");
+
+    default_config.use_scroll = true;
+    default_config.gravity = 9.8f;
+    default_config.start_alpha = 1.0f;
+    default_config.delta_rot = 10.0f;
+    default_config.genParTime = 0.01f;
+    default_config.num_waves = 3;
+    default_config.particleTex = (RwTexture*)xSTFindAsset(tweakSlamParticleTextureID);
+#if !IN_JUL19
+    default_config.decalDefault = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    default_config.decalConcrete = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    default_config.decalDirt = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    default_config.decal_size = 3.0f;
+#endif
+
+    RwTexture* tex = (RwTexture*)xSTFindAsset(tweakSlamWaveTextureID);
+#if IN_JUL19
+    default_config.textureRaster = RwTextureGetRaster(tex);
+#else
+    if (tex) {
+        default_config.textureRaster = RwTextureGetRaster(tex);
+    }
+#endif
+
+    default_config.waveParams.speed = 80.0f;
+    default_config.waveParams.life = 0.6f;
+    default_config.waveParams.fadetime = 0.55f;
+    default_config.waveParams.gentime = 0.038f;
+    default_config.waveParams.parGenProb = 0.2f;
+    default_config.waveParams.velMul.x = 1.0f;
+    default_config.waveParams.velMul.y = 1.0f;
+    default_config.waveParams.velMul.z = 1.0f;
+    default_config.waveParams.velAdd.x = 0.0f;
+    default_config.waveParams.velAdd.y = 1.5f;
+    default_config.waveParams.velAdd.z = 0.0f;
+    default_config.waveParams.startSize = 0.4f;
+    default_config.waveParams.endSize = 0.6f;
+    default_config.waveParams.plife = 0.4f;
+    default_config.waveParams.pfadetime = 0.1f;
+    default_config.waveParams.height = 1.0f;
+    default_config.waveParams.scrollSpeed = 0.07f;
+
+    default_config.center.decalTime = 10.0f;
+    default_config.center.timeInit = 1.3f;
+    default_config.center.genTimeInit = 0.01f;
+    default_config.center.radius = 1.0f;
+    default_config.center.velMul.x = 4.0f;
+    default_config.center.velMul.y = 4.0f;
+    default_config.center.velMul.z = 4.0f;
+    default_config.center.velAdd.x = 0.0f;
+    default_config.center.velAdd.y = 8.0f;
+    default_config.center.velAdd.z = 0.0f;
+    default_config.center.startSize = 0.3f;
+    default_config.center.endSize = 0.4f;
+    default_config.center.plife = 0.6f;
+    default_config.center.pfadetime = 0.3f;
+    default_config.center.enable = FALSE;
+#endif
 
     hitPoints = 200;
     hitRadius = 4.0f;
@@ -72,6 +144,7 @@ zIncrediSlam::zIncrediSlam()
     AddTweaks("FX|Incredislam|", &default_config);
 }
 
+#if RAT || ROTU
 void zIncrediSlam::config::SetDefaults()
 {
     tweakSlamParticleTextureID = xStrHash("IncrediSlamDust");
@@ -129,6 +202,7 @@ void zIncrediSlam::config::SetDefaults()
     center.pfadetime = 0.3f;
     center.enable = FALSE;
 }
+#endif
 
 void zIncrediSlam::Update(F32 dt)
 {
@@ -156,8 +230,29 @@ void zIncrediSlam::Update(F32 dt)
 
 bool zIncrediSlam::Cull()
 {
+#if IN_JUL19
+    xMat4x3 mat = zCamGetMatrix();
+    xVec3 pos = startMat.pos;
+    F32 dist2 = xVec3Dist2(&pos, &mat.pos);
+    if (dist2 > xsqr(30.0f)) {
+        return true;
+    }
+
+    if (dist2 > xsqr(20.0f)) {
+        cullFade = 1.0f - (dist2 - xsqr(20.0f)) / (xsqr(30.0f) - xsqr(20.0f));
+    } else {
+        cullFade = 1.0f;
+    }
+
+    xIF_SPHERE_VISIBLE(pos.m_RwV3d, 3.0f) {
+        return false;
+    }
+
+    return true;
+#else
     cullFade = 1.0f;
     return false;
+#endif
 }
 
 void zIncrediSlam::Render()
@@ -172,8 +267,13 @@ void zIncrediSlam::Render()
 void zIncrediSlam::Init()
 {
     static const xDecal::curve_node footstep_curve[] = {
+#if IN_JUL19
+        { 0.0f, { 1.0f, 1.0f, 1.0f, 0.6f, 1.0f, 1.0f } },
+        { 0.65f, { 1.0f, 1.0f, 1.0f, 0.4f, 1.0f, 1.0f } },
+#else
         { 0.0f, { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f } },
         { 0.01f, { 1.0f, 1.0f, 1.0f, 0.8f, 1.0f, 1.0f } },
+#endif
         { 1.0f, { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f } },
     };
 
@@ -183,17 +283,27 @@ void zIncrediSlam::Init()
     ec.flags = xDecal::emit_context::FLAG_ANIM_COLOR;
     ec.priority = 0;
     ec.max_dist = 0.2f;
+#if IN_JUL19
+    ec.size.assign(2.0f, 2.0f);
+#endif
     ec.blend_mode = xDecal::BLEND_MODE_AVERAGE;
     ec.uv[0].assign(0.0f, 0.0f);
     ec.uv[1].assign(1.0f, 1.0f);
     ec.curve = &curve;
 
+#if IN_JUL19
+    decalDefault = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    decalConcrete = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    decalDirt = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+#endif
     sound = xSndMgrGetSoundGroup(xStrHash("IncredislamGroup"));
 }
 void zIncrediSlam::AddTweaks(const char* prefix, config* slam)
 {
     xAUTOTWEAK_BOOL_VAR(prefix, slam->use_scroll, NULL, NULL, 0, true);
+#if RAT || ROTU
     xAUTOTWEAK_BOOL_VAR(prefix, slam->shake_camera, NULL, NULL, 0, true);
+#endif
     xAUTOTWEAK_VAR(prefix, slam->gravity, -1000.0f, 1000.0f, NULL, NULL, 0, true);
     xAUTOTWEAK_VAR(prefix, slam->delta_rot, 0.0f, 1000.0f, NULL, NULL, 0, true);
     xAUTOTWEAK_VAR(prefix, slam->start_alpha, 0.0f, 1.0f, NULL, NULL, 0, true);
@@ -266,7 +376,9 @@ void zIncrediSlam::UpdatePTankPool()
 
 void zIncrediSlam::GenerateParticle(xVec3& pos, xVec3& vel, F32 size, F32 deltaSize, F32 life, F32 fadeTime, F32 alpha)
 {
+#if RAT || ROTU
     return;
+#endif
 
     WaveParticle& particle = particles[nextParticle];
     if (!particle.active) {
@@ -304,7 +416,11 @@ void zIncrediSlam::UpdateParticles(F32 dt)
             if (particle.life <= 0.0f) {
                 particle.active = 0;
             } else {
+#if RAT || ROTU
                 particle.pos.AddScale(particle.vel, dt);
+#else
+                particle.pos += particle.vel * dt;
+#endif
                 particle.vel.y -= cfg->gravity * dt;
                 particle.w += particle.deltaSize * dt;
                 particle.h += particle.deltaSize * dt;
@@ -328,24 +444,34 @@ inline bool zIncrediSlam::IsActive()
     return isActive;
 }
 
+#if !IN_JUL19
 inline void zIncrediSlam::SetInactive()
 {
     isActive = false;
 }
+#endif
 
+#if RAT || ROTU
 void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoints, config* new_cfg, xEnt* _owner, bool drawDecal, zHitSource _hitSource)
+#else
+void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoints, config* new_cfg, xEnt* _owner, bool drawDecal)
+#endif
 {
     owner = _owner;
     cfg = new_cfg;
     hitRadius = _hitRadius;
     hitPoints = _hitPoints;
+#if RAT || ROTU
     hitSource = _hitSource;
+#endif
 
     xScene& scene = *globals.sceneCur;
 #if RAT
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS[0];
-#else
+#elif ROTU
     zCommonPlayer* player = (zCommonPlayer*)CURPLAYERS.GetMrI();
+#else
+    zCommonPlayer* player = (zCommonPlayer*)ZPLAYER;
 #endif
 
     startMat = _startMat;
@@ -361,57 +487,101 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
     cfg->center.time = cfg->center.timeInit;
 
     if (drawDecal) {
+#if !IN_JUL19
         static xTWEAKABLE F32 cast_dist = 0.5f;
         static xTWEAKABLE F32 upbias = 0.25f;
+#endif
         xRay3 ray;
         ray.origin = cfg->center.pos;
+#if !IN_JUL19
         ray.origin.y += upbias;
+#endif
         ray.dir.x = 0.0f;
         ray.dir.y = -1.0f;
         ray.dir.z = 0.0f;
         ray.min_t = 0.0f;
+#if IN_JUL19
+        ray.max_t = 0.1f;
+#else
         ray.max_t = cast_dist;
+#endif
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
 
         xCollis coll;
         coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_NORM;
+#if IN_JUL19
+        xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_ENV);
+#else
         xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
+#endif
 
         if (coll.flags & k_HIT_IT) {
             xMat4x3 mat;
 
+#if IN_JUL19
+            xMat3x3LookVec3(mat, coll.norm);
+            xMat4x3 matB;
+            xMat3x3RotY(&matB, 2.0f * (M_PI * xurand()));
+            xMat3x3Mul(&mat, &mat, &matB);
+#else
             F32 rot = 2.0f * (M_PI * xurand());
             F32 cr = icos(rot), cs = isin(rot);
             mat.right.assign(cr, 0.0f, cs);
             mat.up.assign(-cs, 0.0f, cr);
             mat.at.assign(0.0f, -1.0f, 0.0f);
+#endif
+#if RAT || ROTU
             mat.pos.AddScale(ray.origin, ray.dir, coll.dist);
+#else
+            mat.pos = ray.origin + ray.dir * coll.dist;
+#endif
+#if !IN_JUL19
             mat.pos.y += upbias;
 
             ec.max_dist = cast_dist;
+#endif
 
             xSurface* surface = player->GetFloorSurface();
+#if IN_JUL19
+            ec.texture = decalDefault;
+#else
             ec.texture = cfg->decalDefault;
+#endif
             const zSurfaceProps* sp = (const zSurfaceProps*)surface->moprops;
             if (sp && sp->asset) {
                 U32 surfaceType = sp->asset->surf_type;
                 if (surfaceType == 6) {
+#if IN_JUL19
+                    ec.texture = decalDirt;
+#else
                     ec.texture = cfg->decalDirt;
+#endif
                 } else {
+#if IN_JUL19
+                    ec.texture = decalConcrete;
+#else
                     ec.texture = cfg->decalConcrete;
+#endif
                 }
             }
 
             ec.life = cfg->center.decalTime;
+#if !IN_JUL19
             ec.size.assign(cfg->decal_size, cfg->decal_size);
+#endif
 
             xDecal::emit(ec, mat, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
         }
     }
 
+#if RAT || ROTU
     if (cfg->shake_camera) {
         xCameraFXShake(shake_time, shake_mag, shake_cycle_max, shake_rot_mag, shake_radius, &cfg->center.pos, NULL, true);
     }
+#else
+    xCameraFXShake(shake_time, shake_mag, shake_cycle_max, shake_rot_mag, shake_radius, &cfg->center.pos, NULL, false);
+    xScreenWarp::emit(cfg->center.pos, 1.0f, 0.8f, xScreenWarp::TYPE_RIPPLE, 2.0f, 20.0f, 0);
+#endif
 
     xSndMgrPlay(sound, 0, NULL);
 
@@ -482,7 +652,11 @@ void zIncrediSlam::UpdateWaves(F32 dt)
 
             for (S32 i = 0; i < INCREDISLAM_WAVE_LAYERS; i++) {
                 for (S32 j = 0; j < INCREDISLAM_LAYER_POINTS; j++) {
+#if RAT || ROTU
                     wave[w].layer[i].point[j].pos.AddScale(wave[w].layer[i].point[j].vel, dt);
+#else
+                    wave[w].layer[i].point[j].pos += wave[w].layer[i].point[j].vel * dt;
+#endif
                 }
             }
 
@@ -504,10 +678,14 @@ void zIncrediSlam::UpdateWaves(F32 dt)
                 vel.y = cfg->waveParams.velMul.y * (xurand() - 0.5f) + cfg->waveParams.velAdd.y;
                 vel.z = cfg->waveParams.velMul.z * (xurand() - 0.5f) + cfg->waveParams.velAdd.z;
                 F32 deltaSize;
+#if RAT || ROTU || IN_RETAIL
                 if (cfg->waveParams.plife != 0.0f)
                     deltaSize = (cfg->waveParams.endSize - cfg->waveParams.startSize) / cfg->waveParams.plife;
                 else
                     deltaSize = cfg->waveParams.endSize - cfg->waveParams.startSize;
+#else
+                deltaSize = (cfg->waveParams.endSize - cfg->waveParams.startSize) / cfg->waveParams.plife;
+#endif
                 GenerateParticle(pos, vel, cfg->waveParams.startSize, deltaSize, cfg->waveParams.plife, cfg->waveParams.pfadetime, 255.0f * cfg->start_alpha);
                 wave[w].particleGenTime += wave[w].particleGenDeltaTime;
             }
@@ -529,11 +707,17 @@ void zIncrediSlam::UpdateWaves(F32 dt)
             vel.z = cfg->center.velMul.z * (xurand() - 0.5f) + cfg->center.velAdd.z;
 
             F32 deltaSize;
+#if RAT || ROTU || IN_RETAIL
             if (cfg->center.plife != 0.0f)
                 deltaSize = (cfg->center.endSize - cfg->center.startSize) / cfg->center.plife;
             else
                 deltaSize = cfg->center.endSize - cfg->center.startSize;
+#else
+            deltaSize = (cfg->center.endSize - cfg->center.startSize) / cfg->center.plife;
+#endif
+#if !IN_JUL19
             GenerateParticle(pos, vel, cfg->center.startSize, deltaSize, cfg->center.plife, cfg->center.pfadetime, 255.0f);
+#endif
 
             cfg->center.genTime += cfg->center.genTimeInit;
         }
@@ -582,7 +766,13 @@ void zIncrediSlam::RenderWave()
                     s = (s == 0.0f) ? 1.0f : 0.0f;
                 }
 
+#if IN_JUL19
+                RwIm3DTransform(vert, INCREDISLAM_LAYER_POINTS * 2, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+                RwIm3DEnd();
+#else
                 xIMRenderLegacy(vert, INCREDISLAM_LAYER_POINTS * 2, NULL, rwPRIMTYPETRISTRIP);
+#endif
             }
         }
     }
@@ -601,16 +791,68 @@ inline void zIncrediSlam::SetVert(RwIm3DVertex& vert, const xVec3& loc, F32 u, F
 void zIncrediSlam::SendDamage()
 {
     if (hitPoints != 0) {
+#if RAT || ROTU
         sphere_damage(owner, startMat.pos, hitRadius, 0, hitPoints, 6.0f, 10.0f, hitSource, zHT_GENERAL);
+#else
+        sphere_damage(owner, startMat.pos, hitRadius, 0, hitPoints, 6.0f, 10.0f);
+#endif
     }
 }
 
+#if !RAT && !ROTU
+struct
+{
+    RwRaster* raster;
+    RwBool zwriteenable;
+    RwBool ztestenable;
+    RwBool fogenable;
+    RwBool vertexalphaenable;
+    RwShadeMode shademode;
+    RwCullMode cullmode;
+    RwBlendFunction srcblend;
+    RwBlendFunction destblend;
+    RwTextureAddressMode textureaddress;
+} old_rsB;
+#endif
+
 void zIncrediSlam::BeginRender()
 {
+#if !RAT && !ROTU
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &old_rsB.zwriteenable);
+    RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &old_rsB.ztestenable);
+    RwRenderStateGet(rwRENDERSTATEFOGENABLE, &old_rsB.fogenable);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &old_rsB.vertexalphaenable);
+    RwRenderStateGet(rwRENDERSTATESHADEMODE, &old_rsB.shademode);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &old_rsB.cullmode);
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &old_rsB.srcblend);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &old_rsB.destblend);
+    RwRenderStateGet(rwRENDERSTATETEXTUREADDRESS, &old_rsB.textureaddress);
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
+#endif
 }
 
 void zIncrediSlam::EndRender()
 {
+#if !RAT && !ROTU
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)old_rsB.zwriteenable);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)old_rsB.ztestenable);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)old_rsB.fogenable);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)old_rsB.vertexalphaenable);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)old_rsB.shademode);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)old_rsB.cullmode);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)old_rsB.srcblend);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)old_rsB.destblend);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)old_rsB.textureaddress);
+#endif
 }
 
 zIncrediSlamMgr* zIncrediSlamMgr::incrediSlamMgr;
@@ -618,7 +860,11 @@ zIncrediSlamMgr* zIncrediSlamMgr::incrediSlamMgr;
 inline zIncrediSlamMgr* zIncrediSlamMgr::Get()
 {
     if (incrediSlamMgr == NULL) {
+#if RAT || ROTU
         incrediSlamMgr = xMEMNEW(eMemMgrTag_IncrediSlam) zIncrediSlamMgr;
+#else
+        incrediSlamMgr = new zIncrediSlamMgr;
+#endif
     }
     return incrediSlamMgr;
 }
@@ -632,10 +878,15 @@ DECOMP_FORCEACTIVE(
 void zIncrediSlamMgr::Remove()
 {
     if (incrediSlamMgr) {
+#if RAT || ROTU
         incrediSlamMgr = NULL;
+#else
+        delete incrediSlamMgr;
+#endif
     }
 }
 
+#if !IN_JUL19
 void zIncrediSlamMgr::Reset()
 {
     if (incrediSlamMgr) {
@@ -647,10 +898,30 @@ void zIncrediSlamMgr::Reset()
         }
     }
 }
+#endif
+
+#if !RAT && !ROTU
+void* zIncrediSlamMgr::operator new(size_t size)
+{
+    return xMEMALLOC(size, 0, 0, 0);
+}
+
+void zIncrediSlamMgr::operator delete(void*)
+{
+}
+#endif
 
 zIncrediSlamMgr::zIncrediSlamMgr()
 {
+#if !RAT && !ROTU
+    rumble = (xRumble::effect*)zSceneFindObject(HASH_INCREDISLAM_ATTACK);
+#endif
     isFirstGet = true;
+}
+
+zIncrediSlamMgr::~zIncrediSlamMgr()
+{
+    incrediSlamMgr = NULL;
 }
 
 zIncrediSlam* zIncrediSlamMgr::GetMem(size_t size)
@@ -680,11 +951,13 @@ zIncrediSlam* zIncrediSlamMgr::GetMem(size_t size)
 
     xASSERT_FMT_L(937, freeList != NULL, "Too many incredislams active at the same time");
 
+#if !IN_JUL19
     if (freeList == NULL) {
         freeList = (zIncrediSlam*)xMEMALLOC_L(size, 0, eMemMgrTag_IncrediSlam, 0, 942);
         freeList->prev = NULL;
         freeList->next = NULL;
     }
+#endif
 
     zIncrediSlam* mem = freeList;
     if (freeList->next) {
@@ -710,6 +983,7 @@ DECOMP_FORCEACTIVE(
 
 void zIncrediSlamMgr::Update(F32 dt)
 {
+#if RAT || ROTU
     if (zIncrediSlam::isStartOnKey) {
 #if RAT
         zPlayer* player = CURPLAYERS[0];
@@ -722,6 +996,16 @@ void zIncrediSlamMgr::Update(F32 dt)
             StartSlam(player->frame->mat, 4.0f, 200, &zIncrediSlam::default_config, CURPLAYERS[0], true, zHS_INCREDISLAM_LEVEL1);
         }
     }
+#else
+    xPad* pad = globals.pad[globals.currentActivePad];
+    xPad* pad1 = globals.pad1;
+
+    if (zIncrediSlam::isStartOnKey) {
+        if ((pad->pressed & k_XPAD_LEFT) || (pad1 && (pad1->pressed & k_XPAD_L2))) {
+            StartSlam(ZPLAYER->frame->mat, 4.0f, 200, &zIncrediSlam::default_config, ZPLAYER, true);
+        }
+    }
+#endif
 
     if (incrediSlamMgr) {
         incrediSlamMgr->_Update(dt);
@@ -754,21 +1038,41 @@ void zIncrediSlamMgr::_Render()
     }
 }
 
+#if RAT || ROTU
 bool zIncrediSlamMgr::StartSlam(const xMat4x3& startMat, F32 hitRadius, S16 hitPoints, zIncrediSlam::config* cfg, xEnt* owner, bool drawDecal, zHitSource hitSource)
+#else
+bool zIncrediSlamMgr::StartSlam(const xMat4x3& startMat, F32 hitRadius, S16 hitPoints, zIncrediSlam::config* cfg, xEnt* owner, bool drawDecal)
+#endif
 {
     if (incrediSlamMgr) {
+#if RAT || ROTU
         return incrediSlamMgr->_StartSlam(startMat, hitRadius, hitPoints, cfg, owner, drawDecal, hitSource);
+#else
+        return incrediSlamMgr->_StartSlam(startMat, hitRadius, hitPoints, cfg, owner, drawDecal);
+#endif
     }
     return false;
 }
 
+#if RAT || ROTU
 bool zIncrediSlamMgr::_StartSlam(const xMat4x3& startMat, F32 hitRadius, S16 hitPoints, zIncrediSlam::config* cfg, xEnt* owner, bool drawDecal, zHitSource hitSource)
+#else
+bool zIncrediSlamMgr::_StartSlam(const xMat4x3& startMat, F32 hitRadius, S16 hitPoints, zIncrediSlam::config* cfg, xEnt* owner, bool drawDecal)
+#endif
 {
     zIncrediSlam* incrediSlam = usedList;
 
+#if !RAT && !ROTU
+    xRumble::Manager::Get().Add(globals.pad0, rumble);
+#endif
+
     while (incrediSlam) {
         if (!incrediSlam->IsActive()) {
+#if RAT || ROTU
             incrediSlam->Start(startMat, hitRadius, hitPoints, cfg, owner, drawDecal, hitSource);
+#else
+            incrediSlam->Start(startMat, hitRadius, hitPoints, cfg, owner, drawDecal);
+#endif
             return true;
         }
         incrediSlam = incrediSlam->next;
