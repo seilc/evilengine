@@ -789,7 +789,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/gc/iMorph.cpp"),
             GameObject(Matching, "Engine/Core/gc/iPad.cpp"),
             GameObject(Matching, "Engine/Core/gc/iParMgr.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/isavegame.cpp"),
+            GameObject(Matching, "Engine/Core/gc/isavegame.cpp"),
             GameObject(Matching, "Engine/Core/gc/iScrFX.cpp"),
             GameObject(Matching, "Engine/Core/gc/iSnd.cpp"),
             GameObject(Matching, "Engine/Core/gc/iSystem.cpp"),
