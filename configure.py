@@ -1099,7 +1099,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zBase.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zBehavior.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zBomb.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zBulletMarkAsset.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zBulletMarkAsset.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zBulletTime.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCam.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zCam2Player.cpp", sym="on"),
