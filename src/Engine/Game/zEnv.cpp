@@ -14,6 +14,10 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zSurface.h"
+#if !RAT && !ROTU
+#include "iLight.h"
+#include "zLight.h"
+#endif
 
 xTWEAKABLE bool renderJSPs = true;
 
@@ -26,8 +30,10 @@ void zEnvInit(zEnv* env, xEnvAsset* easset)
 {
     xBaseInit(env, easset);
 
+#if RAT || ROTU
     xTWEAK_BOOL("Debugging Options|Show All JSPs", &iEnvAllJSPSActive, NULL, NULL, 0);
     xTWEAK_BOOL("Debugging Options|Performance|Render JSPs", &renderJSPs, NULL, NULL, 0);
+#endif
 
     env->easset = easset;
     env->eventFunc = zEnvEventCB;
@@ -49,11 +55,18 @@ void zEnvInit(zEnv* env, xEnvAsset* easset)
         zSurfaceRegisterMapper(material_map->id);
     }
 
+#if RAT || ROTU
     if (globals.sceneCur->env) {
         if (!globals.sceneCur->env->geom) {
             xFAIL_MSG_L(118, "NO BSP?????  WTF!!!!????");
         }
     }
+#else
+    if (globals.sceneCur->env && globals.sceneCur->env->geom) {
+        zLightResetAll(globals.sceneCur->env);
+        iLightInit(globals.sceneCur->env->geom->world);
+    }
+#endif
 
     xEntGrowGlobalBoundingBox(&easset->minBounds);
     xEntGrowGlobalBoundingBox(&easset->maxBounds);
@@ -151,13 +164,17 @@ void zEnvEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase* toParamWidge
     xASSERT_L(344, to);
     switch (toEvent) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zEnvReset((zEnv*)to);
         break;
 
+#if RAT || ROTU
     case eEventSceneBegin:
         xEnvResetJSPVisibilities(globals.sceneCur->env);
         break;
+#endif
 
     case eEventOn:
         xASSERT_FMT_L(360, toParamWidget != 0, "On event sent to Env without jsp parameter!");

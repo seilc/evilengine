@@ -1143,7 +1143,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zEntButton.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEntSimpleObj.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEntTrigger.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zEnv.cpp"),
+            GameObject(Matching, "Engine/Game/zEnv.cpp"),
             GameObject(Matching, "Engine/Game/zEvent.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zExplosion.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFire.cpp"),
