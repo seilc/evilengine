@@ -1281,7 +1281,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIIncredibles.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIModel.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU/US", "ROTU/EU"), "Engine/Game/zUIText.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIText.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIUserString.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zUIUVs.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zVar.cpp"),
