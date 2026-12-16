@@ -64,9 +64,7 @@ namespace z
         void entity_hit_effects();
 #if !IN_JUL19
         void destroy();
-#endif
 
-#if !IN_JUL19
         void make_explosive(S32 type)
         {
             explosion_id = type;

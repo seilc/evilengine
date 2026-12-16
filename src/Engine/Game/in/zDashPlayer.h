@@ -765,8 +765,7 @@ namespace zDash
     public:
         xBound bound;
 
-        virtual const char* getName() { return "proximity"; }
-        virtual void update(F32 dt); // UNUSED
+        virtual const char* getName() { return "proximity"; } // UNUSED
     };
 
     class incredimeter_hud : public behavior_implementation<player>
