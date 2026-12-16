@@ -93,7 +93,7 @@ public:
         static_queue* _owner;
     };
 
-    void init(size_t size, U32 memtag)
+    void init(size_t size xMEMTAG(, U32 memtag))
     {
         xASSERT_L(167, size > 0);
         size_t power = 0;

@@ -91,8 +91,12 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_COLLTYPE_DYN ((U8)(1 << (2)))
 #define k_XENT_COLLTYPE_NPC ((U8)(1 << (3)))
 #define k_XENT_COLLTYPE_PC ((U8)(1 << (4)))
+#if RAT || ROTU
 #define k_XENT_COLLTYPE_INHIBIT ((U8)(1 << (5)))
 #define k_XENT_COLLTYPE_ENV ((U8)(1 << (6)))
+#else
+#define k_XENT_COLLTYPE_ENV ((U8)(1 << (5)))
+#endif
 #define k_XENT_COLLTYPE_UNK_0x80 ((U8)(1 << (7)))
 
 // xEnt::collLev

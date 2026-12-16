@@ -419,7 +419,11 @@ inline F32 xMat3x3LookVec3(xMat3x3& mat, const xVec3& at)
     else mat.right.assign(mat.at.y, -mat.at.x, 0.0f);
 
     mat.right.normalize();
+#if RAT || ROTU
     mat.up.cross(mat.right, mat.at);
+#else
+    mat.up = mat.right.cross(mat.at);
+#endif
 
     return mag;
 }
