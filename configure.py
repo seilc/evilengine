@@ -902,7 +902,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xShadowSimple.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSkyDome.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSndMgr.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSoundFX.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSoundFX.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSpacePartitionTree.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSpline.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSplineAsset.cpp"),

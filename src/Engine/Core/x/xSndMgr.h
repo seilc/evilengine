@@ -252,6 +252,14 @@ inline bool xSndMgrIsStream(xSndGroupHandle hSound)
     return ip->isStreamed();
 }
 
+#if !RAT && !ROTU
+inline bool xSndMgrIsEnvironmentalStream(xSndGroupHandle hSound)
+{
+    if (hSound == ISND_INVALID_SND_GROUP_HANDLE) return false;
+    return xSndMgr_GetGroup(hSound)->header.uFlags & 0x2;
+}
+#endif
+
 #if IN_JUL19
 inline F32 xSndMgrGetOuterRadius(xSndGroupHandle hSound)
 {

@@ -14,6 +14,102 @@
 
 static void xSoundFXPlay(xSoundFX* t);
 static void xSoundFXStop(xSoundFX* t);
+#if !RAT && !ROTU
+static void xSoundFXUpdate(xSoundFX* pSoundFX);
+
+static xSoundFX* s_managedEnvSoundFX[1] = { NULL };
+
+void xSoundFXEnvironmentalStreamSceneExit()
+{
+    memset(s_managedEnvSoundFX, 0, sizeof(s_managedEnvSoundFX));
+}
+#endif
+
+#if IN_JUL19
+void xSoundFXUpdateEnvironmentalStreamSounds(xSoundFX* pSoundFXList, U32 numSounds)
+{
+    static xSoundFX* bestSoundFX[1];
+    static F32 bestDist2[1];
+    U32 i;
+
+    for (i = 0; i < numSounds; i++) {
+        xSoundFXUpdate(&pSoundFXList[i]);
+    }
+
+    memset(bestSoundFX, 0, sizeof(bestSoundFX));
+
+    for (i = 0; i < numSounds; i++) {
+        xSoundFX* sfx = &pSoundFXList[i]; // FAKEMATCH: fake temp
+
+        if (xSndMgrIsEnvironmentalStream(sfx->asset->soundAsset) &&
+            xSoundFXIsSoundFXPlaying(sfx->asset)) {
+            xVec3 playPos;
+            xSndMgrProcessSoundPosition(&sfx->asset->pos, &playPos);
+
+            xVec3 delta = gSnd.pos - playPos;
+            F32 dist2 = xVec3Length2(&delta); // FAKEMATCH: fake temp
+
+            if (dist2 > sfx->cachedOuterDistSquared) continue;
+
+            for (S32 j = 0; j < 1; j++) {
+                if (!bestSoundFX[j]) {
+                    bestSoundFX[j] = sfx;
+                    bestDist2[j] = dist2;
+                    goto next;
+                }
+
+                if (xSndMgrGetPriority(bestSoundFX[j]->asset->soundAsset, false, false) <
+                    xSndMgrGetPriority(sfx->asset->soundAsset, false, false)) {
+                    bestSoundFX[j] = sfx;
+                    bestDist2[j] = dist2;
+                    goto next;
+                }
+            }
+
+            for (S32 j = 0; j < 1; j++) {
+                if (xSndMgrGetPriority(bestSoundFX[j]->asset->soundAsset, false, false) ==
+                        xSndMgrGetPriority(sfx->asset->soundAsset, false, false) &&
+                    bestDist2[j] > dist2) {
+                    bestSoundFX[j] = sfx;
+                    bestDist2[j] = dist2;
+                    break;
+                }
+            }
+        }
+    next:;
+    }
+
+    for (S32 j = 0; j < 1; j++) {
+        bool found = false;
+
+        for (i = 0; i < 1; i++) {
+            if (s_managedEnvSoundFX[j] == bestSoundFX[i]) {
+                bestSoundFX[i] = NULL;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found && s_managedEnvSoundFX[j]) {
+            xSoundFXStop(s_managedEnvSoundFX[j]);
+            s_managedEnvSoundFX[j] = NULL;
+        }
+    }
+
+    for (S32 j = 0; j < 1; j++) {
+        if (bestSoundFX[j]) {
+            for (i = 0; i < 1; i++) {
+                if (!s_managedEnvSoundFX[i]) {
+                    s_managedEnvSoundFX[i] = bestSoundFX[j];
+                    break;
+                }
+            }
+
+            xSoundFXPlay(bestSoundFX[j]);
+        }
+    }
+}
+#endif
 
 static bool xSoundFXWillSendDone(xSoundFX* pSoundFX)
 {
@@ -67,6 +163,11 @@ void xSoundFXInit(xSoundFX* t, xSoundFXAsset* asset)
 
     t->sndHandle = XSNDMGR_INVALID_SND_HANDLE;
     xSoundFXSetSoundFXPlaying(t->asset, false);
+
+#if IN_JUL19
+    t->cachedOuterDistSquared = xSndMgrGetOuterRadius(t->asset->soundAsset);
+    t->cachedOuterDistSquared *= t->cachedOuterDistSquared;
+#endif
 }
 
 DECOMP_FORCEACTIVE("ent", "s")
@@ -79,6 +180,16 @@ void xSoundFXReset(xSoundFX* ent)
     xBaseReset(ent, ent->asset);
 }
 
+void xSoundFXUpdate(xSoundFX* pSoundFX)
+{
+    if (xSoundFXSendsDone(pSoundFX->asset) && pSoundFX->sndHandle != XSNDMGR_INVALID_SND_HANDLE &&
+        !xSndMgrIsPlaying(pSoundFX->sndHandle)) {
+        pSoundFX->sndHandle = XSNDMGR_INVALID_SND_HANDLE;
+        xSoundFXSetSoundFXPlaying(pSoundFX->asset, false);
+        zEntEvent(pSoundFX, pSoundFX, eEventDone);
+    }
+}
+
 void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32)
 {
     xSoundFX* t = (xSoundFX*)to;
@@ -86,22 +197,33 @@ void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
 
     switch (toEvent) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         xSoundFXReset(t);
         break;
     case eEventPlay:
         xSoundFXSetSoundFXPlaying(t->asset, true);
+#if !RAT && !ROTU
+        if (!xSndMgrIsEnvironmentalStream(t->asset->soundAsset))
+#endif
         xSoundFXPlay(t);
         break;
     case eEventPlayMaybe:
         if (xrand_RandomChoice(100) >= toParam[0]) {
             xSoundFXSetSoundFXPlaying(t->asset, true);
+#if !RAT && !ROTU
+            if (!xSndMgrIsEnvironmentalStream(t->asset->soundAsset))
+#endif
             xSoundFXPlay(t);
         }
         break;
     case eEventStop:
         if (t->sndHandle != XSNDMGR_INVALID_SND_HANDLE) {
             xSoundFXSetSoundFXPlaying(t->asset, false);
+#if !RAT && !ROTU
+            if (!xSndMgrIsEnvironmentalStream(t->asset->soundAsset))
+#endif
             xSoundFXStop(t);
         }
         break;
@@ -110,6 +232,7 @@ void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
             xFAIL_FMT_L(266, "SoundFX received pause event - event not implemented");
         }
         break;
+#if RAT || ROTU
     case eEventChangeVolume:
     {
         F32 destVolume = toParam[0];
@@ -138,9 +261,11 @@ void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
         xSndMgrFade(t->sndHandle, toParam[2], startVolume, destVolume);
         break;
     }
+#endif
     }
 }
 
+#if RAT || ROTU
 static bool xSoundFXEnsureFreeAudioStream(bool willingToStopMainGameMusic)
 {
     bool haveFreeStreamedVoice;
@@ -173,15 +298,20 @@ static bool xSoundFXEnsureFreeAudioStream(bool willingToStopMainGameMusic)
     xFAIL_MSG_L(369, "No streamed voice available. Some audio may not play.");
     return false;
 }
+#endif
 
 static void xSoundFXPlay(xSoundFX* t)
 {
     xASSERT_L(376, xSoundFXIsSoundFXPlaying(t->asset));
 
     if (t->sndHandle != XSNDMGR_INVALID_SND_HANDLE) {
+#if RAT || ROTU
         if (!zGameIsPaused() || !xSndMgrIsDialogPlaying() || xSndMgr_GetGroup(t->asset->soundAsset)->header.eSoundCategory != xSndCat_DIALOG) {
+#endif
             xSndMgrStop(t->sndHandle);
+#if RAT || ROTU
         }
+#endif
     }
 
     S32 sndFlags = 0;
@@ -200,11 +330,15 @@ static void xSoundFXPlay(xSoundFX* t)
 #else
     } else {
 #endif
+#if RAT || ROTU
         if (!zGameIsPaused() || !xSndMgrIsDialogPlaying() || xSndMgr_GetGroup(t->asset->soundAsset)->header.eSoundCategory != xSndCat_DIALOG) {
             if (!zGameIsPaused() || !xSndMgrIsStream(t->asset->soundAsset) || xSoundFXEnsureFreeAudioStream(true)) {
+#endif
                 t->sndHandle = xSndMgrPlay(t->asset->soundAsset, sndFlags, &t->asset->pos);
+#if RAT || ROTU
             }
         }
+#endif
     }
 }
 
