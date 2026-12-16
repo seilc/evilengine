@@ -1983,11 +1983,10 @@ void xtextbox::layout::trim_line(jot_line& line)
 {
 #if RAT || ROTU
     for (size_t i = line.last - 1; i >= line.first; i--) {
-        jot& a = get_jot(i);
 #else
     for (S32 i = line.last - 1; i >= (S32)line.first; i--) {
-        jot& a = _jots[i];
 #endif
+        jot& a = get_jot(i);
         if (!a.flag.ethereal) {
             if (a.flag.invisible) {
                 erase_jots(i, i + 1);
@@ -1998,16 +1997,11 @@ void xtextbox::layout::trim_line(jot_line& line)
 
 #if RAT || ROTU
         if (i == 0) break;
+#endif
     }
 
     for (size_t i = line.first; i < line.last; i++) {
         jot& a = get_jot(i);
-#else
-    }
-
-    for (size_t i = line.first; i < line.last; i++) {
-        jot& a = _jots[i];
-#endif
         if (!a.flag.ethereal) {
             if (a.flag.invisible) {
                 erase_jots(i, i + 1);
@@ -2028,13 +2022,8 @@ void xtextbox::layout::erase_jots(size_t first, size_t last)
     size_t offset = last - first;
     _jots_size -= offset;
     for (size_t i = first; i < _jots_size; i++) {
-#if RAT || ROTU
         jot& a = get_jot(i);
         a = get_jot(i + offset);
-#else
-        jot& a = _jots[i];
-        a = _jots[i + offset];
-#endif
     }
 }
 
@@ -2045,16 +2034,11 @@ void xtextbox::layout::merge_line(jot_line& line)
     if (line.last <= line.first) {
         return;
     }
+#endif
     size_t d = line.first;
     for (size_t i = line.first + 1; i != line.last; i++) {
         jot& a1 = get_jot(d);
         jot& a2 = get_jot(i);
-#else
-    size_t d = line.first;
-    for (size_t i = line.first + 1; i != line.last; i++) {
-        jot& a1 = _jots[d];
-        jot& a2 = _jots[i];
-#endif
         if (!a1.flag.ethereal && !a2.flag.ethereal && a1.flag.merge && a2.flag.merge && a1.cb == a2.cb) {
             xASSERT_L(2468, a2.s.text >= a1.s.text);
             a1.s.size = a2.s.size + (a2.s.text - a1.s.text);
@@ -2063,12 +2047,8 @@ void xtextbox::layout::merge_line(jot_line& line)
         } else {
             d++;
             if (d != i) {
-#if RAT || ROTU
                 jot& jot_d = get_jot(d);
                 jot_d = a2;
-#else
-                _jots[d] = a2;
-#endif
             }
         }
     }
@@ -2081,21 +2061,13 @@ void xtextbox::layout::bound_line(jot_line& line)
 {
     line.bounds.w = line.bounds.h = line.baseline = 0;
     for (size_t i = line.first; i != line.last; i++) {
-#if RAT || ROTU
         jot& a = get_jot(i);
-#else
-        jot& a = _jots[i];
-#endif
         if (a.flag.ethereal) continue;
         if (-a.bounds.y > line.baseline) line.baseline = -a.bounds.y;
     }
 
     for (size_t i = line.first; i != line.last; i++) {
-#if RAT || ROTU
         jot& a = get_jot(i);
-#else
-        jot& a = _jots[i];
-#endif
         if (a.flag.ethereal) continue;
         a.bounds.x = line.bounds.w;
         line.bounds.w += a.bounds.w;
@@ -2103,20 +2075,12 @@ void xtextbox::layout::bound_line(jot_line& line)
         if (total_height > line.bounds.h) line.bounds.h = total_height;
     }
 
-#if RAT || ROTU
     line.page_break = line.last > line.first && get_jot(line.last - 1).flag.page_break;
-#else
-    line.page_break = line.last > line.first && _jots[line.last - 1].flag.page_break;
-#endif
 }
 
 bool xtextbox::layout::fit_line(bool isLastLine)
 {
-#if RAT || ROTU
     jot_line& line = get_jot_line(_lines_size);
-#else
-    jot_line& line = _lines[_lines_size];
-#endif
     xASSERT_L(2518, line.last > line.first);
     if (line.bounds.w > tb.bounds.w) {
         switch (tb.flags & 0x30) {
@@ -2134,14 +2098,13 @@ bool xtextbox::layout::fit_line(bool isLastLine)
                 jot& a = get_jot(i);
                 if (a.flag.word_break)
                     { line.last = i + 1; break; }
-                if (get_jot(i - 1).flag.word_end)
 #else
             S32 i = line.last - 1;
             for (; i > (S32)line.first; i--) {
                 if (_jots[i].flag.word_break)
                     { line.last = i + 1; break; }
-                if (_jots[i - 1].flag.word_end)
 #endif
+                if (get_jot(i - 1).flag.word_end)
                     { line.last = i; break; }
 #if RAT || ROTU
                 if (a.flag.japanese_break)
@@ -2180,13 +2143,11 @@ bool xtextbox::layout::fit_line(bool isLastLine)
 
 void xtextbox::layout::next_line()
 {
-#if RAT || ROTU
     jot_line& line = get_jot_line(_lines_size);
     _lines_size++;
+#if RAT || ROTU
     jot_line& nline = get_new_jot_line();
 #else
-    jot_line& line = _lines[_lines_size];
-    _lines_size++;
     jot_line& nline = _lines[_lines_size];
 #endif
     nline.first = line.last;
@@ -2319,11 +2280,7 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
         }
     }
 
-#if RAT || ROTU
     jot_line& last_line = get_jot_line(_lines_size);
-#else
-    jot_line& last_line = _lines[_lines_size];
-#endif
     if (last_line.first < _jots_size) {
         last_line.last = _jots_size;
         fit_line(true);
@@ -2331,11 +2288,7 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
     }
 
     for (size_t i = 0; i < _jots_size; i++) {
-#if RAT || ROTU
         if (get_jot(i).flag.dynamic) {
-#else
-        if (_jots[i].flag.dynamic) {
-#endif
             xASSERT_L(2712, dynamics_size < MAX_DYNAMICS);
             dynamics[dynamics_size++] = i;
         }
@@ -2380,24 +2333,19 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
     }
 
     for (size_t i = 0; i < begin_jot; i++) {
-        jot& j = get_jot(i);
 #else
         if ((S32)_lines[begin_line].last > begin_jot) break;
         begin_line++;
     }
 
     for (S32 i = 0; i < begin_jot; i++) {
-        jot& j = _jots[i];
 #endif
+        jot& j = get_jot(i);
         if (j.cb && j.cb->render_update)
             j.cb->render_update(j, tb, ctb);
     }
 
-#if RAT || ROTU
     F32 top = get_jot_line(begin_line).bounds.y;
-#else
-    F32 top = _lines[begin_line].bounds.y;
-#endif
     size_t li = begin_line - 1;
     S32 line_last = -1;
     F32 x = 0, y = 0;
@@ -2405,11 +2353,7 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
         if (i >= line_last) {
             li++;
             xASSERT_L(2764, li < _lines_size);
-#if RAT || ROTU
             const jot_line& line = get_jot_line(li);
-#else
-            const jot_line& line = _lines[li];
-#endif
             x = tb.bounds.x + line.bounds.x;
             line_last = line.last;
             y = tb.bounds.y + line.bounds.y + line.baseline - top;
@@ -2426,11 +2370,7 @@ void xtextbox::layout::render(const xtextbox& ctb, S32 begin_jot, S32 end_jot)
                 y += tb.bounds.h - _lines_size * line.bounds.h - (_lines_size - 1) * tb.line_space;
             if (line.page_break && end_jot > line_last) end_jot = line_last;
         }
-#if RAT || ROTU
         jot& j = get_jot(i);
-#else
-        jot& j = _jots[i];
-#endif
         if (!j.cb) continue;
         if (j.cb->render_update)
             j.cb->render_update(j, tb, ctb);
@@ -2453,34 +2393,30 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
 
     for (;;) {
         if (begin_line >= _lines_size) return 0;
+#else
+    S32 begin_line = 0;
+
+    for (;;) {
+        if (begin_line >= (S32)_lines_size) return 0;
+#endif
         if ((S32)get_jot_line(begin_line).last > begin_jot) break;
         begin_line++;
     }
 
     F32 top = get_jot_line(begin_line).bounds.y;
     max += top;
+#if RAT || ROTU
     size_t i = begin_line;
 
     for (;;) {
         if (i == _lines_size) break;
-        const jot_line& line = get_jot_line(i);
 #else
-    S32 begin_line = 0;
-
-    for (;;) {
-        if (begin_line >= (S32)_lines_size) return 0;
-        if ((S32)_lines[begin_line].last > begin_jot) break;
-        begin_line++;
-    }
-
-    F32 top = _lines[begin_line].bounds.y;
-    max += top;
     S32 i = begin_line;
 
     for (;;) {
         if (i == (S32)_lines_size) break;
-        const jot_line& line = _lines[i];
 #endif
+        const jot_line& line = get_jot_line(i);
         if (line.bounds.y + line.bounds.h > max) { i--; break; }
         if ((S32)line.last >= end_jot) break;
         if (line.page_break) break;
@@ -2488,13 +2424,11 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
     }
 
     if (i < begin_line) return 0;
-#if RAT || ROTU
     const jot_line& line = get_jot_line(i);
     size = ((S32)line.last >= end_jot ? end_jot : line.last) - begin_jot;
+#if RAT || ROTU
     return line.bounds.y + line.bounds.h - top + _lines_size * tb.line_space;
 #else
-    const jot_line& line = _lines[i];
-    size = ((S32)line.last >= end_jot ? end_jot : line.last) - begin_jot;
     return line.bounds.y + line.bounds.h - top;
 #endif
 }
@@ -2509,11 +2443,7 @@ bool xtextbox::layout::changed(const xtextbox& ctb)
         return true;
     for (S32 i = dynamics_size; i > 0;) {
         i--;
-#if RAT || ROTU
         jot& j = get_jot(dynamics[i]);
-#else
-        jot& j = _jots[dynamics[i]];
-#endif
         U32 oldval = xStrHash((const char*)j.context, j.context_size);
         parse_next_jot(j, tb, ctb, j.s.text, j.s.size);
         U32 val = xStrHash((const char*)j.context, j.context_size);

@@ -321,6 +321,9 @@ public:
     void free_unused_blocks();
     void* add_context_data(void* data, size_t size);
     void get_max_bounds(F32& maxWidth, F32& maxHeight) const;
+#else
+#define get_jot(i) _jots[i] // ALIAS (evilengine)
+#define get_jot_line(i) _lines[i] // ALIAS (evilengine)
 #endif
     void refresh(const xtextbox& tb, bool force);
     void clear();
