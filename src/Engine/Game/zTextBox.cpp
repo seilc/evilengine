@@ -117,13 +117,19 @@ void init_textbox(ztextbox& e)
     e.tb.font.height = a.size.height;
     e.tb.font.space = a.space.x;
     e.tb.line_space = a.space.y;
+#if !IN_JUL19
+#if RAT || ROTU
     const bool scale_text = false;
     if (xSTGetLocalizationEnum() == eRegionJP && scale_text) {
+#else
+    if (xSTGetLocalizationEnum() == eRegionKR) {
+#endif
         e.tb.font.width *= 1.33f;
         e.tb.font.height *= 1.33f;
         e.tb.font.space *= 1.33f;
         e.tb.line_space *= 1.33f;
     }
+#endif
 
 #if ROTU && JAPANESE
     if (xSTGetLocalizationEnum() == eRegionJP && a.id == xStrHash("TUTORIAL_3L_TEXTBOX")) {
@@ -133,6 +139,7 @@ void init_textbox(ztextbox& e)
 #endif
     e.tb.font.color = convert(a.color);
 
+#if RAT || ROTU
     e.tb.bounds.w = a.bounds.w - a.inset.left - a.inset.right;
     e.tb.bounds.h = a.bounds.h - a.inset.top - a.inset.bottom;
 
@@ -141,6 +148,13 @@ void init_textbox(ztextbox& e)
         e.tb.bounds.y = a.inset.top + (a.bounds.y - a.bounds.h);
     else
         e.tb.bounds.y = a.bounds.y + a.inset.top;
+#else
+    e.tb.bounds.x = a.bounds.x + a.inset.left;
+    e.tb.bounds.y = a.bounds.y + a.inset.top;
+
+    e.tb.bounds.w = a.bounds.w - a.inset.left - a.inset.right;
+    e.tb.bounds.h = a.bounds.h - a.inset.top - a.inset.bottom;
+#endif
 
     static const U32 xjlookup[3] = { 0, 2, 1 };
     e.tb.flags |= a.xjustify >= (S32)ARRAY_LENGTH(xjlookup) ? xjlookup[0] : xjlookup[a.xjustify];
@@ -155,7 +169,11 @@ void init_textbox(ztextbox& e)
         F32 minh = e.tb.bounds.h;
         F32 maxh = a.max_height - a.inset.top - a.inset.bottom;
         e.tb.bounds.h = maxh;
+#if RAT || ROTU
         e.tb.bounds.h = MIN(e.tb.yextent(maxh, lines, false) + a.inset.top + a.inset.bottom + 2.0f * a.backdrop.borderHeight, maxh);
+#else
+        e.tb.bounds.h = e.tb.yextent(maxh, lines, true);
+#endif
         if (e.tb.bounds.h > minh) {
             F32 hmore = e.tb.bounds.h - minh;
             if (a.expand == ztextbox::asset_type::EX_CENTER)
@@ -167,10 +185,12 @@ void init_textbox(ztextbox& e)
         }
     }
 
+#if RAT || ROTU
     if (a.autoCenterOnScreen) {
         e.tb.bounds.x = 0.5f * (1.0f - e.tb.bounds.w);
         e.tb.bounds.y = 0.5f * (1.0f - e.tb.bounds.h);
     }
+#endif
 
     e.tb.font.clip.x = e.tb.bounds.x - a.inset.left;
     e.tb.font.clip.y = e.tb.bounds.y - a.inset.top;
