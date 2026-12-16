@@ -6,11 +6,17 @@
 #include "zScene.h"
 #if ROTU
 #include "xSpacePartitionTree.h"
+#elif INCREDIBLES
+#include "zMain.h"
 #endif
 
 #include <string.h>
 
+#if RAT || ROTU
 #define kMaxRumblingPads 4
+#else
+#define kMaxRumblingPads 1
+#endif
 #define RUMBLELIVE_MAXTHRESHOLD 4.0f
 
 namespace xRumble {
@@ -92,6 +98,7 @@ bool Manager::Add(xPad* pad, emitterBase* pEmitter)
     if (!pEmitter) {
         return false;
     }
+#if RAT || ROTU
     if (!pad) {
         return false;
     }
@@ -107,11 +114,18 @@ bool Manager::Add(xPad* pad, emitterBase* pEmitter)
 #endif
         return false;
     }
+#elif !IN_JUL19
+    if (ZPLAYER->IsDead() && pEmitter->pEffectAsset->id != xStrHash("VibrationSet")) {
+        return false;
+    }
+#endif
     xASSERT_FMT_L(137, pad->port != -1, "There is no controller inserted/initialized for this pad !");
     xASSERT_FMT_L(138, (pad->port > -1 && pad->port < kMaxRumblingPads), "Rumbling is not supported for this pad");
+#if RAT || ROTU
     if (pad->port == -1) {
         return false;
     }
+#endif
     padInfo* pInfo = &m_padInfo[pad->port];
     F32 timeToLive = pEmitter->pEffectAsset->time;
     bool rumbleForever = (pEmitter->pEffectAsset->time == 0.0f);
@@ -181,7 +195,22 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
         }
     }
 
+#if IN_JUL19
+    if (pInfo->m_currentExclusive) {
+        if (pInfo->m_currentExclusive->rumbleForever) {
+            iPadStartRumble(pad, pInfo->m_currentExclusive->GetIntensity(playerPos));
+            return;
+        }
+        pInfo->FindNewExclusive();
+        if (pInfo->m_currentExclusive) {
+            iPadStartRumble(pad, pInfo->m_currentExclusive->GetIntensity(playerPos));
+            return;
+        }
+    }
+#endif
+
     F32 intensity = 0.0f;
+#if !IN_JUL19
     if (pInfo->m_currentExclusive) {
         F32 timeToLive = pInfo->m_currentExclusive->timeToLive;
         if (pInfo->m_currentExclusive->rumbleForever) {
@@ -195,6 +224,7 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
             }
         }
     } else {
+#endif
         for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++) {
             if (pInfo->m_effects[i].rumbleForever || pInfo->m_effects[i].timeToLive > 0.0f) {
                 if (!bPauseState || pInfo->m_effects[i].pEmitter->pEffectAsset->rumbleInPause)
@@ -203,7 +233,9 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
                 pInfo->m_effects[i].EndCameraShake();
             }
         }
+#if !IN_JUL19
     }
+#endif
     if (intensity > 1.0f) {
         intensity = 1.0f;
     }
@@ -233,7 +265,9 @@ Manager& Manager::Get()
 void Manager::Reset()
 {
     StopRumbling();
+#if !IN_JUL19
     StopCameraShake();
+#endif
     memset(this, 0, sizeof(Manager));
 }
 Manager::Manager()
@@ -243,7 +277,11 @@ Manager::Manager()
 void Manager::StopRumbling()
 {
     for (S32 i = 0; i < kMaxRumblingPads; i++) {
+#if RAT || ROTU
         iPadStopRumble(&mPad[i]);
+#else
+        iPadStopRumble(xglobals->pad[i]);
+#endif
     }
 }
 
@@ -277,7 +315,16 @@ void Manager::StopCameraShake(xPad* pad)
 void Manager::StopCameraShake()
 {
     for (S32 i = 0; i < kMaxRumblingPads; i++) {
+#if RAT || ROTU
         StopCameraShake(i);
+#else
+        padInfo* pInfo = &m_padInfo[i];
+        for (U32 j = 0; j < k_XRUMBLE_MAX_EFFECTS; j++) {
+            if (pInfo->m_effects[j].cameraEffect) {
+                pInfo->m_effects[j].EndCameraShake();
+            }
+        }
+#endif
     }
 }
 

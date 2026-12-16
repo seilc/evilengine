@@ -49,7 +49,11 @@ public:
     void StopCameraShake();
 
 private:
+#if RAT || ROTU
     padInfo m_padInfo[4];
+#else
+    padInfo m_padInfo[1];
+#endif
 };
 
 }
