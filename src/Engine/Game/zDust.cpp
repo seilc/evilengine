@@ -14,6 +14,9 @@
 #include "zHashes.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if !RAT && !ROTU
+#include "zMain.h"
+#endif
 #if ROTU
 #include "xSpacePartitionTree.h"
 #endif
@@ -31,12 +34,14 @@ struct zDustRingEmitter::activity_data
 {
     zDustRingEmitter* owner;
     F32 emitted[RING_CHAINS];
+#if !IN_JUL19
     F32 intensity_min;
     F32 intensity_delta;
     U8 alpha;
     U8 pad1;
     U8 pad2;
     U8 pad3;
+#endif
 };
 
 #if DEBUG || RELEASE
@@ -92,7 +97,11 @@ namespace
             xTWEAKABLE F32 life_max = 1.2f;
             xTWEAKABLE F32 growth = 1.5f;
             xTWEAKABLE F32 intensity_min = 0.75f;
+#if IN_JUL19
+            xTWEAKABLE F32 intensity_max = 0.3f;
+#else
             xTWEAKABLE F32 intensity_max = 1.0f;
+#endif
             xTWEAKABLE F32 vel_decay = 3.0f;
             xTWEAKABLE F32 rot_vel_min = 4.0f;
             xTWEAKABLE F32 rot_vel_max = 8.0f;
@@ -291,9 +300,15 @@ namespace
         F32 vel_decay = ring_vel_decay;
 
         F32 max_alpha = 255.0f * tweak::ring::base_alpha;
+#if IN_JUL19
+        F32 a1 = max_alpha * tweak::ring::alpha_coeff1;
+        F32 a2 = max_alpha * tweak::ring::alpha_coeff2;
+        F32 a3 = max_alpha * tweak::ring::alpha_coeff3;
+#else
         F32 a1 = tweak::ring::alpha_coeff1;
         F32 a2 = tweak::ring::alpha_coeff2;
         F32 a3 = tweak::ring::alpha_coeff3;
+#endif
 
         dust_particle* p = (dust_particle*)mem, *end = p + count;
 
@@ -327,12 +342,21 @@ namespace
 
                 F32 t1 = p->age, t2 = t1 * t1, t3 = t1 * t2;
 
+#if IN_JUL19
+                *pool.color = p->color;
+#else
                 *(U32*)pool.color = *(U32*)&p->color;
+#endif
                 F32 alpha = a1 * t1 + a2 * t2 + a3 * t3;
                 if (alpha < 0.0f)
                     pool.color->a = 0;
+#if IN_JUL19
+                else if (alpha < max_alpha)
+                    pool.color->a = alpha + 0.5f;
+#else
                 else if (alpha < 1.0f)
                     pool.color->a = alpha * p->color.a + 0.5f;
+#endif
 
                 *pool.pos = p->loc;
                 pool.size->assign(p->size, p->size);
@@ -352,9 +376,15 @@ namespace
         F32 vel_decay = ring_vel_decay;
 
         F32 max_alpha = 255.0f * tweak::ring::base_alpha;
+#if IN_JUL19
+        F32 a1 = max_alpha * tweak::ring::alpha_coeff1;
+        F32 a2 = max_alpha * tweak::ring::alpha_coeff2;
+        F32 a3 = max_alpha * tweak::ring::alpha_coeff3;
+#else
         F32 a1 = tweak::ring::alpha_coeff1;
         F32 a2 = tweak::ring::alpha_coeff2;
         F32 a3 = tweak::ring::alpha_coeff3;
+#endif
 
         dust_particle* p = (dust_particle*)mem, *end = p + count;
 
@@ -388,12 +418,21 @@ namespace
 
                 F32 t1 = p->age, t2 = t1 * t1, t3 = t1 * t2;
 
+#if IN_JUL19
+                *pool.color = p->color;
+#else
                 *(U32*)pool.color = *(U32*)&p->color;
+#endif
                 F32 alpha = a1 * t1 + a2 * t2 + a3 * t3;
                 if (alpha < 0.0f)
                     pool.color->a = 0;
+#if IN_JUL19
+                else if (alpha < max_alpha)
+                    pool.color->a = alpha + 0.5f;
+#else
                 else if (alpha < 1.0f)
                     pool.color->a = alpha * p->color.a + 0.5f;
+#endif
 
                 *pool.pos = p->loc;
                 pool.size->assign(p->size, p->size);
@@ -509,7 +548,6 @@ void zDustRingEmitter::create()
 #endif
 }
 
-// UNUSED (code from Incredibles GC)
 void zDustRingEmitter::reset()
 {
     if (data && data->owner) {
@@ -522,9 +560,22 @@ void zDustRingEmitter::reset()
 void zDustRingEmitter::load_default_config(config_type& cfg)
 {
     cfg.radius_inner = cfg.radius_outer = 0.0f;
+#if IN_JUL19
+    cfg.intensity = 0.4f;
+#else
     cfg.intensity = 1.0f;
     cfg.alpha = 1.0f;
     cfg.rate_scale = 1.0f;
+#endif
+}
+
+void zDustRingEmitter::set_config(const config_type* cfg)
+{
+    this->cfg = cfg;
+#if !IN_JUL19
+    if (data)
+        refresh_activity();
+#endif
 }
 
 bool zDustRingEmitter::activate()
@@ -541,7 +592,9 @@ bool zDustRingEmitter::activate()
     for (S32 i = 0; i < RING_CHAINS; i++)
         data->emitted[i] = 0.0f;
 
+#if !IN_JUL19
     refresh_activity();
+#endif
 
     return true;
 }
@@ -559,7 +612,9 @@ void zDustRingEmitter::deactivate()
 void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
 {
 #if DEBUG || RELEASE
+#if !IN_JUL19
     refresh_activity();
+#endif
 #endif
 
     refresh_ring_chains();
@@ -585,13 +640,27 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
     F32 rot_vel_delta = (tweak::ring::rot_vel_max - rot_vel_min) * (2.0f * M_PI / 65535.0f);
     F32 growth = tweak::ring::growth;
 
+#if IN_JUL19
+    F32 intensity_min = 255.0f * cfg->intensity;
+    F32 intensity_delta = (255.0f * tweak::ring::intensity_max - intensity_min) * (1.0f / 4294967296.0f);
+    U8 alpha = 255;
+#else
     F32 intensity_min = data->intensity_min;
     F32 intensity_delta = data->intensity_delta;
     U8 alpha = data->alpha;
+#endif
     S32 dirt_frames = tweak::dirt::texture_rows * tweak::dirt::texture_columns;
     for (S32 i = 0; i < RING_CHAINS; i++) {
+#if IN_JUL19
+        F32 emit_rate = tweak::ring::emit_rate * tweak::ring::chain[i].emit_rate;
+#else
         F32 emit_rate = tweak::ring::emit_rate * tweak::ring::chain[i].emit_rate * cfg->rate_scale;
+#endif
+#if RAT || ROTU
         data->emitted[i] += xParticleBatchRequest(dirt_system_id, emit_rate * force * dt);
+#else
+        data->emitted[i] += emit_rate * force * dt;
+#endif
         xASSERT_L(730, data->emitted[i] >= 0.0f);
         S32 emit = data->emitted[i];
         if (emit <= 0)
@@ -628,11 +697,19 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
                 p->vel.z = dz * vmag;
 
                 rval = xrand_RandomInt32();
+#if RAT || ROTU
                 F32 life = (rval & 0xFFFF) * life_delta + life_min;
+#else
+                F32 life = life_delta * (rval & 0xFFFF) + life_min;
+#endif
                 p->age = 0.0f;
                 p->age_rate = 1.0f / life;
                 p->size = (rval >> 16) * size_delta + size_min;
+#if RAT || ROTU
                 p->dsize = p->size * growth * p->age_rate;
+#else
+                p->dsize = growth * p->size * p->age_rate;
+#endif
 
                 rval = xrand_RandomInt32();
                 F32 intensity = (rval >> 16) * intensity_delta + intensity_min;
@@ -644,7 +721,11 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
 
                 rval = xrand_RandomInt32();
                 p->rot = (2.0f * M_PI / 65535.0f) * (rval & 0xFFFF) - M_PI;
+#if RAT || ROTU
                 p->rot_vel = (rval >> 16) * rot_vel_delta + rot_vel_min;
+#else
+                p->rot_vel = rot_vel_delta * (rval >> 16) + rot_vel_min;
+#endif
                 if (rval & 0x10000)
                     p->rot_vel = -p->rot_vel;
             }
@@ -654,6 +735,7 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
     }
 }
 
+#if !IN_JUL19
 void zDustRingEmitter::refresh_activity()
 {
     xASSERT_L(817, data != 0);
@@ -669,6 +751,7 @@ void zDustRingEmitter::refresh_activity()
 
     data->alpha = 255.0f * tweak::ring::base_alpha * cfg->alpha + 0.5f;
 }
+#endif
 
 void zDustRingEmitter::scene_enter()
 {
@@ -741,7 +824,11 @@ void zDustRingEmitter::debug_update(F32 dt)
     if (debug->force <= 0.0f)
         return;
     if (debug->track_player)
+#if RAT || ROTU
         debug->center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+        debug->center = xEntGetFrame(ZPLAYER)->pos;
+#endif
 
     xVec3 center = debug->center;
     center.y += debug->yoffset;
@@ -753,8 +840,10 @@ void zDustRingEmitter::add_config_tweaks(const char* prefix, config_type& cfg, c
     xAUTOTWEAK_MEMBER(prefix, cfg., radius_inner, 0.0f, 100.0f, cb, context, 0, true);
     xAUTOTWEAK_MEMBER(prefix, cfg., radius_outer, 0.0f, 100.0f, cb, context, 0, true);
     xAUTOTWEAK_MEMBER(prefix, cfg., intensity, 0.0f, 1.0f, cb, context, 0, true);
+#if !IN_JUL19
     xAUTOTWEAK_MEMBER(prefix, cfg., alpha, 0.0f, 1.0f, cb, context, 0, true);
     xAUTOTWEAK_MEMBER(prefix, cfg., rate_scale, 0.0f, 1.0f, cb, context, 0, true);
+#endif
 }
 
 void zDustRingEmitter::add_tweaks(const char* tweak_prefix)
@@ -790,8 +879,10 @@ void zDustRingEmitter::check_active(const tweak_info& info)
 
 void zDustRingEmitter::on_refresh_config(const tweak_info& info)
 {
+#if !IN_JUL19
     zDustRingEmitter& owner = *(zDustRingEmitter*)info.context;
     if (owner.active())
         owner.refresh_activity();
+#endif
 }
 #endif
