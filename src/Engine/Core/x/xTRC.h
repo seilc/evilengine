@@ -42,7 +42,9 @@ typedef struct _tagTRCPadInfo : iTRCPadInfo
 {
     S32 id;
     TRCState state;
+#if RAT || ROTU
     TRCPadState padstate;
+#endif
 } TRCPadInfo; // GUESSED NAME
 
 typedef struct _tagTRCDiskInfo
@@ -50,6 +52,10 @@ typedef struct _tagTRCDiskInfo
     TRCState state;
     TRCState id;
 } TRCDiskInfo; // GUESSED NAME
+
+#if !RAT && !ROTU
+extern TRCPadInfo gTrcPad[k_MAX_TRC_PADS];
+#endif
 
 TRCState xTRCDiskGetState(); // UNUSED
 U32 xTRCDiskIsIDed(); // UNUSED
@@ -92,6 +98,9 @@ void xTRCReset();
 void xTRCPadGetPressed(TRCState padState, bool& A, bool& B, bool& C, bool& D);
 void xTRCPadSetPressed(S32 port, S32 value, bool reverse);
 void xTRCPadDisplayMessage(S32 pad_id, TRCState);
+#if !RAT && !ROTU
+void xTRCPad(S32 pad_id, TRCState state);
+#endif
 void xTRCDisk(TRCState state);
 void xTRCProcessStateStandalone(); // UNUSED
 void xTRCProcessState(); // UNUSED
