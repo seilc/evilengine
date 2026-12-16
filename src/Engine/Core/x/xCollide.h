@@ -147,7 +147,11 @@ bool xOBBHitsModel(const xBox& box, const xMat4x3& mat, const xModelInstance* mo
 
 inline bool xSphereHitsSphere(const xVec3& loc1, F32 r1, const xVec3& loc2, F32 r2)
 {
+#if RAT || ROTU
     F32 dist2 = loc2.Distance2(loc1);
+#else
+    F32 dist2 = (loc2 - loc1).length2();
+#endif
     F32 max_dist = r1 + r2;
     return dist2 <= max_dist * max_dist;
 }
