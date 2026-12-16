@@ -890,7 +890,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xParEmitterType.cpp"),
             GameObject(Matching, "Engine/Core/x/xParGroup.cpp"),
             GameObject(Matching, "Engine/Core/x/xParMgr.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xParSys.cpp"),
+            GameObject(Matching, "Engine/Core/x/xParSys.cpp"),
             GameObject(Matching, "Engine/Core/x/xParticleBatch.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xPartition.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xpkrsvc.cpp"),

@@ -76,6 +76,7 @@ static void par_sprite_begin()
     par_offset_up.Scale(xglobals->cam->mat.up, 0.5f);
 }
 
+#if RAT || ROTU
 static void par_sprite_update(xParSys& sys, xParGroup& group)
 {
     if (!using_ptank_render(*sys.tasset))
@@ -149,6 +150,7 @@ static void par_sprite_update(xParSys& sys, xParGroup& group)
 
     pool.flush();
 }
+#endif
 
 static void render_par_sprite(void* data, xParGroup* ps)
 {
@@ -187,7 +189,11 @@ void xParCmdTexInit(xParCmdTex* cmd)
 
 void xParSysInit(void* b, void* tasset)
 {
+#if RAT || ROTU
     xParSysInit((xBase*)b, (xParSysAsset*)tasset);
+#else
+    xBaseInit((xBase*)b, (xBaseAsset*)tasset);
+#endif
 }
 
 void xParSysInit(xBase* b, xParSysAsset* tasset)
@@ -370,9 +376,11 @@ void xParSysUpdate(xBase* to, xScene*, F32 dt)
         }
 
         xParGroupAnimate(g, dt);
+#if RAT || ROTU
         if (g->m_num_of_particles > 0 && s->tasset->renderFunc == eParSysRenderFuncSprite) {
             par_sprite_update(*s, *g);
         }
+#endif
         g = g->m_next;
     }
 }
