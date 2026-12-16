@@ -1188,7 +1188,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zLoadingScreen.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zLOD.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMain.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMenu.cpp"),
+            GameObject(Matching, "Engine/Game/zMenu.cpp"),
             GameObject(Matching, "Engine/Game/zMeshCollision.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zMeshNavigation.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zMeshPosition.cpp", sym="on"),
