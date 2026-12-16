@@ -111,9 +111,7 @@ void iSndPause(xSndVoiceInfo* vp, U32 paused);
 void iSndSetVol(xSndVoiceInfo* vp, F32 xVolume);
 void iSndSetPitch(xSndVoiceInfo* pVoice, F32 xpitch);
 void iSndKill();
-#if IN_JUL19
 void iSndDIEDIEDIE();
-#endif
 void iSndSetExternalCallback(void*);
 void iSndDelayFrame(); // UNUSED
 void iSndSuspendCD(U32);

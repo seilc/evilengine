@@ -791,7 +791,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/gc/iParMgr.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/isavegame.cpp"),
             GameObject(Matching, "Engine/Core/gc/iScrFX.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iSnd.cpp"),
+            GameObject(Matching, "Engine/Core/gc/iSnd.cpp"),
             GameObject(Matching, "Engine/Core/gc/iSystem.cpp"),
             GameObject(Matching, "Engine/Core/gc/iTime.cpp"),
             GameObject(Matching, "Engine/Core/gc/iTRC.cpp"),
