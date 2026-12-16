@@ -907,7 +907,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSpline.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSplineAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSpringy.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xstransvc.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xstransvc.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xString.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSubTitles.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSurface.cpp"),

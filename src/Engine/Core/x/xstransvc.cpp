@@ -11,7 +11,11 @@
 
 #include <string.h>
 
+#if RAT || ROTU
 #define STRAN_MAX_SCENES 32
+#else
+#define STRAN_MAX_SCENES 16
+#endif
 
 struct st_STRAN_SCENE
 {
@@ -34,7 +38,11 @@ static st_STRAN_DATA g_xstdata = {};
 static PKRReadFuncs* g_pkrf;
 static PKRAssetType* g_typeHandlers;
 static char g_localCode[4] = "_US";
+#if IN_JUL19
+static xRegion g_localEnum;
+#else
 static xRegion g_localEnum = eRegionUnknown;
+#endif
 static U32 g_localDiscLanguageConfig;
 
 static S32 XST_PreLoadScene(st_STRAN_SCENE* sdata, const char* sfile, S32 fileflags);
@@ -97,7 +105,11 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
     st_STRAN_SCENE* sdata = NULL;
     const char* sfile = NULL;
     S32 cltver, cnt_retry;
+#if RAT || ROTU
     if (fileflags & 0x10) {
+#else
+    if (fileflags & 0x4) {
+#endif
         sfile = filename;
     }
 
@@ -220,6 +232,35 @@ S32 xSTQueueSceneAssets(U32 sid, S32 flg_hiphop)
     }
 
     return result;
+}
+
+void xSTUnLoadScene(U32 sid, S32 flg_hiphop)
+{
+    st_STRAN_SCENE* sdata = NULL;
+    S32 cnt = 0, i = 0, doTheHOP = FALSE;
+
+    if (sid == 0) {
+        cnt = XST_cnt_locked();
+        for (i = 0; i < cnt; i++) {
+            sdata = XST_nth_locked(i);
+            xASSERT(sdata);
+            if (sdata->spkg) {
+                g_pkrf->Done(sdata->spkg);
+            }
+            sdata->spkg = NULL;
+        }
+        XST_unlock_all();
+    } else {
+        sdata = XST_find_bySID(sid, flg_hiphop);
+        xVALIDATE(sdata);
+        if (sdata) {
+            if (sdata->spkg) {
+                g_pkrf->Done(sdata->spkg);
+            }
+            sdata->spkg = NULL;
+        }
+        XST_unlock(sdata);
+    }
 }
 
 void xSTUnLoadSceneMany(U32 sceneID, S32 type)
@@ -400,9 +441,11 @@ void* xSTFindAsset(U32 aid, U32* size)
         xASSERT_L(623, sdata);
 
         asssize = 0;
+#if RAT || ROTU
         if (!sdata->spkg) {
             return NULL;
         }
+#endif
         memloc = g_pkrf->LoadAsset(sdata->spkg, aid, NULL, NULL, &asssize);
         if (memloc) {
             if (size) {
@@ -790,7 +833,16 @@ void xSTSetLocalizationCode(const char* code)
     g_localCode[0] = '_';
     strcpy(g_localCode + 1, code);
 
+#if IN_JUL19
+    for (xRegion iRegion = eRegionUS; iRegion < eRegionCount; iRegion = (xRegion)(iRegion + 1)) {
+        if (stricmp(region_array[iRegion], code) == 0) {
+            g_localEnum = iRegion;
+            break;
+        }
+    }
+#else
     g_localEnum = xRegionString(code);
+#endif
     xASSERT_L(1267, g_localEnum!=eRegionUnknown);
 }
 

@@ -40,7 +40,9 @@ struct PS2DemoGlobals
     U32 FMV_playing : 1;
     U32 more_padding : 31;
     F32 bail_timer;
+#if RAT || ROTU
     S32 inactive_detect;
+#endif
     F32 inactive_timer;
     F32 gameplay_timer;
     char subdir[16];
