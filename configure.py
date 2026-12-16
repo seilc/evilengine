@@ -1123,7 +1123,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zCamSpline.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamSplineCommonMix.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCamTargetSpline.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCheat.cpp"),
+            GameObject(Matching, "Engine/Game/zCheat.cpp"),
             GameObject(Matching, "Engine/Game/zCheckpoint.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFX.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCineFXShared.cpp", sym="on"),
