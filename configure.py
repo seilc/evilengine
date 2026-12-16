@@ -879,7 +879,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xModelWarp.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xMorph.cpp"),
             GameObject(Matching, "Engine/Core/x/xMovePoint.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xNavigationMeshAsset.cpp"),
+            GameObject(Matching, "Engine/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(Matching, "Engine/Core/x/xOneLiner.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xordarray.cpp"),
             GameObject(Matching, "Engine/Core/x/xOutputMgr.cpp"),
