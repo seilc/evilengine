@@ -847,7 +847,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xIM.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xIni.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xJaw.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xJSP.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xJSP.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLaserBolt.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightEffect.cpp", sym="on"),
