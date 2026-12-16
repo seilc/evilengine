@@ -8,7 +8,7 @@
 
 #define MAX_NESTED_CAM_TWEAKS 8
 
-#if ROTU
+#if !RAT
 F32 zcam_near_d = 3.0f;
 F32 zcam_near_h = 1.8f;
 F32 zcam_near_pitch = DEG2RAD(10.0f);
@@ -43,7 +43,7 @@ static F32 sCamTweakDistMultCur;
 static F32 sCamTweakPivotHeightCur;
 static F32 sCamTweakFOVCur;
 
-#if ROTU
+#if !RAT
 struct zCamTweakLook
 {
     F32 h;
@@ -66,7 +66,7 @@ static void zCameraTweak_LookPreCalc(zCamTweakLook* look, F32 d, F32 h, F32 pitc
 
 void zCameraTweakGlobal_Init()
 {
-#if ROTU
+#if !RAT
     zCameraTweak_LookPreCalc(&zcam_neartweak, zcam_near_d, zcam_near_h, zcam_near_pitch);
     zCameraTweak_LookPreCalc(&zcam_fartweak, zcam_far_d, zcam_far_h, zcam_far_pitch);
 #endif
