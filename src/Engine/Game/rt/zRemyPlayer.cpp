@@ -416,7 +416,7 @@ void zRemyPlayer::RenderEffects()
     zPlayer::RenderEffects();
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
+// UNUSED (code from Incredibles GC)
 class BoundHitsObject
 {
     const xSphere* sphere;
@@ -441,7 +441,7 @@ public:
     }
 };
 
-// UNUSED: needed to match (code from Incredibles GC)
+// UNUSED (code from Incredibles GC)
 static bool SphereCollideCheck(const xSphere* sphere)
 {
     xCollis collis;

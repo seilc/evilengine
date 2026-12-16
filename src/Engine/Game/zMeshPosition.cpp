@@ -19,7 +19,7 @@ void zMeshPosition::Invalidate()
     currentTriangle = NO_TRIANGLE;
 }
 
-// UNUSED: needed to match (speculative code)
+// UNUSED (reconstruction)
 const xVec3& zMeshPosition::GetVertex(S32 side) const
 {
     xFAIL_RETURN_VALUE_IF(Valid() == false, xVec3::m_Null);

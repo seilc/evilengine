@@ -794,7 +794,7 @@ namespace
         return &chain_emitters[chain_emitters_size++];
     }
 
-    // UNUSED: needed to match (speculative code)
+    // UNUSED (reconstruction)
     void free_chain_emitter(chain_emitter* chain_emitter)
     {
         xASSERT((chain_emitter >= chain_emitters) && (chain_emitter < (chain_emitters + chain_emitters_size)));

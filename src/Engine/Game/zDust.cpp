@@ -509,7 +509,7 @@ void zDustRingEmitter::create()
 #endif
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
+// UNUSED (code from Incredibles GC)
 void zDustRingEmitter::reset()
 {
     if (data && data->owner) {

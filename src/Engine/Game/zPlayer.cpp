@@ -2477,7 +2477,7 @@ void zPlayer::Render_Reticle(xEnt*)
 #endif
 }
 
-// UNUSED: needed to match (speculative code)
+// UNUSED (reconstruction)
 U32 zPlayer::DepenQuery(xEnt* p, xEnt*, xScene*, F32, xCollis* coll)
 {
     if (((zPlayer*)p)->CanTakeDamage()) {

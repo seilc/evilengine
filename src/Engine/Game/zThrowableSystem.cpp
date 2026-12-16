@@ -51,7 +51,7 @@ xTWEAKABLE F32 THROW_MAX_ANGLE = M_PI * 30.0f / 180.0f;
 xTWEAKABLE F32 SIN_THROW_MAX_ANGLE = 0.5f;
 xTWEAKABLE F32 COS_THROW_MAX_ANGLE = 0.8660254f;
 xTWEAKABLE F32 TAN_THROW_MAX_ANGLE = 0.57735026f;
-// UNUSED: needed to match (code from RotU GC)
+// UNUSED (code from RotU GC)
 xTWEAKABLE F32 TAN_THROW_MIN_ANGLE = -0.36397022f;
 xTWEAKABLE F32 DROP_ANGLE = M_PI * 150.0f / 180.0f;
 xTWEAKABLE F32 SIN_DROP_ANGLE = 0.5f;
@@ -690,7 +690,7 @@ void swap(T& data1, T& data2)
 
 } // namespace
 
-// UNUSED: needed to match (code from Incredibles GC)
+// UNUSED (code from Incredibles GC)
 void zThrowableSystemRemoveTarget(const xVec3* target)
 {
     for (S32 i = 0; i < addedTargetsCount; i++) {
@@ -970,7 +970,7 @@ bool zThrowableSystemModelAddedBeforeSort(U32 model)
     return false;
 }
 
-// UNUSED: needed to match (code from Incredibles GC)
+// UNUSED (code from Incredibles GC)
 bool zThrowableSystemModelAdded(U32 model)
 {
     xASSERT_FMT(!throwModelMapUnsorted, "Only call this when the model map is sorted. The results to this call will most likely be wrong. You should be calling \"zThrowableSystemModelAddedBeforeSort\"");

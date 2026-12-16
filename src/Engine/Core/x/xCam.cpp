@@ -117,7 +117,7 @@ bool xCam::active()
     return flags & 0x1;
 }
 
-// UNUSED: needed to match (speculative code)
+// UNUSED (reconstruction)
 bool xCam::blendingTo() const
 {
     return blending() && blender->dst == this;
@@ -520,7 +520,6 @@ F32 xCamScreen::world_to_screen(xVec3& screen_loc, const xVec3& world_loc) const
     return rz;
 }
 
-// UNUSED: needed to match (speculative code)
 struct plane_type
 {
     xVec3 norm;

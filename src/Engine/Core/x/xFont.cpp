@@ -921,7 +921,7 @@ void xfont::stop_render() const
 #endif
 }
 
-// UNUSED: needed to match (speculative code)
+// UNUSED (reconstruction)
 void xfont::irender(U32 c, F32 x, F32 y) const
 {
 #if DEBUG
