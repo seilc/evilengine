@@ -32,7 +32,7 @@ S32 zReactiveHitTestSphere(zEntSimpleObj** hits, S32 max_hits, const xSphere& sp
 S32 zReactiveHitTestRay(zEntSimpleObj** hits, S32 max_hits, const xRay3& ray);
 bool zReactiveMoveThrough(zEntSimpleObj& ent, F32 speed);
 void zReactiveDamage(zEntSimpleObj& ent, zHitSource hs, F32 damage);
-void zReactiveAffectArea(const xSphere& sphere, F32 max_dist); // UNUSED
+void zReactiveAffectArea(const xSphere& sphere, F32 max_dist);
 void zReactiveDeactivate(zEntSimpleObj& ent, bool immediate = true);
 bool zReactiveSelectLOD(zEntSimpleObj& ent, F32 dist2);
 S32 zReactiveCountExtraModels(zEntSimpleObj** ents, U32 size);

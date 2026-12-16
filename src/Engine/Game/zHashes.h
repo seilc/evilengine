@@ -127,6 +127,7 @@
 #define HASH_ENE_OneLiner_TakingDamage          0x7919F84F // xStrHash("ENE_OneLiner_TakingDamage")
 #define HASH_energyCloud_white                  0xFBAE8B23 // xStrHash("energyCloud_white")
 #define HASH_ExplosionFlash_Smoke_tan_64        0x453C0740 // xStrHash("ExplosionFlash_Smoke_tan_64")
+#define HASH_FIRE_SGRP                          0x2163A1BF // xStrHash("FIRE_SGRP")
 #define HASH_FIRE_SMOKE_EMITTER                 0x0E0896ED // xStrHash("FIRE_SMOKE_EMITTER")
 #define HASH_flame_glow_floor_ld                0x3DB46769 // xStrHash("flame_glow_floor_ld")
 #define HASH_floor_ice_break_bb_MINF            0xB3BBCA7F // xStrHash("floor_ice_break_bb.MINF")

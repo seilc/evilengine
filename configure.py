@@ -1247,7 +1247,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zPlayerOneLinerData.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zPortal.cpp"),
             GameObject(Matching, "Engine/Game/zProgressScript.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zReactiveAnimation.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zReactiveAnimation.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zReference.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRenderState.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zReticle.cpp", sym="on"),
