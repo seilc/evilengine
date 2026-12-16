@@ -79,7 +79,6 @@ struct zJump
     virtual void Init(zPlayer* p, const char* n) = 0;
     virtual bool JumpCheck() const = 0;
 
-    // GUESSED NAMES
     zPlayer* player;
     const char* name;
     bool camera_track;
@@ -96,7 +95,6 @@ struct zJump
 
 struct zPlayerJump : zJump
 {
-    // GUESSED NAMES, except time, y
     xVec3 direction;
     xVec3 gravity_velocity;
     F32 time;
