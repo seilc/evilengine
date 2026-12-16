@@ -57,8 +57,11 @@ struct zFragLightInfo
 };
 
 // zFragProjectileAsset::flags
+#define k_ZFRAGPROJECTILEASSET_ENV_COLLISION ((U32)0x1) // GUESSED NAME
+#if !RAT && !ROTU
+#define k_ZFRAGPROJECTILEASSET_SCALE_CURVE_PERCENT ((U32)0x4) // GUESSED NAME
+#endif
 // GUESSED NAMES
-#define k_ZFRAGPROJECTILEASSET_ENV_COLLISION ((U32)0x1)
 #define k_ZFRAGPROJECTILEASSET_HAS_VELOCITY ((U32)0x8)
 #define k_ZFRAGPROJECTILEASSET_DEFER_PATH_SETUP ((U32)0x10)
 #define k_ZFRAGPROJECTILEASSET_ORIENT_TO_PATH ((U32)0x20)
@@ -398,7 +401,7 @@ void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3*
 void zShrapnel_GameInit_Cinematic();
 void zShrapnel_SceneInit_Cinematic();
 void zShrapnel_CinematicInit(zShrapnelAsset* shrap, RpAtomic* cinModel, RwMatrix* animMat, xVec3* initVel,
-                             zShrapnelFragCallback cb); // UNUSED
+                             zShrapnelFragCallback cb);
 void zFragLoc_Setup(zFragLocation* loc, xModelInstance* parent);
 #if RAT || ROTU
 void zFragLoc_InitMat(zFragLocation* loc, xMat4x3* mat, xModelInstance* parent, U32 flags);
