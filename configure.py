@@ -1314,7 +1314,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIMgr.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIModel.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIText.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUIUserString.cpp"),
+            GameObject(Matching, "Engine/Game/zUIUserString.cpp"),
             GameObject(Matching, "Engine/Game/zUIUVs.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zVar.cpp"),
             GameObject(Matching, "Engine/Game/zVent.cpp", sym="on"),
