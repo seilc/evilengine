@@ -68,6 +68,7 @@ struct zFMVFile
     U32 subtitleID;
 };
 
+#if RAT || ROTU
 static const zFMVFile zFMVFileTable[] = {
     { eFMVFile_NoMovie, "", 0 },
     { eFMVFile_HeavyIronLOGO, "FMV\\V1", 0 },
@@ -123,6 +124,7 @@ static const zFMVFile zFMVFileTable[] = {
     { eFMVFile_Bonus11, "FMV\\Promo13", 0 },
     { eFMVFile_Bonus12, "FMV\\Promo14", 0 }
 };
+#endif
 
 const zFMVFile* zFMVFileGetFile(eFMVFile fmvId);
 const char* zFMVFileGetName(eFMVFile fmvId);

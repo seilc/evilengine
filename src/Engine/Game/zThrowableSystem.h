@@ -1,7 +1,11 @@
 #ifndef ZTHROWABLESYSTEM_H
 #define ZTHROWABLESYSTEM_H
 
+#if RAT || ROTU
 #include "zCommonPlayer.h"
+#else
+#include "xVec3.h"
+#endif
 
 struct xEnt;
 struct xSweptSphere;
@@ -63,19 +67,30 @@ zThrowableProperty* zThrowableSystemGetProperty(U32 model);
 bool zThrowableSystemModelAddedBeforeSort(U32 model);
 bool zThrowableSystemModelAdded(U32 model); // UNUSED
 F32 zThrowableSystemGetLaunchPointAngle(xEnt*, xEnt* ent, const xEnt*, const xVec3* point, const xVec3* velocity);
+#if RAT || ROTU
 void zThrowableSystemLaunchPoint(xEnt*, xEnt* ent, const xEnt* target, const xVec3* point, const xVec3*,
                                  zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity);
+#else
+void zThrowableSystemLaunchPoint(xEnt* thrower, xEnt* ent, const xEnt* target, const xVec3* point,
+                                 const xVec3* velocity, bool lobAtMe);
+#endif
 F32 zThrowableSystemGetLaunchDirAngle();
 F32 zThrowableSystemGetLaunchVelocity(xEnt* ent);
+#if RAT || ROTU
 void zThrowableSystemLaunchDirection(zPlayer* player, xEnt* ent, const xVec3* directionXZ,
                                      zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity);
+#else
+void zThrowableSystemLaunchDirection(xEnt* ent, const xVec3* directionXZ);
+#endif
 void zThrowableSystemDrop(xEnt* ent, const xVec3* direction);
 void zThrowableSystemDestroy(xEnt* ent, bool impact);
 void zThrowableSystemSweptSpherePrepare(S32 index, xSweptSphere& sws, F32 dt, xVec3& curPos, S32 npcThrow,
                                         S32 useOldBound);
 void zThrowableSystemUpdate(F32 dt);
+#if RAT || ROTU
 bool zThrowableSystemHandleCollision(const zThrowableProperty* property, xEnt* thrown, xEnt* hit, const xVec3* objectPos,
                                      const xVec3* point, const xVec3* velocity, zCommonPlayerUpgradeLevel upgradeLevel);
+#endif
 S32 zThrowableSystemFindTargets(zPlayer* player, const xEnt* thrown, const xVec3* direction,
                                 zThrowableSystemTarget* targets, const xEnt* currentTarget, S32 targetSize); // UNUSED
 U32 zThrowableSystemDefaultCollideCB(F32&, xEnt*, xEnt*, const xVec3*, const xVec3*, F32, F32, void*); // UNUSED

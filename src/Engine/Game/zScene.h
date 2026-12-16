@@ -77,7 +77,11 @@ void zScenePipeForAllNonSceneModels();
 void zSceneInit(U32 theSceneID, S32 reloadInProgress);
 void zScene_SetMinVSync();
 void zSceneExit(S32 beginReload);
+#if RAT || ROTU
 void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum);
+#else
+void zSceneSwitch(zPortal* p, S32 forceSameScene);
+#endif
 void zSceneSave(zScene* ent);
 void zSceneLoad(zScene* ent);
 void zSceneSetup();
@@ -85,6 +89,7 @@ void zSceneSetObjectLightKit(xLightKit* objLightKit);
 void zSceneResetLightKits();
 S32 zSceneSetup_serialTraverseCB(U32 clientID, xSerial* xser);
 void zSceneUpdate(F32 elapsedSec);
+void zSceneUpdateSFXWidgets();
 void zSceneSpecialRenderSet(void (*callback)()); // UNUSED
 void zSceneRenderPreFX();
 void zSceneObjHashtableAdd(U32 id, xBase* base);

@@ -1165,7 +1165,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zFXRibbonPool.cpp"),
             GameObject(Matching, "Engine/Game/zFXScreenDecal.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXShockwave.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGame.cpp"),
+            GameObject(Matching, "Engine/Game/zGame.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGameExtras.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGameState.cpp"),
             GameObject(Matching, "Engine/Game/zGoo.cpp", sym="on"),

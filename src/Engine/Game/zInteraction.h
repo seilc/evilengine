@@ -5,7 +5,7 @@
 #include "xMath3.h"
 #include "zInteractionAsset.h"
 #include "zOtherAsset.h"
-#if RAT
+#if !ROTU
 #include "xCollide.h"
 #endif
 #if ROTU
@@ -13,18 +13,16 @@
 #endif
 
 struct xAnimSingle;
+struct xAnimTable;
 struct xAnimTransition;
 struct xEnt;
 struct xLight;
 struct zCommonPlayer;
 struct zEntTrigger;
+struct zProgressScript;
 struct zScene;
-#if RAT
-struct xAnimTable;
-#endif
 #if ROTU
 class xNurbs;
-struct zProgressScript;
 #endif
 
 enum zInteractionType
@@ -34,15 +32,20 @@ enum zInteractionType
     eInteractionTypeLaunch,
     eInteractionTypeLookoutPoint,
     eInteractionTypeDistractionPoint,
-#else
+#elif ROTU
     // GUESSED NAMES, except eInteractionTypeCount
     eInteractionTypeLift,
     eInteractionTypeIceBridge,
     eInteractionTypeSwitchLever,
+#else
+    eInteractionTypeTurn,
+    eInteractionTypeLaunch,
+    eInteractionTypeLift,
 #endif
     eInteractionTypeCount
 };
 
+#if RAT || ROTU
 class zInteraction : public xBase
 {
 protected:
@@ -82,8 +85,38 @@ public:
     bool IsInteractionable() const { return activated && available; }
 #endif
 };
+#else
+struct zInteraction : xBase
+{
+    xEnt* object;
+    xMat4x3 playerMat;
+    zInteractionType type;
+};
 
-#if !RAT
+enum zTurnState
+{
+    eTurnStateReleased,
+    eTurnStateIdle,
+    eTurnStateTurnLeft,
+    eTurnStateTurnRight,
+    eTurnStateCount,
+    eTurnStateForceSize = FORCEENUMSIZEINT
+};
+
+struct zTurn : zInteraction
+{
+    zTurnAsset* turnAsset;
+    zTurnState turnState;
+    zProgressScript* forward;
+    zProgressScript* backward;
+    F32 currIncrement;
+    F32 initObjYaw;
+    F32 playerYaw;
+    U32 runFlags;
+};
+#endif
+
+#if ROTU
 #define zTriggerInteraction zInteraction // ALIAS (evilengine)
 #endif
 
@@ -137,6 +170,7 @@ struct zLiftInfo
 // zLift::runFlags
 #define k_ZLIFT_COMPLETED 0x1 // GUESSED NAME
 
+#if ROTU
 class zLift : public zInteraction
 {
 public:
@@ -213,6 +247,22 @@ protected:
     xVec3 endPos;
     bool collisionPending;
 };
+#else
+struct zLift : zInteraction
+{
+    zLiftAsset* liftAsset;
+    zLiftState liftState;
+    zProgressScript* forward;
+    zProgressScript* backward;
+    pointer_asset* stand;
+    F32 buttonTimer;
+    F32 speed;
+    xVec3 contactOffset;
+    xVec3 contactPoint;
+    zLiftInfo info;
+    U32 runFlags;
+};
+#endif
 #endif
 
 enum zSwitchLeverState
@@ -224,6 +274,7 @@ enum zSwitchLeverState
     eSwitchLeverCount
 };
 
+#if RAT || ROTU
 class zSwitchLever : public zTriggerInteraction
 {
 public:
@@ -278,8 +329,9 @@ protected:
     F32 collisionTempOffTimer;
 #endif
 };
+#endif
 
-#if RAT
+#if !ROTU
 struct LeavesState
 {
     bool have_bone_pos;
@@ -302,6 +354,7 @@ enum zLaunchState
     eLaunchStateForceSize = FORCEENUMSIZEINT
 };
 
+#if RAT
 class zLaunch : public zInteraction
 {
 public:
@@ -343,6 +396,23 @@ public:
     xMat4x3 playerMat;
     LeavesState leaves;
 };
+#else
+struct zLaunch : zInteraction
+{
+    zLaunchAsset* launchAsset;
+    zLaunchState launchState;
+    F32 jumpYaw;
+    xVec3* target;
+    F32 initYaw;
+    F32 deltaYaw;
+    xVec3 initPos;
+    F32 currAlpha;
+    xParabola path;
+    F32 param;
+    U32 runFlags;
+    LeavesState leaves;
+};
+#endif
 #endif
 
 void zInteraction_SceneInit(zScene* zsc);

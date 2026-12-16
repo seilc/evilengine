@@ -21,6 +21,13 @@ enum UnlockFeature
     Unlock_Scenes
 };
 
+#if !RAT && !ROTU
+namespace stats
+{
+    void reset();
+}
+#endif
+
 bool zUIIncrediblesIsSceneCompleted(S32 idx);
 bool zUIIncrediblesIsSceneUnlocked(S32 idx);
 bool zUIIncrediblesAdvanceStage();
@@ -46,8 +53,13 @@ void zUIIncrediblesHitCheckPoint();
 void zUIIncrediblesPlayedMovie(S32 index);
 void zUIIncrediblesOpenBonus(S32 index);
 void zUIIncrediblesSave(xSerial* serial);
+#if IN_JUL19
+S32 zUIIncrediblesGetPauseType();
+void zUIIncrediblesSetPauseType(S32 type);
+#else
 ePauseType zUIIncrediblesGetPauseType();
 void zUIIncrediblesSetPauseType(ePauseType type);
+#endif
 void zUIIncrediblesUnlockUpToLatest(); // UNUSED
 void zUIIncrediblesLoad(xSerial* serial);
 U32 zUIIncrediblesGetGameProgress();
