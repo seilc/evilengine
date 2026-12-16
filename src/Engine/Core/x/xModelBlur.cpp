@@ -101,6 +101,7 @@ namespace {
 
     xFXCameraTexture camtex;
 
+#if !IN_JUL19
     void render_model_now(xModelInstance* model)
     {
 #if DEBUG || RELEASE
@@ -131,7 +132,11 @@ namespace {
 
             xModelCullSingle(model);
 
+#if RAT || ROTU
             xLightKit_Enable(*model, xglobals->currWorld);
+#else
+            xLightKit_Enable(model->LightKit, xglobals->currWorld);
+#endif
 
             if (model->RedMultiplier != 1.0f || model->GreenMultiplier != 1.0f || model->BlueMultiplier != 1.0f) {
                 reset = true;
@@ -144,9 +149,13 @@ namespace {
                 xModelSetMaterialAlpha(model, alpha);
             }
 
+#if RAT || ROTU
             xLightAddLocal(model);
+#endif
             iModelRender(model->Data, model->Mat);
+#if RAT || ROTU
             xLightRemoveLocal(model);
+#endif
 
             if (reset) {
                 xModelResetMaterial(model);
@@ -161,6 +170,7 @@ namespace {
         prelit_and_thats_the_way_we_likes_it = false;
 #endif
     }
+#endif
 
 }
 
@@ -251,6 +261,12 @@ void xModelBlur::render_all()
     }
 }
 
+const xModelBlur::config_data& xModelBlur::get_default_config()
+{
+    static const config_data cfg = { 0, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.1f, 0.0f, 32 };
+    return cfg;
+}
+
 void xModelBlur::create()
 {
     activity = NULL;
@@ -333,10 +349,22 @@ void xModelBlur::set_lifetime(F32 value, F32 time)
     activity->lifetime.go(value, time);
 }
 
+F32 xModelBlur::get_lifetime_goal() const
+{
+    xASSERT(active());
+    return activity->lifetime.end;
+}
+
 void xModelBlur::set_alpha(F32 value, F32 time)
 {
     xASSERT_L(439, active());
     activity->alpha.go(value, time);
+}
+
+F32 xModelBlur::get_alpha_goal() const
+{
+    xASSERT(active());
+    return activity->alpha.end;
 }
 
 #if DEBUG || RELEASE
@@ -463,6 +491,7 @@ void xModelBlur::render()
 {
     xASSERT_L(649, active());
 
+#if !IN_JUL19
     if (!tweak::render_texture) {
         if (!tweak::render) return;
         if (activity->cards_size <= 0) {
@@ -507,13 +536,25 @@ void xModelBlur::render()
     F32 old_projection[7];
     GXGetProjectionv(old_projection);
 
+#if !RAT && !ROTU
+    camtex.begin_render(0, 0, 0, 0.0f, 0.0f);
+
+    zRenderState(SDRS_BlurAlpha);
+#endif
+
+#if IN_SEP12 || IN_SEP13
+    void* FBSaveMemPopAddr = xMEMPUSHTEMP(0x10040, 0);
+    void* textureMemPopAddr = xMEMPUSHTEMP(0x10040, 0);
+#else
     iXFBreset();
     void* FBSaveMemPopAddr = iXFBalloc(0x10040);
     void* textureMemPopAddr = iXFBalloc(0x10040);
+#endif
 
     FBSaveMem = (U32*)(((U32)FBSaveMemPopAddr + 31) & ~31);
     textureMem = (U32*)(((U32)textureMemPopAddr + 31) & ~31);
 
+#if RAT || ROTU
     GXSetTexCopySrc(0, 0, 128, 128);
     GXSetTexCopyDst(128, 128, GX_TF_RGBA8, GX_FALSE);
     GXCopyTex(FBSaveMem, GX_FALSE);
@@ -523,6 +564,15 @@ void xModelBlur::render()
 
     zRenderState(eRenderStateBlurAlpha);
     xRenderStateZModesSet(FALSE, FALSE);
+#else
+    GXColor clearColor = { 0, 0, 0, 0 };
+    GXSetCopyClear(clearColor, GX_MAX_Z24);
+
+    GXSetTexCopySrc(0, 0, 128, 128);
+    GXSetTexCopyDst(128, 128, GX_TF_RGBA8, GX_FALSE);
+    GXCopyTex(FBSaveMem, GX_TRUE);
+    GXPixModeSync();
+#endif
 
     for (xModelInstance* m = activity->model; m; m = m->Next) {
         F32 oldalpha = m->Alpha;
@@ -615,9 +665,15 @@ void xModelBlur::render()
             F32 xoff1 = view_center.z * (scr_rect.x + scr_rect.w - FB_XRES * screen_x);
             F32 yoff0 = view_center.z * (scr_rect.y - FB_YRES * screen_y);
             F32 yoff1 = view_center.z * (scr_rect.y + scr_rect.h - FB_YRES * screen_y);
+#if RAT || ROTU
             xRenderStateZModesSet(FALSE, TRUE);
             render_cards(tex_rect, xoff0, yoff0, xoff1, yoff1);
             xRenderStateZModesSet(TRUE, TRUE);
+#else
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+            render_cards(tex_rect, xoff0, yoff0, xoff1, yoff1);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+#endif
         }
     }
 
@@ -625,7 +681,17 @@ void xModelBlur::render()
 
     GXDrawDone();
 
+#if IN_SEP12 || IN_SEP13
+    xMEMPOPTEMP(FBSaveMemPopAddr);
+    xMEMPOPTEMP(textureMemPopAddr);
+#endif
+
+#if RAT || ROTU
     zRenderState(eRenderStateAlphaModels);
+#else
+    zRenderState(SDRS_AlphaModels);
+#endif
+#endif
 }
 
 void xModelBlur::render_cards(const xFRect& src_rect, F32 xoff0, F32 yoff0, F32 xoff1, F32 yoff1)
