@@ -14,6 +14,9 @@
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
+#if !RAT && !ROTU
+#include "zMain.h"
+#endif
 
 #include "decomp.h"
 
@@ -161,8 +164,26 @@ namespace
 
     void get_scene_parameters(S32& sphere_emitters_max, S32& frag_asset_max)
     {
+#if RAT || ROTU
         sphere_emitters_max = DEFAULT_SPHERE_EMITTERS_MAX;
         frag_asset_max = DEFAULT_FRAG_ASSET_MAX;
+#else
+        switch (globals.sceneCur->sceneID) {
+        case IDTAG('N','I','0','3'):
+        case IDTAG('N','J','0','3'):
+            sphere_emitters_max = DEFAULT_SPHERE_EMITTERS_MAX;
+            frag_asset_max = DEFAULT_FRAG_ASSET_MAX;
+            break;
+        case IDTAG('H','S','0','1'):
+            sphere_emitters_max = DEFAULT_SPHERE_EMITTERS_MAX;
+            frag_asset_max = DEFAULT_FRAG_ASSET_MAX;
+            break;
+        default:
+            sphere_emitters_max = 0;
+            frag_asset_max = 0;
+            break;
+        }
+#endif
     }
 
     module_type::module_type(S32 sphere_emitters_max, S32 frag_asset_max, bool tweak_alloc)
@@ -285,7 +306,11 @@ namespace
     {
         if (tweak::debug::test_sphere::repeat_delay >= 0.0f) {
             if (tweak::debug::test_sphere::track_player) {
+#if RAT || ROTU
                 debug->test_sphere.center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+                debug->test_sphere.center = xEntGetFrame(ZPLAYER)->pos;
+#endif
                 debug->test_sphere.center.y += tweak::debug::test_sphere::yoffset;
             }
             debug->test_sphere.repeat_time += dt;
@@ -526,7 +551,11 @@ void zShrapnelEmitterSphere::spawn(const xMat4x3& mat, S32 amount)
         S32 model_index = xrand_RandomInt32() % act->models_size;
         proj.modelInfoID = act->model_ids[model_index];
         proj.modelFile = act->models[model_index];
+#if RAT || ROTU
         zShrapnel_DefaultInit(&shrap, &act->parent_model, NULL, NULL, cb_init_projectile);
+#else
+        zShrapnel_DefaultInit(&shrap, &act->parent_model, NULL, cb_init_projectile);
+#endif
     }
 
     xMEMPOPTEMP(dir_buffer);

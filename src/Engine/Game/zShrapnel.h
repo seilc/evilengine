@@ -83,7 +83,9 @@ struct zFragProjectileAsset : zFragAsset
     zFragLocation velPlusMinus;
     zFragLocation rot;
     zFragLocation rotPlusMinus;
+#if RAT || ROTU
     zFragLocation initRot;
+#endif
     F32 bounce;
     S32 maxBounces;
     U32 flags;
@@ -94,7 +96,9 @@ struct zFragProjectileAsset : zFragAsset
     U32 _scaleCurveID;
     void* _scaleCurve;
     F32 gravity;
+#if RAT || ROTU
     zFragLightInfo lightInfo;
+#endif
 };
 
 struct zFragShrapnelAsset : zFragAsset
@@ -166,7 +170,12 @@ struct zFragFireAsset : zFragAsset
     F32 scale;
     F32 fuel;
     F32 heat;
+#if RAT || ROTU
     zFire::property_set props;
+#else
+    F32 damage;
+    F32 knockback;
+#endif
 };
 
 struct zFragLightAsset : zFragAsset
@@ -227,11 +236,15 @@ struct zFragProjectile
     S32 numBounces;
     F32 scale;
     F32 alpha;
+#if !IN_JUL19
     F32 bounceC1;
     F32 bounceC2;
+#endif
     xVec3 N;
     xVec3 axis;
+#if RAT || ROTU
     xLight* light;
+#endif
 };
 
 struct zFragLightning
@@ -334,7 +347,9 @@ union zFragInfo
     zFragFire fire;
     zFragLight light;
     zFragSmoke smoke;
+#if RAT || ROTU
     zFragGoo goo;
+#endif
 };
 
 struct zFrag
@@ -345,7 +360,9 @@ struct zFrag
     F32 alivetime;
     F32 lifetime;
     void (*update)(zFrag*, F32);
+#if !IN_JUL19
     void (*destroy)(zFrag*);
+#endif
     xModelInstance* parent[2];
     zFrag* prev;
     zFrag* next;
@@ -355,7 +372,11 @@ struct zFrag
 void zFrag_Throttler_AddTweaks(const char* prefix);
 #endif
 bool zFrag_Throttler_Permission(zFragType type);
+#if RAT || ROTU
 zFrag* zFrag_Alloc(zFragType type, bool useThrottling);
+#else
+zFrag* zFrag_Alloc(zFragType type);
+#endif
 void zFrag_Free(zFrag* frag);
 void zShrapnel_GameInit();
 void zShrapnel_FragShrapnelSceneInit(zFragShrapnelAsset* asset);
@@ -368,14 +389,22 @@ void zShrapnel_SceneInit(zScene*);
 void zShrapnel_Update(F32 dt);
 void zShrapnel_Reset();
 void zShrapnel_Render();
+#if RAT || ROTU
 void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initOffset, xVec3* initVel,
                            zShrapnelFragCallback cb);
+#else
+void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initVel, zShrapnelFragCallback cb);
+#endif
 void zShrapnel_GameInit_Cinematic();
 void zShrapnel_SceneInit_Cinematic();
 void zShrapnel_CinematicInit(zShrapnelAsset* shrap, RpAtomic* cinModel, RwMatrix* animMat, xVec3* initVel,
                              zShrapnelFragCallback cb); // UNUSED
 void zFragLoc_Setup(zFragLocation* loc, xModelInstance* parent);
+#if RAT || ROTU
 void zFragLoc_InitMat(zFragLocation* loc, xMat4x3* mat, xModelInstance* parent, U32 flags);
+#else
+void zFragLoc_InitMat(zFragLocation* loc, xMat4x3* mat, xModelInstance* parent);
+#endif
 void zFragLoc_InitVec(zFragLocation* loc, xVec3* vec, xModelInstance* parent);
 void zFragLoc_InitDir(zFragLocation* loc, xVec3* vec, xModelInstance* parent);
 bool zFrag_DefaultInit(zFrag* frag, zFragAsset* fasset);
