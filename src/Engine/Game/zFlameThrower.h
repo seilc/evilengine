@@ -182,6 +182,8 @@ public:
     static void EventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32);
 };
 
+extern const zFlameThrowerCfg FTCfgDefault;
+
 class zFlameThrowerMgr
 {
     bool isFirstGet;

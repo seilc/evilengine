@@ -47,6 +47,13 @@ struct zThrowableProperty
     xVec3 preferUp;
 };
 
+#if !RAT && !ROTU
+struct zThrowableSystemCollisionHandler
+{
+    virtual S32 operator()(xSweptSphere& sws) = 0;
+};
+#endif
+
 void zThrowableSystemAddTarget(const xVec3* target, U8 priority); // UNUSED
 void zThrowableSystemRemoveTarget(const xVec3* target); // UNUSED
 void zThrowableSystemClearAddedTargets();

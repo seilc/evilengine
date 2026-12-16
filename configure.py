@@ -1217,7 +1217,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zNPCProjectileMetalSheet.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zNPCProjectileTrackingGrub.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zNPCSquad.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zNPCTypes.cpp", sym="on" if GAME == "RAT" else None),
+            GameObject(Matching, "Engine/Game/zNPCTypes.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zOneLinerSystem.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zPad.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zParCmd.cpp"),
