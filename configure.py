@@ -819,7 +819,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xDraw.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEntBoulder.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xEntDrive.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xEntDrive.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEntMotion.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xEnv.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEvent.cpp"),
