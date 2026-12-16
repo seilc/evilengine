@@ -43,17 +43,20 @@ struct zParticleAsset : xDynAsset
 
     enum
     {
-        // GUESSED NAMES, except MAX_SYSTEM
+        // GUESSED NAMES
         SYSTEM_DUMMY,
         SYSTEM_WATERFALL,
         SYSTEM_WATERFALL_MIST,
         SYSTEM_WATERFALL_SPLASH,
+#if RAT || ROTU
+        // GUESSED NAMES
         SYSTEM_SNOW,
         SYSTEM_RAIN,
         SYSTEM_EARTH_DUST,
         SYSTEM_POP,
         SYSTEM_BURROW_KICKUP,
         SYSTEM_PUFFER,
+#endif
         MAX_SYSTEM
     };
 
@@ -181,7 +184,9 @@ struct zParticleAsset : xDynAsset
     U8 volume_flags;
     F32 rate;
     U32 texture;
+#if RAT || ROTU
     F32 emitDistance;
+#endif
     U8 attach_type;
     U8 motion_type;
     U8 volume_type;
