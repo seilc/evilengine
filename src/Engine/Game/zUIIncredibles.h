@@ -118,6 +118,9 @@ ePauseType zUIIncrediblesGetPauseType();
 void zUIIncrediblesSetPauseType(ePauseType type);
 #endif
 void zUIIncrediblesUnlockUpToLatest(); // UNUSED
+#if !RAT && !ROTU
+void zUIIncrediblesSetUpdateUnlock();
+#endif
 void zUIIncrediblesLoad(xSerial* serial);
 U32 zUIIncrediblesGetGameProgress();
 U32 zUIIncrediblesGetAutoSaveStage();
