@@ -1246,7 +1246,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSplash.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSpotlight.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSurface.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Game/zSymbol.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Game/zSymbol.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTalkBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTaskBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTextBox.cpp"),
