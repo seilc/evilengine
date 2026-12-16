@@ -200,7 +200,7 @@ void zGameStateSwitch(S32 theNewState)
     stateOld = gGameState;
     gGameState = theNewState;
 
-#if RAT || (ROTU && PAL)
+#if RAT || IN2_SEP15
     if (theNewState == eGameState_Play && stateOld == eGameState_FirstTime && zGameModeGet() != eGameMode_Title) {
 #else
     if (theNewState == eGameState_Play && stateOld == eGameState_FirstTime) {

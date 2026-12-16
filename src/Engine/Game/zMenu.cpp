@@ -189,7 +189,7 @@ void zMenuSetup()
         ((zCommonPlayer*)CURPLAYERS[i])->DisableGravity(true);
     }
 
-#if !(ROTU && PAL)
+#if !IN2_SEP15
     if (xSTGetLocalizationEnum() == eRegionKR) {
         zUITextAsset* asset = (zUITextAsset*)xSTFindAsset(xStrHash("UI CREATESAVE TEXT"));
         if (asset && asset->fontSizeW == 16) {

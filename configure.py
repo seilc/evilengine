@@ -37,14 +37,16 @@ GAMES = {
     "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
     "INCREDIBLES": ("US", "MASTER"),  # The Incredibles
 }
-# Each game's versions and the defines each adds
+# The flags of single versions, for `#if IN2_SEP15`. Every version passes them all, 1 or 0.
+VERSION_FLAGS = ["IN2_SEP15", "IN2_OCT21", "JAPANESE"]
+# Each game's versions and the version flags each sets
 VERSIONS = {
     "RAT": {
         "PROTO": [],  # Jan 18, 2006 prototype, ratsgc_d/r/md/m.elf
     },
     "ROTU": {
-        "US": ["-DPAL=0"],  # GC retail, USA (GIQE78)
-        "EU": ["-DPAL=1"],  # GC retail, Europe (GIQX78, same DOL as GIQY78)
+        "US": [],  # GC retail, USA (GIQE78)
+        "EU": ["IN2_SEP15"],  # GC retail, Europe (GIQX78, same DOL as GIQY78)
     },
     "INCREDIBLES": {
         "US": [],  # GC retail, USA (GICE78)
@@ -653,10 +655,11 @@ game_root = {"RAT": "rt", "ROTU": "in2", "INCREDIBLES": "in"}[GAME]
 cflags_game = [
     "-i src/Engine/Game/" + game_root if f == "-i src/Engine/Game/rt" else f
     for f in cflags_cfg_list[version_num]
-] + cflags_game_extra[GAME] + VERSIONS[GAME][VERSION]
+] + cflags_game_extra[GAME]
 # The game flags, each passed once, with the version's game at 1 and the others at 0.
 # A redefinition is an error where cpp_extensions is off.
 cflags_game += [f"-D{g}={int(g == GAME)}" for g in GAME_FLAGS]
+cflags_game += [f"-D{f}={int(f in VERSIONS[GAME][VERSION])}" for f in VERSION_FLAGS]
 
 config.linker_version = "GC/2.6"
 

@@ -285,7 +285,7 @@ void zMainLanguageSelection()
     RwRGBA bg = { 0, 0, 0, 0 };
     do {
         xPadUpdateAllPads(dt);
-#if ROTU && PAL
+#if IN2_SEP15
         iTRC_CHECK();
 #endif
 
@@ -377,7 +377,7 @@ void zMainLanguageSelection()
         xSndMgrUpdate(0.0f);
         iTime time = iTimeGet();
         dt = iTimeDiffSec(prevTime, time);
-#if !(ROTU && PAL)
+#if !IN2_SEP15
         sAttractMode_timer -= dt;
 #endif
         if (sAttractMode_timer < 0.0f) {
