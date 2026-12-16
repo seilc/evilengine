@@ -192,6 +192,7 @@ struct xCam
     static xVec3& convert(xVec3& o, const xCamCoordCylinder& i);
     static xVec3& convert(xVec3& o, const xCamCoordSphere& i);
     static xVec3& convert(xVec3& o, const xCamCoordPolar& i);
+    static inline xCamCoordPolar& convert(xCamCoordPolar& o, const xVec3& i); // UNUSED
     static xCamCoordCylinder& convert(xCamCoordCylinder& o, const xCamCoordSphere& i);
     static xCamCoordSphere& convert(xCamCoordSphere& o, const xCamCoordCylinder& i);
     static xQuat& convert(xQuat& o, const xCamOrientEuler& i);
@@ -526,6 +527,18 @@ inline xCamCoordSphere& xCam::convert(xCamCoordSphere& o, const xCamCoordCylinde
     xVec3 offset = { i.dist * -isin(i.theta), -i.height, i.dist * -icos(i.theta) };
     o.dist = xMat3x3LookVec(&mat, &offset);
     xQuatFromMat(&o.dir, &mat);
+    return o;
+}
+
+// UNUSED (code from Incredibles GC)
+inline xCamCoordPolar& xCam::convert(xCamCoordPolar& o, const xVec3& i)
+{
+    F32 dx = i.x - o.origin.x, dy = i.y - o.origin.y, dz = i.z - o.origin.z;
+    o.dist = xsqrt(dx * dx + dy * dy + dz * dz);
+    o.theta = xatan2(dx, dz);
+    if (o.dist > 0.001f) {
+        o.phi = xasin(dy / o.dist);
+    }
     return o;
 }
 
