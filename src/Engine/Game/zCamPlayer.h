@@ -45,8 +45,8 @@ struct zCamPlayer : xCam
     void set_speed_input_theta(F32 new_speed);
     F32 get_speed_input_theta_default() const;
     void set_pitch_offset(F32 pitch_offset, F32 blend_speed);
-    void snap_to(const xMat4x3& mat); // UNUSED
-    void set_secondary_target(const xEnt& ent, F32 radius, F32 margin_angle); // UNUSED
+    void snap_to(const xMat4x3& mat);
+    void set_secondary_target(const xEnt& ent, F32 radius, F32 margin_angle);
     void set_secondary_target(const xVec3& center, F32 radius, F32 margin_angle);
     F32 get_current_height(); // UNUSED
     F32 get_current_default_height();
