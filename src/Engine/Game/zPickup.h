@@ -49,6 +49,7 @@ public:
         U32 typeHash;
         U32 modelID;
         U32 pulseModelID;
+#if !IN_JUL19
         F32 pulseTime;
         F32 pulseAddScale;
         F32 pulseMoveDown;
@@ -56,6 +57,7 @@ public:
         F32 green;
         F32 blue;
         U32 color;
+#endif
         union
         {
             U32 flyingSoundGroupID;
@@ -107,8 +109,12 @@ public:
     static void UpdateFlyToInterfaceAll(F32 dt);
     static void UpdateAll(F32 dt);
     static TableEntry* FindTableEntry(U32 typeHash);
+#if RAT || ROTU
     static bool GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 points, zPlayer* toPlayer);
     static bool SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, FlyToHUD flyToHUD, U32 points, SplitXP splitXP);
+#else
+    static bool SpawnExtra(U32 type, const xVec3& loc);
+#endif
     static void SetupExtras();
     static void ResetExtras();
     static void UpdateExtras(F32);
@@ -116,20 +122,44 @@ public:
     static zPickup* PickupsBegin();
     static zPickup* PickupsEnd();
 
+#if RAT || ROTU
     bool Init(InstanceAsset& asset_);
+#else
+    void Init(InstanceAsset& asset_);
+#endif
     void Reset();
 #if RAT
     void EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32);
 #else
     void EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32);
 #endif
+#if RAT || ROTU
     bool IsNearPlayer(zPlayer* player, F32 range) const;
     bool CanBeUsed(zPlayer* player) const;
+#else
+    bool IsNearPlayer(F32 range) const;
+    bool CanBeUsed() const;
+#endif
     bool CanNukeBeUsed(zPlayer* player) const; // UNUSED
     bool CanGalleryPickupBeUsed(zPlayer* player) const;
+#if RAT || ROTU
     inline void GetExtra(S32, U8&, U8&);
+#else
+    static void GetExtra(S32 index, U8& health, U8& power)
+    {
+        const TableEntry* tableEntry = extras[index].tableEntry;
+        health = tableEntry->healthGain;
+        power = tableEntry->powerGain;
+    }
+
+    static S32 ExtrasUsed() { return extras_used; }
+#endif
     void BeUsed();
+#if RAT || ROTU
     void BeGrabbed(zPlayer*);
+#else
+    void BeGrabbed();
+#endif
     void BeGrabbedNoFly(zPlayer*);
     void Update(F32 dt);
     void UpdateFX(F32);
@@ -141,13 +171,21 @@ public:
 
     const xVec3& Pos() const
     {
+#if IN_JUL19
+        return (const xVec3&)model->Mat->pos;
+#else
         return !model ? xVec3::m_Null : (const xVec3&)model->Mat->pos;
+#endif
     }
 
     xVec3& Pos()
     {
+#if IN_JUL19
+        return (xVec3&)model->Mat->pos;
+#else
         static xVec3 null_xvec3 = { 0.0f, 0.0f, 0.0f };
         return !model ? null_xvec3 : (xVec3&)model->Mat->pos;
+#endif
     }
 
 private:
