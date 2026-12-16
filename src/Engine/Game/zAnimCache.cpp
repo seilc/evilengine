@@ -8,13 +8,24 @@
 #include "xutil.h"
 #include "iAnim.h"
 #include "iModel.h"
+#if !RAT && !ROTU
+#include "zCombat.h"
+#endif
 #include "zCombatAttack.h"
 #include "zPlayerContainer.h"
 
 #include <cmath>
 
+#if IN_JUL19
+#define kMaxSamples 5120
+#else
 #define kMaxSamples 2560
+#endif
+#if RAT || ROTU
 #define kMaxCachedAnimations 128
+#else
+#define kMaxCachedAnimations 32
+#endif
 
 namespace {
 
@@ -52,23 +63,41 @@ void zAnimCacheClear()
     cachedAnimations = 0;
     currentCacheIndex = 0;
 }
+#if RAT || ROTU
 void zAnimCacheCreateData(zCombatAttack* attackTableStates, U32 attackTableCount, xAnimPlay* animPlay)
+#else
+void zAnimCacheCreateData(zAttackTableState* attackTableStates, U32 attackTableCount, xAnimPlay* animPlay)
+#endif
 {
     xASSERT_FMT_L(84, attackTableStates && animPlay, "Invalid data passed into zAnimCacheCreateData");
     for (U32 i = 0; i < attackTableCount; i++) {
+#if RAT || ROTU
         if (attackTableStates[i].effect != zAE_SIMPLE_STREAK) {
             continue;
         }
+#endif
         for (U32 j = 0; j < MAX_EFFECT_BONES; j++) {
+#if RAT || ROTU
             attackTableStates[i].effectBones[j].positionCache = NULL;
             if (attackTableStates[i].effectBones[j].bone != 0xFFFF) {
+#else
+            attackTableStates[i].bonePositions[j] = NULL;
+            if (attackTableStates[i].effect & zAE_PARTICLE_TRAIL) {
+                continue;
+            }
+            if (attackTableStates[i].effectBoneOutside[j].bone != 0xFFFF) {
+#endif
                 zAnimCacheEntry newCacheEntry;
                 xAnimState* state = xAnimTableGetStateID(animPlay->Table, attackTableStates[i].state);
                 xASSERT_FMT_L(94, state, "Invalid animation ID in the attack table state");
                 if (!state)
                     continue;
                 newCacheEntry.animFile = state->Data;
+#if RAT || ROTU
                 newCacheEntry.bone = attackTableStates[i].effectBones[j].bone;
+#else
+                newCacheEntry.bone = attackTableStates[i].effectBoneOutside[j].bone;
+#endif
                 U32 entryIndex = 0;
                 while (entryIndex < cachedAnimations && cachedEntry[entryIndex] != newCacheEntry) {
                     entryIndex++;
@@ -83,7 +112,11 @@ void zAnimCacheCreateData(zCombatAttack* attackTableStates, U32 attackTableCount
 
                     fillInCache(&cachedEntry[entryIndex], animPlay->ModelInst->Data, attackTableStates[i].effectStart, attackTableStates[i].effectEnd);
                 }
+#if RAT || ROTU
                 attackTableStates[i].effectBones[j].positionCache = &cachedEntry[entryIndex];
+#else
+                attackTableStates[i].bonePositions[j] = &cachedEntry[entryIndex];
+#endif
             }
         }
     }

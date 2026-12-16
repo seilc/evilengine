@@ -13,6 +13,69 @@ struct xEnv;
 struct xSurface;
 struct xSweptSphere;
 
+#if !RAT && !ROTU
+struct zAttackTableState
+{
+    struct hitBoneInfo
+    {
+        U16 bone;
+        xVec3 boneOffset;
+        S16 atomic;
+    };
+
+    struct effectBone
+    {
+        U16 bone;
+        xVec3* pos;
+    };
+
+    U32 state;
+    F32 moveDistanceZ;
+    F32 moveDistanceY;
+    F32 moveTime;
+    F32 attackStart;
+    F32 attackEnd;
+    F32 attackRadius;
+    hitBoneInfo hitBone[MAX_HIT_BONES];
+    S16 damage;
+    U16 source;
+    U16 effect;
+    U16 hitEffect;
+    F32 effectStart;
+    F32 effectEnd;
+    effectBone effectBoneOutside[MAX_EFFECT_BONES];
+    effectBone effectBoneInside[MAX_EFFECT_BONES];
+    zAnimCacheEntry* bonePositions[2];
+    F32 rumbleStartTime;
+    U32 rumbleEmitterID;
+    U32 shrapID;
+    zShrapnelAsset* shrapAsset;
+    F32 shrapStartTime;
+    F32 velocityUp;
+    F32 velocityAway;
+    U32 flags;
+    F32 holdTime;
+    F32 jumpBreakTime;
+    F32 crouchBreakTime;
+    F32 turnLockStart;
+    F32 turnLockStop;
+    F32 climaxTime;
+    xVec3 climaxOffset;
+    F32 drainRate;
+    F32 blurStart;
+    F32 blurEnd;
+    F32 blurLife;
+    F32 blurAlpha;
+    F32 blurFadeInTime;
+    F32 blurFadeOutTime;
+    S16 flashAlpha;
+    F32 flashTime;
+    F32 comboBonus;
+    S16 comboType;
+    S16 powerBonus;
+};
+#endif
+
 struct zCombatDamageInfo
 {
 #if IN_JUL19
