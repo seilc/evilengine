@@ -1274,7 +1274,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zThrowableSystem.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zTimeHandler.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zTimer.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zToss.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zToss.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTrainCar.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTransient.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTransientModel.cpp", sym="on"),
