@@ -1182,7 +1182,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zLightning.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zLightWeight.cpp"),
             GameObject(Matching, "Engine/Game/zLoadingScreen.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zLOD.cpp"),
+            GameObject(Matching, "Engine/Game/zLOD.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMain.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMenu.cpp"),
             GameObject(Matching, "Engine/Game/zMeshCollision.cpp", sym="on"),
