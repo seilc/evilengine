@@ -1170,7 +1170,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGameState.cpp"),
             GameObject(Matching, "Engine/Game/zGoo.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zGrapple.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zGrass.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zGrass.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zGrid.cpp"),
             GameObject(Matching, "Engine/Game/zHangable.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zHitParameters.cpp"),
