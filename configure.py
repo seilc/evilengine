@@ -773,7 +773,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMath3.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMemMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iModel.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/gc/iMorph.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMorph.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iPad.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iParMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/isavegame.cpp"),
