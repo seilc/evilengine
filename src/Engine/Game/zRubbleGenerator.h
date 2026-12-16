@@ -84,6 +84,7 @@ private:
 
 #define zRubble_MAX_DESTRUCT_STATES 3
 
+#if RAT || ROTU
 class zRubble : public zEntSimpleObj
 {
 public:
@@ -174,6 +175,7 @@ private:
     bool melting;
     F32 meltingTime;
 };
+#endif
 
 class zRubbleHitCallback
 {
@@ -204,10 +206,12 @@ private:
 };
 
 U32 DestroyCB(xEnt* object, void*, bool);
+#if RAT || ROTU
 void EventHandler(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 void RubbleEventWrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                         U32 toParamWidgetID);
 extern S32 numActiveGenerators;
+#endif
 
 void zRubbleGeneratorSceneSetup(zScene* scene);
 void zRubbleGeneratorUpdate(zScene* scene, F32 dt);

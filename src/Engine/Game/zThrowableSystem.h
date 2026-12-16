@@ -78,6 +78,8 @@ F32 zThrowableSystemGetLaunchPointAngle(xEnt*, xEnt* ent, const xEnt*, const xVe
 void zThrowableSystemLaunchPoint(xEnt*, xEnt* ent, const xEnt* target, const xVec3* point, const xVec3*,
                                  zCommonPlayerUpgradeLevel throwUpgradeLevel, xVec3* throwVelocity);
 #else
+bool zThrowableSystemCalcTrajectory(xEnt* ent, const xVec3* point, F32 launchVelocity, F32 gravity, F32* angle,
+                                    F32* time);
 void zThrowableSystemLaunchPoint(xEnt* thrower, xEnt* ent, const xEnt* target, const xVec3* point,
                                  const xVec3* velocity, bool lobAtMe);
 #endif

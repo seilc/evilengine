@@ -541,6 +541,7 @@
 #define HASH_rooftop_ventfloor_om               0xFC5ED370 // xStrHash("rooftop_ventfloor_om")
 #define HASH_roomc_lightcards_a_ft              0x8A777D0B // xStrHash("roomc_lightcards_a_ft")
 #define HASH_roomc_lights_a_ft                  0x2DC4F5E7 // xStrHash("roomc_lights_a_ft")
+#define HASH_RUBBLE_                            0xF39805A4 // xStrHash("RUBBLE ")
 #define HASH_Rubble_Sprite                      0x4E81027C // xStrHash("Rubble_Sprite")
 #define HASH_Run01                              0xAADCAFE8 // xStrHash("Run01")
 #define HASH_S01_LASER_LEFT_01_PLAT             0x114FEDF4 // xStrHash("S01_LASER_LEFT_01_PLAT")

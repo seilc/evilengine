@@ -1259,7 +1259,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zRenderState.cpp"),
             GameObject(Matching, "Engine/Game/zReticle.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zRocket.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRubbleGenerator.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zRubbleGenerator.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSaveLoad.cpp"),
             GameObject(Matching, "Engine/Game/zScene.cpp"),
             GameObject(Matching, "Engine/Game/zScreenWarp.cpp", sym="on"),
