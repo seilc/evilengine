@@ -35,7 +35,11 @@ U32 zCollGeom_EntSetup(xEnt* ent)
 {
     xASSERT_L(39, ent);
     U32 i, j;
+#if IN_JUL19
+    S32 auto_cam_coll = (ent->baseType == eBaseTypeStatic);
+#else
     bool auto_cam_coll = (ent->baseType == eBaseTypeStatic);
+#endif
 
     ent->collModel = NULL;
     ent->camcollModel = NULL;
@@ -123,6 +127,10 @@ void zCollGeom_Init()
 
         for (i = 0; i < sCollisionGeomTable[k].sTableCount; i++) {
             if (sCollisionGeomTable[k].sTableList[i].baseModel) {
+#if IN_JUL19
+                sCollisionGeomTable[k].sTableList[i].baseModel =
+                    (RpAtomic*)xSTFindAsset((U32)sCollisionGeomTable[k].sTableList[i].baseModel);
+#else
                 U32 hash = (U32)sCollisionGeomTable[k].sTableList[i].baseModel;
                 sCollisionGeomTable[k].sTableList[i].baseModel = (RpAtomic*)xSTFindAsset(hash);
 
@@ -130,6 +138,7 @@ void zCollGeom_Init()
                     hash = xStrHashCat(hash, ".dff");
                     sCollisionGeomTable[k].sTableList[i].baseModel = (RpAtomic*)xSTFindAsset(hash);
                 }
+#endif
             }
 
             for (j = 0; j < 1; j++) {
