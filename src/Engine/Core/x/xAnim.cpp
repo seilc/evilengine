@@ -1375,11 +1375,7 @@ void xAnimPhysicsEval(xAnimPhysicsData* phys, F32 time, xVec3* disp, F32* yaw)
         interp -= index;
 
         xVec3SMul(disp, &phys->tranTable[index + 1], interp);
-#if RAT || ROTU
-        disp->AddScale(phys->tranTable[index], 1.0f - interp);
-#else
-        xVec3AddScaled(disp, &phys->tranTable[index], 1.0f - interp);
-#endif
+        xVEC3ADDSCALED(disp, &phys->tranTable[index], 1.0f - interp);
 
         if (phys->yawTable) {
             *yaw = interp * (phys->yawTable[index + 1] - phys->yawTable[index]) + phys->yawTable[index];

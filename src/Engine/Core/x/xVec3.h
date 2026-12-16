@@ -315,6 +315,11 @@ void xVec3AddTo(xVec3* a, const xVec3* b);
 void xVec3AddScaled(xVec3* a, const xVec3* b, F32 scale);
 void xVec3AddScaled(xVec3& a, const xVec3& b, F32 scale);
 void xVec3AddScaled(xVec3& o, const xVec3& a, const xVec3& b, F32 scale);
+#if RAT || ROTU
+#define xVEC3ADDSCALED(a, b, scale) (a)->AddScale(*(b), scale) // ALIAS (evilengine)
+#else
+#define xVEC3ADDSCALED(a, b, scale) xVec3AddScaled(a, b, scale) // ALIAS (evilengine)
+#endif
 void xVec3Sub(xVec3* o, const xVec3* a, const xVec3* b);
 void xVec3Sub(xVec3& o, const xVec3& a, const xVec3& b);
 void xVec3SubFrom(xVec3* a, const xVec3* b);
