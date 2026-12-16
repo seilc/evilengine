@@ -16,8 +16,9 @@ class xNurbs;
 #else
 namespace x
 {
-    struct NURBS;
+    class NURBS;
 }
+#define xNurbs x::NURBS // ALIAS (evilengine)
 #endif
 
 // GUESSED NAMES
@@ -70,11 +71,7 @@ struct xEntSpeedData
 struct xEntSplineData
 {
     xEntSpeedData speed_data;
-#if RAT || ROTU
     xNurbs* spline;
-#else
-    x::NURBS* spline;
-#endif
     F32 u;
     bool arrived;
     F32 position_blend_v;

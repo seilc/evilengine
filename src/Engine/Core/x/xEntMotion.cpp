@@ -144,11 +144,7 @@ void xEntMotionSetup(xEntMotion* motion, xScene*)
     else if (motion->type == k_XENTMOTIONTYPE_ORBIT) {
     } else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
-#if RAT || ROTU
         motion->spl.spline = (xNurbs*)xSTFindAsset(motion->asset->spl.spline_id);
-#else
-        motion->spl.spline = (x::NURBS*)xSTFindAsset(motion->asset->spl.spline_id);
-#endif
         xASSERT_FMT_L(256, motion->spl.spline, "Specified spline cannot be found");
         motion->spl.u = motion->spl.spline->start();
     }
