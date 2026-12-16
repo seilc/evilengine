@@ -10,6 +10,9 @@
 #include "xShadow.h"
 #include "xDebugTweak.h"
 #include "xRenderState.h"
+#if IN_JUL19
+#include "iDraw.h"
+#endif
 
 #include "decomp.h"
 
@@ -85,7 +88,9 @@ void iCameraSetOrthoProjection(RwCamera* cam, bool ortho)
 
 RwCamera* iCameraCreate(S32 width, S32 height, S32 mainGameCamera)
 {
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
     RwV2d vw;
     RwCamera* camera;
     RwFrame* cameraFrame;
@@ -126,7 +131,9 @@ void iCameraDestroy(RwCamera* camera)
 {
     xASSERT_L(197, camera);
 
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
     RpWorld* pWorld;
 
     iMemMgrEnableRenderWareMemoryHack(true);
@@ -220,6 +227,9 @@ void iCameraShowRaster(RwCamera* cam)
     xASSERT_L(354, cam);
 
     RwCameraShowRaster(cam, NULL, 0);
+#if IN_JUL19
+    iXFBflip();
+#endif
 }
 
 void iCameraUpdatePos(RwCamera* cam, xMat4x3* pos)
@@ -272,7 +282,9 @@ void iCameraAssignEnv(RwCamera* camera, iEnv* env_geom)
     xASSERT_L(500, env_geom);
     xASSERT_L(501, env_geom->world);
 
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     globalCamera = camera;
     RpWorldAddCamera(env_geom->world, camera);
