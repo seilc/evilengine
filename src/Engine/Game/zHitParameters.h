@@ -110,7 +110,9 @@ enum zHitTarget
     zHT_RIGHT,
     zHT_ENTITY,
     zHT_ENV,
+#if RAT || ROTU
     zHT_CRITICAL,
+#endif
     zHT_COUNT
 };
 
