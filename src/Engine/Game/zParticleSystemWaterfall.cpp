@@ -42,7 +42,11 @@ S32 zParticleSystemWaterfall::get_asset_size() const
 
 S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
 {
+#if IN_JUL19
+    ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)apool;
+#else
     FPTANK_BEGIN(pos_color_size, apool);
+#endif
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
@@ -66,19 +70,39 @@ S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& a
         v.x = p->loc.x;
         v.y = p->loc.y;
         v.z = p->loc.z;
+#if IN_JUL19
+        v.w = MAX(p->width, p->height);
+#else
         v.w = p->height;
+#endif
         xIF_SPHERE_VISIBLE((RwV3d&)v, v.w) {
+#if IN_JUL19
+            pool.next();
+            if (!pool.valid()) {
+                end = p;
+                break;
+            }
+
+            *pool.pos = p->loc;
+            *pool.color = p->color;
+            pool.size->assign(p->width, p->height);
+#else
             FPTANK_NEXT(pos_color_size);
 
             *pool_pos = p->loc;
             *(U32*)pool_color = *(U32*)&p->color;
             pool_size->assign(p->width, p->height);
+#endif
         }
 
         p++;
     }
+#if IN_JUL19
+    return end - (particle_instance*)mem;
+#else
     FPTANK_END(pos_color_size);
     return p - (particle_instance*)mem;
+#endif
 }
 
 void zParticleGeneratorWaterfall::update(F32 dt)
@@ -87,7 +111,11 @@ void zParticleGeneratorWaterfall::update(F32 dt)
         return;
     locator.update(dt);
 
+#if RAT || ROTU
     emitted += xParticleBatchRequest(batch_id, asset->rate * dt);
+#else
+    emitted += asset->rate * dt;
+#endif
     S32 emit = emitted;
     if (emit <= 0)
         return;
@@ -198,19 +226,28 @@ void zParticleGeneratorWaterfall::reset()
         locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfall::activate(xEnt*)
+#else
+void zParticleGeneratorWaterfall::activate()
+#endif
 {
     zParticleGenerator::activate();
 
     locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfall::deactivate(xEnt*)
+#else
+void zParticleGeneratorWaterfall::deactivate()
+#endif
 {
     zParticleGenerator::deactivate();
     locator.deactivate();
 }
 
+#if RAT || ROTU
 bool zParticleGeneratorWaterfall::cullUpdate()
 {
     xVec3 center;
@@ -220,6 +257,7 @@ bool zParticleGeneratorWaterfall::cullUpdate()
     }
     return false;
 }
+#endif
 
 #if DEBUG || RELEASE
 void zParticleGeneratorWaterfall::add_tweaks(const char* prefix)
@@ -385,8 +423,14 @@ S32 zParticleSystemWaterfallMist::update_particles(U8* mem, S32 count, ptank_poo
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
+#if IN_JUL19
+        p->age += p->age_rate * dt;
+
+        F32 t = p->age;
+#else
         p->age += dt;
         F32 t = p->age * p->age_rate;
+#endif
         if (t >= 1.0f) {
             *p = *--end;
             continue;
@@ -436,7 +480,11 @@ void zParticleGeneratorWaterfallMist::update(F32 dt)
         return;
     locator.update(dt);
 
+#if RAT || ROTU
     emitted += xParticleBatchRequest(batch_id, asset->rate * dt);
+#else
+    emitted += asset->rate * dt;
+#endif
     S32 emit = emitted;
     if (emit <= 0)
         return;
@@ -543,19 +591,28 @@ void zParticleGeneratorWaterfallMist::reset()
         locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfallMist::activate(xEnt*)
+#else
+void zParticleGeneratorWaterfallMist::activate()
+#endif
 {
     zParticleGenerator::activate();
 
     locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfallMist::deactivate(xEnt*)
+#else
+void zParticleGeneratorWaterfallMist::deactivate()
+#endif
 {
     zParticleGenerator::deactivate();
     locator.deactivate();
 }
 
+#if RAT || ROTU
 bool zParticleGeneratorWaterfallMist::cullUpdate()
 {
     xVec3 center;
@@ -565,6 +622,7 @@ bool zParticleGeneratorWaterfallMist::cullUpdate()
     }
     return false;
 }
+#endif
 
 #if DEBUG || RELEASE
 void zParticleGeneratorWaterfallMist::add_tweaks(const char* prefix)
@@ -632,8 +690,14 @@ S32 zParticleSystemWaterfallSplash::update_particles(U8* mem, S32 count, ptank_p
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
+#if IN_JUL19
+        p->age += p->age_rate * dt;
+
+        F32 t = p->age;
+#else
         p->age += dt;
         F32 t = p->age * p->age_rate;
+#endif
         if (t >= 1.0f) {
             *p = *--end;
             continue;
@@ -682,7 +746,11 @@ void zParticleGeneratorWaterfallSplash::update(F32 dt)
         return;
     locator.update(dt);
 
+#if RAT || ROTU
     emitted += xParticleBatchRequest(batch_id, asset->rate * dt);
+#else
+    emitted += asset->rate * dt;
+#endif
     S32 emit = emitted;
     if (emit <= 0)
         return;
@@ -790,19 +858,28 @@ void zParticleGeneratorWaterfallSplash::reset()
         locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfallSplash::activate(xEnt*)
+#else
+void zParticleGeneratorWaterfallSplash::activate()
+#endif
 {
     zParticleGenerator::activate();
 
     locator.activate(*asset, attach_to);
 }
 
+#if RAT || ROTU
 void zParticleGeneratorWaterfallSplash::deactivate(xEnt*)
+#else
+void zParticleGeneratorWaterfallSplash::deactivate()
+#endif
 {
     zParticleGenerator::deactivate();
     locator.deactivate();
 }
 
+#if RAT || ROTU
 bool zParticleGeneratorWaterfallSplash::cullUpdate()
 {
     xVec3 center;
@@ -812,6 +889,7 @@ bool zParticleGeneratorWaterfallSplash::cullUpdate()
     }
     return false;
 }
+#endif
 
 #if DEBUG || RELEASE
 void zParticleGeneratorWaterfallSplash::add_tweaks(const char* prefix)

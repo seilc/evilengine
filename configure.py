@@ -1234,7 +1234,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zParticleSystemRain.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zParticleSystems.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zParticleSystemSnow.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zParticleSystemWaterfall.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zParticleSystemWaterfall.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPendulum.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPickup.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlatform.cpp"),
