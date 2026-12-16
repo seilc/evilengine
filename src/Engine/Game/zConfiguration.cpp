@@ -51,7 +51,7 @@ const U32 player_tag[PLAYER_COUNT] = {
     IDTAG('P','L','Y','5'),
     0
 };
-#else
+#elif ROTU
 char* player_model_info[PLAYER_COUNT] = {
     "mr_i_bind.MINF",
     "frozone_bind.MINF"
@@ -66,16 +66,58 @@ const U32 player_tag[PLAYER_COUNT] = {
     IDTAG('P','L','M','1'),
     IDTAG('P','L','F','1')
 };
+#else
+char* player_model_info[PLAYER_COUNT] = {
+    "mr_i_young_bind.MINF",
+    "mr_i_disguise_bind.MINF",
+    "mr_i_fatold_bind.MINF",
+    "mr_i_fatnew_bind.MINF",
+    "mr_i_super_bind.MINF",
+    "elastigirl_young_bind.MINF",
+    "elastigirl_super_bind.MINF",
+    "dash_norm_bind.MINF",
+    "dash_super_bind.MINF",
+    "vi_ball_bind.MINF",
+    "violet_super_bind.MINF"
+};
+
+char* player_lorez_model[PLAYER_COUNT] = {
+    "mr_i_young_lorez_bind",
+    "mr_i_disguise_lorez_bind",
+    "mr_i_fatold_lorez_bind",
+    NULL,
+    "mr_i_super_lorez_bind",
+    NULL,
+    NULL,
+    "dash_norm_lorez_bind",
+    "dash_super_lorez_bind",
+    NULL,
+    NULL
+};
+
+const U32 player_tag[PLAYER_COUNT] = {
+    IDTAG('P','L','Y','0'),
+    IDTAG('P','L','Y','1'),
+    IDTAG('P','L','Y','2'),
+    IDTAG('P','L','Y','3'),
+    IDTAG('P','L','Y','4'),
+    IDTAG('P','L','Y','5'),
+    IDTAG('P','L','Y','6'),
+    IDTAG('P','L','Y','7'),
+    IDTAG('P','L','Y','8'),
+    IDTAG('P','L','Y','9'),
+    IDTAG('P','L','Y','B')
+};
 #endif
 
 struct zConfig_ScenePlayer_MapEntry
 {
     U32 scene_tag;
     U32 scene_mask;
-#if RAT
-    PLAYER_ENUM player_enum[4];
-#else
+#if ROTU
     PLAYER_ENUM player_enum[2];
+#else
+    PLAYER_ENUM player_enum[4];
 #endif
     U32 pointerToPlayer[10];
     S32 playerCount;
@@ -139,7 +181,6 @@ U32 zConfig_getPlayerTagFromEnum(PLAYER_ENUM player)
     return player_tag[player];
 }
 
-// UNUSED (code from Incredibles GC, Incredibles PS2)
 void zConfig_setScenePlayer_MapEntry_Fixed(U32 sceneID, U32 _player_tag, U32 idx)
 {
     for (S32 i = 0; i < scene_player_map_max; i++) {
@@ -175,7 +216,6 @@ void zConfig_setScenePlayer_MapEntry(U32 sceneID, U32 _player_tag)
     scene_player_map_max++;
 }
 
-// UNUSED (code from Incredibles GC, Incredibles PS2)
 U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx)
 {
     xASSERT(numChars && numChars < 5);
@@ -222,7 +262,7 @@ U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx)
     return 0;
 }
 
-#if RAT
+#if !ROTU
 U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
 {
     for (S32 i = 0; i < scene_player_map_max; i++) {
@@ -238,7 +278,11 @@ U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx)
         }
     }
 
+#if RAT
     return player_tag[REMY];
+#else
+    return player_tag[MR_INCREDIBLE_OLD_FAT_RED];
+#endif
 }
 #endif
 
@@ -259,8 +303,10 @@ const char* zConfig_getPlayerModelInfoString(U32 _tag)
 
 #if RAT
     return player_model_info[REMY][0];
-#else
+#elif ROTU
     return player_model_info[MR_INCREDIBLE_OLD_FIT];
+#else
+    return player_model_info[MR_INCREDIBLE_OLD_FAT_RED];
 #endif
 }
 
@@ -306,8 +352,10 @@ PLAYER_ENUM zConfig_getPlayerEnum(U32 sceneID, S32 playerIdx)
 
 #if RAT
     return REMY;
-#else
+#elif ROTU
     return MR_INCREDIBLE_OLD_FIT;
+#else
+    return MR_INCREDIBLE_YOUNG;
 #endif
 }
 

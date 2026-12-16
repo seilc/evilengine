@@ -40,9 +40,9 @@ U8 zConfigIsMRIOnLeft(U32 sceneID);
 #endif
 U32 zConfig_getPlayerEnumIdx(U32 _player_tag);
 U32 zConfig_getPlayerTagFromEnum(PLAYER_ENUM player);
-void zConfig_setScenePlayer_MapEntry_Fixed(U32 sceneID, U32 _player_tag, U32 idx); // UNUSED
+void zConfig_setScenePlayer_MapEntry_Fixed(U32 sceneID, U32 _player_tag, U32 idx);
 void zConfig_setScenePlayer_MapEntry(U32 sceneID, U32 _player_tag);
-U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx); // UNUSED
+U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx);
 #if !ROTU
 U32 zConfig_getPlayerTag(U32 sceneID, S32 playerIdx);
 #endif

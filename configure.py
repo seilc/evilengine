@@ -1130,7 +1130,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCommonPlayer.cpp"),
             GameObject(Matching, "Engine/Game/zCommonPlayerActions.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zConditional.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zConfiguration.cpp"),
+            GameObject(Matching, "Engine/Game/zConfiguration.cpp"),
             GameObject(Matching, "Engine/Game/zConversation.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCutsceneMgr.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zDestructible.cpp"),
