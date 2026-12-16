@@ -84,7 +84,13 @@ void xSndMgrUpdate(F32 dt);
 void xSndMgrSceneExit();
 void xSndMgrExit();
 bool xSndMgrDoesEffects(S16 eSoundCategory);
+#if IN_JUL19
+void xSndMgrStopSounds(S16 eSoundCategory);
+#elif INCREDIBLES
+void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused = false);
+#else
 void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused, bool bInReset = false);
+#endif
 void xSndMgrStopPausedSounds(S16 eSoundCategory);
 void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType = true);
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
