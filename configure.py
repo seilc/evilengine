@@ -1093,7 +1093,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zActionLine.cpp", sym="on" if GAME != "RAT" else None),
             GameObject(Matching, "Engine/Game/zAnimCache.cpp"),
             GameObject(Matching, "Engine/Game/zAnimCustom.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zAnimList.cpp"),
+            GameObject(Matching, "Engine/Game/zAnimList.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zAssetTypes.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zAsync.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zBase.cpp"),

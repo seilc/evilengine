@@ -52,10 +52,12 @@ void zAnimListInit()
             PKRAssetTOCInfo ainfo;
             xSTGetAssetInfoByType('ALST', i, &ainfo);
 
+#if RAT || ROTU
             if (zala->stateHashes[0] != 0xA0F81E55) {
                 AddAnimCustom(zala);
                 continue;
             }
+#endif
 
             xAnimTable* atbl = xAnimTableNew("");
             xASSERT_L(103, atbl);
