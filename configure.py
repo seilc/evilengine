@@ -919,7 +919,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xScrFx.cpp"),
             GameObject(Matching, "Engine/Core/x/xScrPulseGlare.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xserializer.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xShadow.cpp"),
+            GameObject(Matching, "Engine/Core/x/xShadow.cpp"),
             GameObject(Matching, "Engine/Core/x/xShadowSimple.cpp"),
             GameObject(Matching, "Engine/Core/x/xSkyDome.cpp"),
             GameObject(Matching, "Engine/Core/x/xSndMgr.cpp"),

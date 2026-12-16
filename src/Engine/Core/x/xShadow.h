@@ -61,11 +61,21 @@ extern RwCamera* ShadowCamera;
 #if !IN_JUL19
 extern S32 SHADOW_CACHE_POLY_MAX;
 #endif
+#if RAT || ROTU
 extern xVec3 gShadowObjectRadius;
+#else
+extern F32 gShadowObjectRadius;
+#endif
 
 void xShadowInit();
 void xShadowExit(); // UNUSED
+#if IN_JUL19
+void xShadowManager_Init(S32 numEnts);
+#elif IN_SEP12 || IN_SEP13
+void xShadowManager_Init(S32 numEnts, S32 maxPolys);
+#else
 void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches);
+#endif
 void xShadowManager_Reset(); // UNUSED
 void xShadowManager_Add(xEnt* ent);
 void xShadowManager_Remove(xEnt* ent); // UNUSED
