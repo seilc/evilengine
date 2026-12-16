@@ -69,7 +69,7 @@ struct ztalkbox : xBase
     static void update_all(xScene& s, F32 dt);
     static void render_all();
     static void reset_all();
-    static ztalkbox* get_active(); // UNUSED
+    static ztalkbox* get_active();
     static void permit(U32 add_flags, U32 remove_flags); // UNUSED
     static void end_conversation_all();
 

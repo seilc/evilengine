@@ -1268,7 +1268,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSpotlight.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSurface.cpp"),
             GameObject(Matching, "Engine/Game/zSymbol.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zTalkBox.cpp"),
+            GameObject(Matching, "Engine/Game/zTalkBox.cpp"),
             GameObject(Matching, "Engine/Game/zTaskBox.cpp"),
             GameObject(Matching, "Engine/Game/zTextBox.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zThrowableSystem.cpp", sym="on"),

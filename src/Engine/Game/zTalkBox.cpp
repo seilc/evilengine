@@ -20,13 +20,20 @@
 #include "zEvent.h"
 #include "zGame.h"
 #include "zMusic.h"
+#if RAT || ROTU
 #include "zNPCBaseIN2.h"
+#endif
 #include "zOtherAsset.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zTextBox.h"
 #if ROTU
 #include "xSpacePartitionTree.h"
+#endif
+#if INCREDIBLES
+#include "zGlobals.h"
+#include "zMain.h"
+#include "zNPC.h"
 #endif
 
 #include "decomp.h"
@@ -201,7 +208,11 @@ struct shared_type
     ztalkbox::callback* cb;
     fixed_queue<trigger_pair, 32> triggered;
     F32 volume;
+#if RAT || ROTU
     zNPC::zNPCBaseIN2* speak_npc;
+#else
+    zNPC::base* speak_npc;
+#endif
     U32 speak_player;
 };
 
@@ -210,6 +221,7 @@ shared_type shared;
 inline U32& pad_pressed()
 {
     if ((shared.permit & 0x2) && shared.active && shared.active->flag.visible) {
+#if RAT || ROTU
         S32 j;
         for (j = 0; j < k_XPAD_MAX; j++) {
             if (xTRCPadIsPort(j, TRC_PadActive)) {
@@ -217,6 +229,9 @@ inline U32& pad_pressed()
             }
         }
         return mPad[j].pressed;
+#else
+        return globals.pad0->pressed;
+#endif
     }
 
     static U32 zero;
@@ -231,6 +246,9 @@ void speak_stop()
         shared.speak_npc = NULL;
     }
     if (shared.speak_player) {
+#if !RAT && !ROTU
+        ZPLAYER->SpeakStop();
+#endif
         shared.speak_player = 0;
     }
 }
@@ -246,7 +264,51 @@ void trigger(U32 event)
         zEntEvent(shared.active, shared.active, event);
 }
 
-void trigger_pads(U32 pressed); // UNUSED
+void trigger_pads(U32 pressed)
+{
+    if (pressed & k_XPAD_UP) {
+        trigger(eEventPadPressUp);
+    }
+    if (pressed & k_XPAD_DOWN) {
+        trigger(eEventPadPressDown);
+    }
+    if (pressed & k_XPAD_LEFT) {
+        trigger(eEventPadPressLeft);
+    }
+    if (pressed & k_XPAD_RIGHT) {
+        trigger(eEventPadPressRight);
+    }
+    if (pressed & k_XPAD_START) {
+        trigger(eEventPadPressStart);
+    }
+    if (pressed & k_XPAD_SELECT) {
+        trigger(eEventPadPressSelect);
+    }
+    if (pressed & k_XPAD_R1) {
+        trigger(eEventPadPressR1);
+    }
+    if (pressed & k_XPAD_R2) {
+        trigger(eEventPadPressR2);
+    }
+    if (pressed & k_XPAD_L1) {
+        trigger(eEventPadPressL1);
+    }
+    if (pressed & k_XPAD_L2) {
+        trigger(eEventPadPressL2);
+    }
+    if (pressed & k_XPAD_A) {
+        trigger(eEventPadPressX);
+    }
+    if (pressed & k_XPAD_B) {
+        trigger(eEventPadPressO);
+    }
+    if (pressed & k_XPAD_C) {
+        trigger(eEventPadPressTriangle);
+    }
+    if (pressed & k_XPAD_D) {
+        trigger(eEventPadPressSquare);
+    }
+}
 
 void flush_triggered()
 {
@@ -544,13 +606,21 @@ bool trigger_sound(const xtextbox::jot& j)
         F32 fVolume = shared.volume * MAX(c.volume.left, c.volume.right);
         shared.sounds.play(c.soundgroup, 0, NULL, NULL, NULL, &fVolume, NULL);
         ztalkbox& talk = *shared.active;
+#if RAT || ROTU
         zNPC::zNPCBaseIN2* npc = NULL;
+#else
+        zNPC::base* npc = NULL;
+#endif
         xEnt* player = NULL;
         switch (c.speaker) {
         case 0:
             break;
         case 1:
+#if RAT || ROTU
             player = CURPLAYERS[0];
+#else
+            player = ZPLAYER;
+#endif
             break;
         case 2:
             npc = talk.npc;
@@ -558,8 +628,13 @@ bool trigger_sound(const xtextbox::jot& j)
         default:
             xBase* obj = zSceneFindObject(c.speaker);
             if (obj) {
+#if RAT || ROTU
                 if (obj->baseType == eBaseTypeNPC) npc = (zNPC::zNPCBaseIN2*)obj;
                 else if (obj->baseType == eBaseTypePlayer) player = CURPLAYERS[0];
+#else
+                if (obj->baseType == eBaseTypeNPC) npc = (zNPC::base*)obj;
+                else if (obj->baseType == eBaseTypePlayer) player = ZPLAYER;
+#endif
             }
             break;
         }
@@ -569,6 +644,9 @@ bool trigger_sound(const xtextbox::jot& j)
             zEntEvent(NULL, npc, eEventNPCSpeakStart, params, NULL, c.soundgroup);
             shared.speak_npc = npc;
         } else if (player) {
+#if !RAT && !ROTU
+            ZPLAYER->SpeakStart(c.soundgroup, c.anim - 1);
+#endif
             shared.speak_player = 1;
         }
         break;
@@ -642,13 +720,22 @@ void parse_tag_teleport(xtextbox::jot& j, const xtextbox&, const xtextbox&, cons
 }
 void move_player(const xVec3& loc)
 {
+#if RAT || ROTU
     xVec3& oloc1 = *(xVec3*)&CURPLAYERS[0]->model->Mat->pos;
     xVec3& oloc2 = CURPLAYERS[0]->frame->mat.pos;
+#else
+    xVec3& oloc1 = *(xVec3*)&ZPLAYER->model->Mat->pos;
+    xVec3& oloc2 = ZPLAYER->frame->mat.pos;
+#endif
     oloc1 = oloc2 = loc;
 }
 void turn_player(F32 yaw)
 {
+#if RAT || ROTU
     xMat4x3& mat = *(xMat4x3*)CURPLAYERS[0]->model->Mat;
+#else
+    xMat4x3& mat = *(xMat4x3*)ZPLAYER->model->Mat;
+#endif
     xVec3 ypr;
     xMat3x3GetEuler(&mat, &ypr);
     ypr.x = yaw;
@@ -677,10 +764,22 @@ void reset_tag_trap(xtextbox::jot& j, const xtextbox&, const xtextbox& ctb, cons
     c = shared.active->asset->trap != 0;
 }
 
+#if RAT || ROTU
 bool trigger_trap(const xtextbox::jot&)
 {
     return true;
 }
+#else
+bool trigger_trap(const xtextbox::jot& j)
+{
+    if (j.context) {
+        zPlayerControlOff(CONTROL_OWNER_TALK_BOX);
+    } else {
+        zPlayerControlOn(CONTROL_OWNER_TALK_BOX);
+    }
+    return true;
+}
+#endif
 
 void parse_tag_wait(xtextbox::jot& j, const xtextbox&, const xtextbox& ctb, const xtextbox::split_tag& ti)
 {
@@ -811,7 +910,11 @@ xtextbox::tag_type new_tags[] = {
 
 size_t new_tags_size = ARRAY_LENGTH(new_tags);
 
+#if IN_JUL19
+F32 music_fade = 0.3f;
+#else
 F32 music_fade = gDialogueMusicLevel;
+#endif
 F32 music_fade_delay = 0.5f;
 
 void start_audio_effect(ztalkbox& e)
@@ -872,7 +975,11 @@ inline bool is_wait_jot(const xtextbox::jot& j)
 inline bool is_wait_jot(S32 index)
 {
     xASSERT((index > 0) && (index < (int)shared.lt.jots_size()));
+#if RAT || ROTU
     return is_wait_jot(shared.lt.get_jot(index));
+#else
+    return is_wait_jot(shared.lt.jots()[index]);
+#endif
 }
 
 void update_page(); // UNUSED
@@ -940,7 +1047,11 @@ inline bool trigger_jot(const xtextbox::jot& j)
 inline bool trigger_jot(S32 index)
 {
     xASSERT_L(1231, (index >= 0) && (index <= (int)shared.lt.jots_size()));
+#if RAT || ROTU
     return trigger_jot(shared.lt.get_jot(index));
+#else
+    return trigger_jot(shared.lt.jots()[index]);
+#endif
 }
 
 class start_state_type : public state_type
@@ -983,10 +1094,17 @@ public:
             if (!trigger_jot(shared.end_jot++)) break;
 
         if (shared.end_jot == shared.page_end_jot) {
+#if RAT || ROTU
             const xtextbox::jot* prev = &shared.lt.get_jot(shared.end_jot - 1);
             if (prev->flag.page_break && shared.end_jot - 1 > shared.begin_jot) {
                 prev = &shared.lt.get_jot(shared.end_jot - 2);
             }
+#else
+            const xtextbox::jot* prev = shared.lt.jots() + shared.end_jot - 1;
+            if (prev->flag.page_break && shared.end_jot - 1 > shared.begin_jot) {
+                prev--;
+            }
+#endif
             if (!is_wait_jot(*prev)) shared.wait = shared.auto_wait;
         }
     }
@@ -1095,6 +1213,9 @@ inline void stop()
     shared.state->stop();
     hide_prompts();
     shared.active->MasterTellSlaves(0);
+#if !RAT && !ROTU
+    zPlayerControlOn(CONTROL_OWNER_TALK_BOX);
+#endif
     trigger(eEventTalkBox_OnStop);
     if (shared.cb) shared.cb->on_stop();
     shared.state = NULL;
@@ -1127,7 +1248,9 @@ void cb_dispatch(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32)
 
     switch (event) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
     case eEventSceneEnd:
         e.reset();
         break;
@@ -1161,12 +1284,21 @@ void cb_dispatch(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32)
     case eEventClearText:
         e.clear_text();
         break;
+#if RAT || ROTU
     case eEventPadPressX:
     case eEventPadPressSquare:
     case UNUSED_eEventOpenTBox:
     case UNUSED_eEventCloseTBox:
     case eEventTalkBox_OnSignal10:
     case eEventTalkBox_OnSignal11:
+#else
+    case eEventPadPressRight:
+    case eEventPadPressLeft:
+    case UNUSED_eEventOpenTBox:
+    case UNUSED_eEventCloseTBox:
+    case eEventTalkBox_OnSignal18:
+    case eEventTalkBox_OnSignal19:
+#endif
     case eEventTalkBox_OnStart:
     case eEventTalkBox_OnYes:
     case eEventTalkBox_OnNo:
@@ -1279,20 +1411,36 @@ void ztalkbox::clear_text()
     set_text((const char*)NULL);
 }
 
+#if RAT || ROTU
 void ztalkbox::start_talk(const char* s, callback* cb, zNPC::zNPCBaseIN2* npc)
+#else
+void ztalkbox::start_talk(const char* s, callback* cb, zNPC::base* npc)
+#endif
 {
     this->npc = npc;
 
     xASSERT_L(1737, asset != 0);
     stop_talk();
+#if RAT || ROTU
     xSndMgrStopSounds(2, false);
     xSndMgrStopSounds(3, false);
+#else
+    xSndMgrStopSounds(2);
+#endif
     activate(*this);
     shared.cb = cb;
     shared.wait_event_mask = 0;
     reset_auto_wait();
     shared.allow_quit = asset->allow_quit != 0;
     shared.quitting = false;
+
+#if !RAT && !ROTU
+    if (asset->trap) {
+        zPlayerControlOff(CONTROL_OWNER_TALK_BOX);
+    } else {
+        zPlayerControlOn(CONTROL_OWNER_TALK_BOX);
+    }
+#endif
 
     MasterTellSlaves(1);
     update_prompts();
@@ -1309,7 +1457,11 @@ void ztalkbox::start_talk(const char* s, callback* cb, zNPC::zNPCBaseIN2* npc)
     shared.state->start();
 }
 
+#if RAT || ROTU
 void ztalkbox::start_talk(U32 text_id, callback* cb, zNPC::zNPCBaseIN2* npc)
+#else
+void ztalkbox::start_talk(U32 text_id, callback* cb, zNPC::base* npc)
+#endif
 {
     if (!text_id) {
         start_talk((const char*)NULL, cb, npc);
@@ -1430,6 +1582,13 @@ void ztalkbox::update_all(xScene& s, F32 dt)
         ztalkbox& talk = *shared.active;
         xASSERT_L(1930, talk.asset != 0);
         trigger_pads_enum tp = (trigger_pads_enum)talk.triggerPads;
+#if !RAT && !ROTU
+        if ((tp == TP_ACTIVE && !globals.player.ControlOff) ||
+            (tp == TP_TRAPPED && globals.player.ControlOff) ||
+            tp == TP_FORCED_ACTIVE) {
+            trigger_pads(pad_pressed());
+        }
+#endif
     }
 
     shared.delay_events = false;
@@ -1462,6 +1621,11 @@ void ztalkbox::reset_all()
     shared.lt.clear();
     shared.speak_npc = NULL;
     shared.speak_player = 0;
+}
+
+ztalkbox* ztalkbox::get_active()
+{
+    return shared.active;
 }
 
 static xBase* end_conversation_callback(ztalkbox* box, zScene*, void*)
