@@ -25,6 +25,9 @@
 #include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zTransient.h"
+#if INCREDIBLES
+#include "zMain.h"
+#endif
 
 #include "decomp.h"
 
@@ -758,7 +761,11 @@ namespace {
             m->age = m->age_rate * ((1.0f - s) * age_delta);
 
             if (m->age > 0.0001f && m->age < 1.0f) {
+#if RAT || ROTU
                 cfg.anim.eval_linear(cfg.anim.clamp_t_min_max(m->age), &m->anim.alpha);
+#else
+                cfg.anim.eval_linear(m->age, &m->anim.alpha);
+#endif
 
                 F32 vel_decay_mult = xexp(-cfg.vel_decay * m->age);
                 m->vel *= vel_decay_mult;
@@ -782,10 +789,12 @@ namespace {
         if (group < 0) {
             return;
         }
+#if RAT || ROTU
         if (cfg.streak.life <= 0.0f) {
             xASSERT_DESIGN_L(1018, cfg.streak.life, "Streak in asset 0x%x has zero life.", cfg.id);
             return;
         }
+#endif
 
         F32 alpha_vel = -cfg.streak.alpha / cfg.streak.life;
         for (S32 i = 0; i < amount; i++) {
@@ -1092,11 +1101,40 @@ namespace {
             pool.rs.texture = group->texture;
             pool.reset();
 
+#if !IN_JUL19
             FPTANK_BEGIN(color_mat, pool);
+#endif
 
             streak_particle* streak = streaks + group->start, * end_streak = streak + group->size;
             while (streak != end_streak) {
                 xIF_SPHERE_VISIBLE(streak->loc.m_RwV3d, streak->width) {
+#if IN_JUL19
+                    pool.next();
+                    if (!pool.valid())
+                        break;
+
+                    pool.mat->up = streak->vel;
+                    pool.mat->at = cam_mat.at;
+                    pool.mat->right.cross(pool.mat->up, pool.mat->at);
+                    pool.mat->right.safe_normalize(cam_mat.right);
+                    pool.mat->up.safe_normalize(cam_mat.up);
+                    pool.mat->pos = streak->loc;
+                    pool.mat->up *= streak->length;
+                    pool.mat->right *= streak->width;
+                    pool.mat->pos.x -= 0.5f * pool.mat->up.x;
+                    pool.mat->pos.y -= 0.5f * pool.mat->up.y;
+                    pool.mat->pos.z -= 0.5f * pool.mat->up.z;
+
+                    U8 alpha;
+                    if (streak->alpha >= 1.0f)
+                        alpha = 255;
+                    else
+                        alpha = (U8)(255.0f * streak->alpha + 0.5f);
+                    pool.color->b = alpha;
+                    pool.color->g = alpha;
+                    pool.color->r = alpha;
+                    pool.color->a = MAX(alpha, min_alpha);
+#else
                     FPTANK_NEXT(color_mat);
 
                     F32 Vx = streak->vel.x, Vy = streak->vel.y, Vz = streak->vel.z;
@@ -1116,13 +1154,16 @@ namespace {
 
                     S32 alpha = (streak->alpha >= 1.0f) ? 255 : (S32)(255.9f * streak->alpha);
                     *(U32*)pool_color = alpha + (alpha << 8) + (alpha << 16) + (alpha << 24);
+#endif
                 }
 
                 ++streak;
             }
 
+#if !IN_JUL19
             FPTANK_END(color_mat);
             DECOMP_FORCEVREGS(_fptank_pool);
+#endif
             pool.flush();
         }
     }
@@ -1428,16 +1469,23 @@ namespace {
                 break;
         }
         if (total > 0) {
+#if IN_JUL19
+            cfg.anim = xMEMNEW(eMemMgrTag_Anim) curve_node[total];
+            cfg.anim_size = total;
+#else
             cfg.anim_size = (total == 1) ? 2 : total;
             cfg.anim = xMEMNEW(eMemMgrTag_Anim) curve_node[cfg.anim_size];
+#endif
             memset(cfg.anim, 0, total * sizeof(curve_node));
             for (U32 i = 0; i < total; ++i) {
                 curve_node& n = cfg.anim[i];
                 sprintf(buffer, "anim %d", i);
                 read_list((F32*)&cfg.anim[i], 6, buffer, values, sec.count);
             }
+#if !IN_JUL19
             if (total == 1)
                 cfg.anim[1] = cfg.anim[0];
+#endif
         }
     }
 
@@ -1700,6 +1748,76 @@ namespace {
         cfg.texture.decal = 0;
     }
 
+#if INCREDIBLES
+    void load_default_config_gauntlet_boom(ini_config& cfg)
+    {
+        load_default_config_plasma(cfg);
+
+        cfg.texture.fire = xStrHash("ExplosionFlash_Tan_64");
+        cfg.texture.smoke = xStrHash("ExplosionFlash_Smoke_tan_64");
+        cfg.texture.streak = xStrHash("spark_single2");
+        cfg.texture.spark = xStrHash("spark_single2");
+        cfg.texture.glare = xStrHash("LensFlare01");
+        cfg.texture.decal = 0;
+
+        cfg.spark.life = 0.75f;
+        cfg.spark.rate = 50.0f;
+        cfg.spark.emit_delay = 0.0f;
+        cfg.spark.emit_time = 0.2f;
+        cfg.spark.scale = 0.15f;
+        cfg.spark.vel_min = 2.0f;
+        cfg.spark.vel_max = 15.0f;
+        cfg.spark.radius = 1.0f;
+        cfg.spark.gravity = -9.8f;
+        cfg.spark.alpha = 2.0f;
+
+        memset(&cfg.shake, 0, sizeof(cfg.shake));
+    }
+
+    void load_default_config_just_sparks(ini_config& cfg)
+    {
+        load_default_config_fire(cfg);
+
+        cfg.vel_decay = 0.0f;
+        cfg.emit_radius = 0.0f;
+        cfg.motes_min = 50;
+        cfg.motes_max = 60;
+        cfg.life_min = 0.6f;
+        cfg.life_max = 1.3f;
+        cfg.scale_min = 0.4f;
+        cfg.scale_max = 0.5f;
+        cfg.scale_fire = 0.0f;
+        cfg.scale_smoke = 0.0f;
+        cfg.vel_min = 1.0f;
+        cfg.vel_max = 2.0f;
+        cfg.sound = 0;
+
+        cfg.glare.life = 0.0f;
+        cfg.glare.scale = 0.0f;
+        xColorInit(cfg.glare.color, 0xff, 0xff, 0xff, 0);
+
+        memset(&cfg.warp, 0, sizeof(cfg.warp));
+        memset(&cfg.streak, 0, sizeof(cfg.streak));
+        memset(&cfg.shake, 0, sizeof(cfg.shake));
+        memset(&cfg.presence, 0, sizeof(cfg.presence));
+        memset(&cfg.decal, 0, sizeof(cfg.decal));
+        memset(&cfg.texture, 0, sizeof(cfg.texture));
+
+        cfg.texture.spark = xStrHash("spark_single2");
+
+        cfg.spark.life = 0.75f;
+        cfg.spark.rate = 40.0f;
+        cfg.spark.emit_delay = 0.0f;
+        cfg.spark.emit_time = 0.2f;
+        cfg.spark.scale = 0.15f;
+        cfg.spark.vel_min = 1.0f;
+        cfg.spark.vel_max = 0.5f;
+        cfg.spark.radius = 0.2f;
+        cfg.spark.gravity = -9.8f;
+        cfg.spark.alpha = 2.0f;
+    }
+#endif
+
     struct default_type_loader
     {
         const char* name;
@@ -1709,7 +1827,13 @@ namespace {
     const default_type_loader default_types[] = {
         { "Default Fire", load_default_config_fire },
         { "Default Plasma", load_default_config_plasma },
+#if IN_JUL19
+        { "Default Fire Trail", load_default_config_fire_trail },
+        { "Gauntlet Boom", load_default_config_gauntlet_boom },
+        { "Just Sparks", load_default_config_just_sparks }
+#else
         { "Default Fire Trail", load_default_config_fire_trail }
+#endif
     };
 
     void load_ini_configs()
@@ -1925,7 +2049,9 @@ namespace {
         if (presence->trail)
             presence->trail->presence = NULL;
         xTransient::space_tree.erase(presence->space_entry);
+#if !IN_JUL19
         presence->space_entry = NULL;
+#endif
         free_presence(presence);
     }
 
@@ -2021,7 +2147,11 @@ namespace {
             }
 
             const runtime_config& cfg = runtime_configs[m->type];
+#if RAT || ROTU
             cfg.anim.eval_linear(cfg.anim.clamp_t_min_max(m->age), (F32*)&m->anim);
+#else
+            cfg.anim.eval_linear(m->age, (F32*)&m->anim);
+#endif
             m->vel *= cfg.vel_decay_mult;
             F32 dloc = m->vel * dt;
             m->loc.x += dloc * m->dir.x;
@@ -2232,7 +2362,11 @@ namespace {
     void test_emit()
     {
         xVec3 center;
+#if RAT || ROTU
         center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+        center = xEntGetFrame(ZPLAYER)->pos;
+#endif
         center.y += tweak::test::emit_height;
         xVec3 offset;
         random_sphere_offset(offset, tweak::test::emit_random_offset);
@@ -2307,7 +2441,11 @@ namespace {
         }
         static xVec3 center = { 0.0f, 0.0f, 0.0f };
         if (tweak::test_spiral::bind_to_player || !was_active) {
+#if RAT || ROTU
             const xMat4x3& mat = *(xMat4x3*)CURPLAYERS[0]->model->Mat;
+#else
+            const xMat4x3& mat = *(xMat4x3*)ZPLAYER->model->Mat;
+#endif
             center = mat.pos;
             center.y += tweak::test_spiral::height;
         }
@@ -2354,7 +2492,11 @@ namespace {
             return;
         }
 
+#if RAT || ROTU
         xVec3 center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+        xVec3 center = xEntGetFrame(ZPLAYER)->pos;
+#endif
         center.y += tweak::test_streaks::height_above_player;
         for (S32 i = 0; i < emit; ++i) {
             streak_particle* streak = alloc_streak(group);
@@ -2402,7 +2544,11 @@ namespace {
             return;
         }
 
+#if RAT || ROTU
         xVec3 center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+        xVec3 center = xEntGetFrame(ZPLAYER)->pos;
+#endif
         center.y += tweak::test_sparks::height_above_player;
         for (S32 i = 0; i < emit; ++i) {
             spark_particle* spark = alloc_spark(group);
@@ -2455,7 +2601,9 @@ void zExplosion::scene_enter()
     sparks = xMEMNEW(eMemMgrTag_Explosion) spark_particle[MAX_SPARKS];
     spark_emitters = xMEMNEW(eMemMgrTag_Explosion) spark_emitter[MAX_SPARK_EMITTERS];
 
+#if !IN_JUL19
     presi_size = 0;
+#endif
 
     init_decals();
     load_runtime_configs();
@@ -2469,12 +2617,14 @@ void zExplosion::scene_exit()
 
 void zExplosion::reset()
 {
+#if !IN_JUL19
     presence_node* pres = presi, * end_pres = pres + presi_size;
     for (; pres != end_pres; ++pres) {
         if (pres->trail)
             pres->trail->presence = NULL;
         pres->space_entry = NULL;
     }
+#endif
 
     motes_used = 0;
     streak_emitters_used = 0;
@@ -2554,6 +2704,13 @@ void zExplosion::emit(S32 type, const xVec3& loc)
         xScreenWarp::emit(loc, cfg.warp.radius, cfg.warp.duration,
                           (xScreenWarp::type_enum)cfg.warp.type, cfg.warp.intensity, cfg.warp.freq, 0);
 
+#if IN_JUL19
+    if (cfg.glare.life > 0.0f && cfg.texture.glare)
+        xScrFXGlareAdd(&loc, cfg.glare.life, 1.0f, cfg.glare.scale, (1.0f / 255.0f) * cfg.glare.color.r,
+                       (1.0f / 255.0f) * cfg.glare.color.g, (1.0f / 255.0f) * cfg.glare.color.b,
+                       (1.0f / 255.0f) * cfg.glare.color.a, RwTextureGetRaster(cfg.texture.glare));
+#endif
+
     if (cfg.shake.time > 0.0f && cfg.shake.mag > 0.0f)
         xCameraFXShake(cfg.shake.time, cfg.shake.mag, cfg.shake.cycle, cfg.shake.rot_mag,
                        cfg.shake.radius, &loc, NULL, false);
@@ -2580,6 +2737,13 @@ void zExplosion::trail_emitter::start(S32 type, const xVec3& loc)
     sparks_emitted = 0.0f;
     presence = create_presence(loc, cfg.presence.delay, cfg.presence.life, cfg.presence.knockback,
                                cfg.presence.radius_begin, cfg.presence.radius_begin, cfg.presence.damage_player, cfg.presence.damage_npc, cfg.presence.damage_other, true, this);
+
+#if IN_JUL19
+    if (cfg.glare.life > 0.0f && cfg.texture.glare)
+        glare_id = xScrFXGlareAdd(&loc, HUGE, 1.0f, cfg.glare.scale, (1.0f / 255.0f) * cfg.glare.color.r,
+                                  (1.0f / 255.0f) * cfg.glare.color.g, (1.0f / 255.0f) * cfg.glare.color.b,
+                                  (1.0f / 255.0f) * cfg.glare.color.a, RwTextureGetRaster(cfg.texture.glare));
+#endif
 
     if (cfg.sound != ISND_INVALID_SND_GROUP_HANDLE)
         tracking_sound = xSndMgrPlay(cfg.sound, xSnd_FOLLOW, &loc);
