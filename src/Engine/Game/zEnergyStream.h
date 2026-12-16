@@ -18,7 +18,11 @@ namespace x
 
 #define MAX_ENERGY_STREAMS 12 // GUESSED NAME
 
+#if RAT || ROTU
+class EnergyStream : public zLightweight<EnergyStream, MAX_ENERGY_STREAMS>
+#else
 class EnergyStream : public z::lightweight<EnergyStream, MAX_ENERGY_STREAMS>
+#endif
 {
 public:
     struct config
@@ -71,16 +75,26 @@ public:
 
     EnergyStream& operator=(const EnergyStream& new_stream);
 
+#if RAT || ROTU
+    static void Setup();
+#else
     static void setup();
+#endif
     static void add_tweaks(const char* prefix, config* energy_stream);
 
     void create_matrix();
     xVec3 get_random_point(S32 i);
+#if RAT || ROTU
+    void Update(F32 dt);
+    void Destroy();
+    void Reset();
+#else
     void update(F32 dt);
 #if !IN_JUL19
     void destroy();
 #endif
     void reset();
+#endif
     void recalculate();
     void add_dpos(const xVec3& dpos);
     void update_ribbon(F32 dt);
