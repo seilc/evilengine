@@ -68,7 +68,7 @@ struct holder
 
 enum { MAGIC_ID = 'BKAR' };
 
-void block_allocator::create(S32 block_size, S32 max_blocks, U32 memtag)
+void block_allocator::create(S32 block_size, S32 max_blocks xMEMTAG(, U32 memtag))
 {
     xASSERT_L(64, max_blocks > 0);
     this->block_size = ((block_size + 3) & ~3) + sizeof(header);
@@ -245,7 +245,7 @@ void widget::dispatcher(xBase*, U32 event, const F32*, xBase*, U32)
 
 void widget::scene_enter()
 {
-    motive_allocator.create(sizeof(motive_node), 100, eMemMgrTag_HUD);
+    motive_allocator.create(sizeof(motive_node), 100 xMEMTAG(, eMemMgrTag_HUD));
 }
 
 bool widget::valid_type(S32 base_type)
@@ -472,11 +472,40 @@ void widget::clear_motives()
     activity = ACT_NONE;
 
     for (motive_node** itp = &_motive_top, *it = *itp; it;) {
+#if IN_JUL19
+        it->m.finish();
+#else
         it->m.finish(*this);
+#endif
         *itp = it->next;
         motive_allocator.free(it);
         it = *itp;
     }
+}
+
+void widget::clear_motives(motive_update_callback fp_update, void* context)
+{
+    for (motive_node** itp = &_motive_top, *it = *itp; it;) {
+        if (it->m.fp_update == fp_update && it->m.context == context) {
+            *itp = it->next;
+            motive_allocator.free(it);
+        } else {
+            itp = &it->next;
+        }
+        it = *itp;
+    }
+
+    if (!_motive_top) activity = ACT_NONE;
+}
+
+bool widget::active()
+{
+    for (motive_node** itp = &_motive_top, *it = *itp; it;) {
+        if (it->m.active()) return true;
+        *itp = it->next;
+        it = *itp;
+    }
+    return false;
 }
 
 void widget::cb_dispatch(xBase* from, xBase* to, U32 event, const F32* argf, xBase* argw, U32 argwi)
@@ -595,14 +624,21 @@ xModelInstance* load_model(U32 id)
     if (minf) return zEntRecurseModelInfo(minf, NULL);
 
     RpAtomic* imodel = (RpAtomic*)xSTFindAsset(id, &bufsize);
+#if RAT || ROTU
     U32 modelID = xStrHashCat(id, ".dff");
     if (!imodel)
         imodel = (RpAtomic*)xSTFindAsset(modelID, &bufsize);
+#else
+    if (!imodel)
+        imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(id, ".dff"), &bufsize);
+#endif
     if (!imodel)
         return NULL;
     xModelInstance* loaded_model = NULL;
     loaded_model = xModelInstanceAlloc(imodel, NULL, 0);
+#if RAT || ROTU
     xModelInstanceSetID_L(850, loaded_model, modelID);
+#endif
     return loaded_model;
 }
 
@@ -611,7 +647,11 @@ namespace {
 void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, const xVec3& from, const xVec3& to, const xMat4x3& frame)
 {
     if (m.LightKit) {
+#if RAT || ROTU
         xLightKit_Enable(m, xglobals->currWorld);
+#else
+        xLightKit_Enable(m.LightKit, xglobals->currWorld);
+#endif
     }
 
     xModelSetMaterialAlpha(&m, (U8)(255.0f * alpha + 0.5f));
@@ -624,7 +664,9 @@ void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, co
         xLightKit_Enable(NULL, xglobals->currWorld);
     }
 
+#if !IN_JUL19
     xModelSetMaterialAlpha(&m, 255);
+#endif
 }
 
 }
@@ -654,18 +696,23 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
     xASSERT_L(932, m.value != 0);
     F32 diff = dt * m.delta;
     F32 remaining;
+#if !IN_JUL19
     if (!m.inverse) {
+#endif
         remaining = m.max_offset - m.offset;
         if ((diff >= 0.0f && diff >= remaining) || (diff < 0.0f && diff <= remaining)) {
             *m.value += remaining;
             m.offset = m.max_offset;
+#if !IN_JUL19
             if (m.fp_finish) {
                 m.fp_finish(w, m);
             }
+#endif
             return false;
         }
         *m.value += diff;
         m.offset += diff;
+#if !IN_JUL19
     } else {
         remaining = m.max_offset - m.offset;
         if (remaining <= 0.0f) {
@@ -679,6 +726,7 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
         *m.value -= diff;
         m.offset += diff;
     }
+#endif
 
     return true;
 }

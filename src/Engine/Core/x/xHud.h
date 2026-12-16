@@ -24,7 +24,7 @@ struct holder;
 class block_allocator
 {
 public:
-    void create(S32 block_size, S32 max_blocks, U32 memtag);
+    void create(S32 block_size, S32 max_blocks xMEMTAG(, U32 memtag));
     void* alloc();
     void free(void* mem);
     void reset();
@@ -237,7 +237,7 @@ struct motive
     }
 #endif
 
-    bool active(); // UNUSED
+    bool active() { return elapsed > 0.0f; }
 
     bool update_time(F32 dt)
     {
@@ -318,8 +318,8 @@ public:
     void delay_hide_widget(move_direction d, F32 time); // UNUSED
     void add_motive(const motive& m);
     void clear_motives();
-    void clear_motives(motive_update_callback fp_update, void* context); // UNUSED
-    bool active(); // UNUSED
+    void clear_motives(motive_update_callback fp_update, void* context);
+    bool active();
     bool enabled() const { return flag.enabled; }
     bool visible() const { return flag.visible && enabled(); }
 

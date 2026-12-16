@@ -144,8 +144,11 @@ enum en_ZBASETYPE
     eBaseTypeNPCShield,
     eBaseTypeCamPreset,
     eBaseTypeSparkEmitter,
+#if !IN_JUL19
     eBaseTypeTimedSplash,
     eBaseTypeRubbleChunk,
+#endif
+#if RAT || ROTU
     eBaseTypeCameraCurve,
     eBaseTypeLightEffectFlicker,
     eBaseTypeLightEffectStrobe,
@@ -203,6 +206,7 @@ enum en_ZBASETYPE
     eBaseTypePourStream,
 #else
     eBaseTypeBossBrain, // GUESSED NAME
+#endif
 #endif
     eBaseTypeCount
 };
