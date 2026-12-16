@@ -1545,6 +1545,12 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
                 U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
                 strtosjis(mister, game_name);
                 strcpy((char*)&game_name[6], (char*)incredibles_sjis);
+#if ROTU && JAPANESE
+                U8 underminer_sjis[32] = { 0 };
+                U8 underminer[32] = "UM";
+                strtosjis(underminer, underminer_sjis);
+                strcpy((char*)&game_name[22], (char*)underminer_sjis);
+#endif
             } else
                 strcpy((char*)game_name, "The Incredibles: RotU");
 
@@ -1766,6 +1772,12 @@ static char* iSG_bfr_icondata(char* buffer, CARDStat*, char* label, S32 sectsize
         U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
         strtosjis(mister, game_name);
         strcpy((char*)&game_name[6], (char*)incredibles_sjis);
+#if ROTU && JAPANESE
+        U8 underminer_sjis[32] = { 0 };
+        U8 underminer[32] = "UM";
+        strtosjis(underminer, underminer_sjis);
+        strcpy((char*)&game_name[22], (char*)underminer_sjis);
+#endif
     } else
         strcpy((char*)game_name, "The Incredibles: RotU");
     strncpy((char*)block.Title, (char*)game_name, sizeof(block.Title));
@@ -2124,6 +2136,11 @@ static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsiz
     case 0x400:
         ISG_GC_GAMENAME = "GIQE";
         break;
+#if ROTU && JAPANESE
+    case 0x100000:
+        ISG_GC_GAMENAME = "GIQP";
+        break;
+#endif
     }
 
     finf = &mcdata->cur_finf;
