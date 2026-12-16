@@ -826,6 +826,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xCollideSweptSphere.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xColor.cpp"),
             GameObject(Matching, "Engine/Core/x/xCounter.cpp"),
+            GameObject(Matching, "Engine/Core/x/xCurveAsset.cpp"),
             GameObject(Matching, "Engine/Core/x/xCutscene.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebug.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebugGraph.cpp"),
