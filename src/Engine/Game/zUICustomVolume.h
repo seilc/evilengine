@@ -9,9 +9,13 @@ class zUIImage;
 class zUICustomVolume : public zUICustom
 {
 public:
+#if RAT || ROTU
     zUICustomVolume(zUI* ui, xSndMixerFaderName sndMixerFader);
 
     virtual void Setup();
+#else
+    zUICustomVolume(zUI* ui, S16 category);
+#endif
     virtual bool PreRender();
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 #if DEBUG || RELEASE
@@ -24,9 +28,13 @@ public:
     void SetVolume(F32 volume);
 
 private:
+#if RAT || ROTU
     xSndMixerFaderName sndMixerFader;
     S32 numItems;
     zUIImage** bars;
+#else
+    S16 category;
+#endif
 };
 
 extern zUICustomVolume* pUICustomMusicVolumeManager;

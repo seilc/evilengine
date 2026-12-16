@@ -24,21 +24,27 @@ public:
 
 private:
     void UpdateImages();
+#if !IN_JUL19
     void AddArtworkIndex(char* buffer, S32 index);
+#endif
 
     S32 numItems;
     zUIImage** items;
     zUIImage* control;
+#if !IN_JUL19
     zUIImage* bigControl;
     zUIText* bigTextControl;
     const char* nextDescription;
+#endif
     S32 activeItem;
     S32 selectedArtwork;
     S32 displayIndex;
     F32 timeBeforeScroll;
     bool lastScrollUp;
     bool delayScroll;
+#if !IN_JUL19
     bool lastDescriptionValid;
+#endif
 };
 
 extern zUICustomArtworkManager* pUICustomArtworkManager;

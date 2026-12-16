@@ -2,6 +2,9 @@
 #define ZUICUSTOMCONTROLOVERLAY_H
 
 #include "zUICustom.h"
+#if IN_JUL19
+#include "xFont.h"
+#endif
 
 class zUICustomControlOverlay : public zUICustom
 {
@@ -15,10 +18,16 @@ public:
 
     void UpdatePlayerText();
     void RenderLines();
+#if IN_JUL19
+    void RenderText();
+#endif
 
 private:
     U32 controlCount;
     bool currPlayer;
+#if IN_JUL19
+    xtextbox tbs[10];
+#endif
 };
 
 #endif

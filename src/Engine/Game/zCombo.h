@@ -21,7 +21,22 @@ enum zComboType
 };
 
 struct xIniFile;
+struct xTextAsset;
 struct tweak_info;
+
+struct zComboReward
+{
+    S32 numHits;
+    S32 powerMult;
+    U32 textAssetID;
+    xTextAsset* textAsset;
+#if !IN_JUL19
+    F32 minScale;
+    F32 maxScale;
+#endif
+};
+
+extern zComboReward* comboReward;
 
 void zCombo_ParseINI(xIniFile* ini); // UNUSED
 #if DEBUG || RELEASE

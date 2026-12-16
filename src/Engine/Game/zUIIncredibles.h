@@ -2,10 +2,17 @@
 #define ZUIINCREDIBLES_H
 
 #include "types.h"
+#if !RAT && !ROTU
+#include "zUICustom.h"
+#endif
 
 struct xIniFile;
 struct xSerial;
 typedef struct _xCounter xCounter;
+#if !RAT && !ROTU
+class zUIImage;
+class zUIText;
+#endif
 
 enum ePauseType
 {
@@ -26,7 +33,53 @@ namespace stats
 {
     void reset();
     void add(const char* name, F32 value);
+    F32 get(const char* name);
 }
+
+class zUICustomLevelManager : public zUICustom
+{
+public:
+    zUICustomLevelManager(zUI* ui);
+
+    virtual void Init();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
+private:
+    void UpdateText();
+
+    S32 numItems;
+    zUIText** items;
+    xCounter* counter;
+    S32* sceneList;
+    S32 sceneListCount;
+    S32 sceneListDisplay;
+    S32 activeItem;
+    char levelBuffer[384];
+};
+
+class zUICustomMovieManager : public zUICustom
+{
+public:
+    zUICustomMovieManager(zUI* ui);
+
+    virtual void Init();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
+private:
+    void UpdateText();
+    void UpdateMovie();
+
+    S32 numItems;
+    zUIText** items;
+    char nameBuffer[384];
+    xBase* dispatcher;
+    zUIImage* control;
+    U32* movies;
+    S32 maxMovies;
+    S32 activeItem;
+    S32 selectedMovie;
+    S32 displayIndex;
+};
 #endif
 
 bool zUIIncrediblesIsSceneCompleted(S32 idx);

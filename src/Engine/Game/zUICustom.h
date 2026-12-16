@@ -126,7 +126,9 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui);
 bool zUIIsPressStartEqualtoPressX(S32 pauseType); // UNUSED
 bool zUIIsPressBackEqualtoPressB(S32 pauseType); // UNUSED
 void zSendUIEvent(const char* widgetName, U32 event);
+#if RAT || ROTU
 void zUIAutoScreenManagerFocusOnSelect();
 void zUIAutoScreenManagerFocusOffUnselect();
+#endif
 
 #endif

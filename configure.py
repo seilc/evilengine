@@ -1291,7 +1291,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zUI.cpp"),
             GameObject(Matching, "Engine/Game/zUIBox.cpp"),
             GameObject(Matching, "Engine/Game/zUIController.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUICustom.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zUICustom.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zUICustomArtworkManager.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zUICustomCheatsManager.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zUICustomCheckpoints.cpp", sym="on"),

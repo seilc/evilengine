@@ -16,6 +16,9 @@ struct zSaveLoadUI;
 
 extern S32 g_promptUserSelection;
 extern zSaveLoadGame zSaveLoadGameTable[];
+#if !RAT && !ROTU
+extern bool autosaveErrorHack;
+#endif
 
 void zSaveLoad_Tick();
 U32 zSaveLoad_poll(S32 retValue);
