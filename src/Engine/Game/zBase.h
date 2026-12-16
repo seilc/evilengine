@@ -123,7 +123,11 @@ enum en_ZBASETYPE
     eBaseTypeDashCameraSpline,
     eBaseTypeWaterBody,
     eBaseTypeProgressScript,
+#if RAT || ROTU
     eBaseTypeTurn_UNUSED,
+#else
+    eBaseTypeTurn,
+#endif
     eBaseTypeLaunch,
     eBaseTypeSpotlight,
     eBaseTypeInPickup,

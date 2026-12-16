@@ -85,12 +85,20 @@ private:
     S32 flags;
     zFire::handle* flames;
     zFire::property_set props;
+#if IN_JUL19
+    U32 flames_size;
+#else
     S32 flames_size;
     S32 flames_allocated;
+#endif
+#if RAT || ROTU
     xSndGroupHandle sound_group;
     xSndHandle sound_playing;
+#endif
     F32 oscil;
+#if RAT || ROTU
     xVec3 driverOffset;
+#endif
 #if DEBUG || RELEASE
     debug_data* debug;
 #endif

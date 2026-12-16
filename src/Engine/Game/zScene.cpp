@@ -117,7 +117,9 @@
 #include "zMusic.h"
 #include "zNavigationMesh.h"
 #include "zNPCAsset.h"
+#if RAT || ROTU
 #include "zNPCCommonBehavior.h"
+#endif
 #include "zNPCCoverPoint.h"
 #include "zNPCCustomAV.h"
 #include "zNPCDodgeList.h"
@@ -180,7 +182,9 @@
 #include "zWaterhose.h"
 #include "zZipLine.h"
 #include "xLightVolume.h"
+#if RAT || ROTU
 #include "xOneLiner.h"
+#endif
 #if RAT
 #include "zButtonMasherWidget.h"
 #include "zCarryableObject.h"
@@ -210,17 +214,20 @@
 #include "zPushableObject.h"
 #include "zRaftTrack.h"
 #include "zSpringboard.h"
-#endif
-#if ROTU
+#else
 #include "xSpacePartitionTree.h"
 #include "zBulletMarkAsset.h"
 #include "zBulletTime.h"
 #include "zBulletTimeAsset.h"
 #include "zCombat.h"
+#include "zEnt.h"
+#include "zNPCCombat.h"
+#include "zUI.h"
+#endif
+#if ROTU
 #include "zCommonPlayer.h"
 #include "zConfiguration.h"
 #include "zDestructible.h"
-#include "zEnt.h"
 #include "zFreezableObject.h"
 #include "zFrostEffect.h"
 #include "zFrozoneBlast.h"
@@ -228,14 +235,31 @@
 #include "zFXFreezeNPC.h"
 #include "zFXFrozoneSkis.h"
 #include "zLayerType.h"
-#include "zNPCCombat.h"
 #include "zNPCProjectileExplodingGrub.h"
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileMetalSheet.h"
 #include "zNPCProjectileTrackingGrub.h"
-#include "zUI.h"
 #include "zUICustomGenericHUD.h"
 #include "zUICustomHUD.h"
+#endif
+#if INCREDIBLES
+#include "xEvent.h"
+#include "zBomb.h"
+#include "zDashCam.h"
+#include "zDashPlayer.h"
+#include "zDuplicator.h"
+#include "zEntHangable.h"
+#include "zHudDashMeter.h"
+#include "zHudDiskIndicator.h"
+#include "zLight.h"
+#include "zLightWeight.h"
+#include "zNPC.h"
+#include "zNPCCommon.h"
+#include "zNPCNavigationMeshDriven.h"
+#include "zOtherAsset.h"
+#include "zTrainCar.h"
+#include "zTrainPath.h"
+#include "zTurret.h"
 #endif
 
 #include "decomp.h"
@@ -248,15 +272,25 @@
 #define ZSCENE_PRINT // GUESSED NAME
 #endif
 
+#if !RAT && !ROTU
+zHud::DiskIndicator* pDiskIndicator;
+bool zPlayerGlobals::ENABLE_HUD = true;
+#endif
+
 #if DEBUG || RELEASE
 bool DRAW_SAFE_AREA;
 #endif
 static S32 bytesNeeded;
 static S32 availOnDisk;
 static S32 neededFiles;
+#if RAT || ROTU
 static U32 enableScreenAdj;
+#endif
 static F32 offsetx;
 static F32 offsety;
+#if !RAT && !ROTU
+static U32 enableScreenAdj;
+#endif
 static F32 oldOffsetx;
 static F32 oldOffsety;
 static F32 menuOldOffsetx;
@@ -274,12 +308,14 @@ static inline void IncrementTweakReloadIndex()
 #endif
 }
 
+#if !IN_JUL19
 static bool sLoadingPackFile;
 
 bool zSceneIsLoadingPackFile()
 {
     return sLoadingPackFile;
 }
+#endif
 
 #if DEBUG
 static U32 sDebugSceneSwitchCount;
@@ -303,12 +339,22 @@ struct zSceneObjectInstanceDesc
     U32 sizeRuntime;
     U32 (*func)(zScene*, zSceneObjectInstanceDesc*, U32);
     void (*objectInitFunc)(void*, void*);
+#if RAT || ROTU
     U32 (*querySubObjects)(void*);
+#else
+    U32 (*querySubObjects)(const void*);
+#endif
 };
 
 static U32 zSceneInitFunc_DefaultEnt(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
 static U32 zSceneInitFunc_Default(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
+#if !RAT && !ROTU
+static U32 zSceneInitFunc_Duplicator(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
+#endif
 static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
+#if !RAT && !ROTU
+static U32 zSceneInitFunc_SBNPC(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
+#endif
 static U32 zSceneInitFunc_Player(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
 static U32 zSceneInitFunc_Camera(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
 static U32 zSceneInitFunc_Surface(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx);
@@ -326,6 +372,9 @@ static zSceneObjectInstanceDesc sInitTable[] =
     { "Track", eBaseTypeTrackPhysics, 'TRCK', sizeof(zEntSimpleObj), zSceneInitFunc_DefaultEnt, zEntTrackPhysics_Init, NULL },
     { "Platform", eBaseTypePlatform, 'PLAT', sizeof(zPlatform), zSceneInitFunc_DefaultEnt, zPlatform_Init, NULL },
     { "Pendulum", eBaseTypePendulum, 'PEND', sizeof(zPendulum), zSceneInitFunc_DefaultEnt, zPendulum_Init, NULL },
+#if !RAT && !ROTU
+    { "Hanger", eBaseTypeHangable, 'HANG', sizeof(zEntHangable), zSceneInitFunc_DefaultEnt, zEntHangable_Init, NULL },
+#endif
     { "Boulder", eBaseTypeBoulder, 'BOUL', sizeof(xEntBoulder), zSceneInitFunc_DefaultEnt, xEntBoulder_Init, NULL },
     { "Button", eBaseTypeButton, 'BUTN', sizeof(zEntButton), zSceneInitFunc_DefaultEnt, zEntButton_Init, NULL },
     { "EGenerator", eBaseTypeEGenerator, 'EGEN', sizeof(zEGenerator), zSceneInitFunc_DefaultEnt, zEGenerator_Init, NULL },
@@ -336,8 +385,10 @@ static zSceneObjectInstanceDesc sInitTable[] =
     { "Group", eBaseTypeGroup, 'GRUP', sizeof(xGroup), zSceneInitFunc_Default, xGroupInit, NULL },
     { "Portal", eBaseTypePortal, 'PORT', sizeof(zPortal), zSceneInitFunc_Default, zPortalInit, NULL },
     { "Camera", eBaseTypeCamera, 'CAM ', sizeof(zCamMarker), zSceneInitFunc_Camera, NULL, NULL },
+#if RAT || ROTU
     { "Camera Curve", eBaseTypeCameraCurve, 'CCRV', sizeof(zCameraCurve), zSceneInitFunc_Default, zCameraCurve_Init, NULL },
     { "NavigationMesh", eBaseTypeNavigationMesh, 'NGMS', sizeof(zNavigationMesh), zSceneInitFunc_Default, zNavigationMesh_Init, NULL },
+#endif
     { "Surface", eBaseTypeSurface, 'SURF', sizeof(xSurface), zSceneInitFunc_Surface, NULL, NULL },
     { "Volume", eBaseTypeVolume, 'VOLU', sizeof(zVolume), zSceneInitFunc_Volume, NULL, NULL },
     { "Conditional", eBaseTypeCond, 'COND', sizeof(zConditional), zSceneInitFunc_Default, zConditionalInit, NULL },
@@ -345,13 +396,28 @@ static zSceneObjectInstanceDesc sInitTable[] =
     { "Env", eBaseTypeEnv, 'ENV ', sizeof(zEnv), zSceneInitFunc_Default, zEnvInit, NULL },
     { "Dispatcher", eBaseTypeDispatcher, 'DPAT', 0, zSceneInitFunc_Dispatcher, NULL, NULL },
     { "Fog", eBaseTypeFog, 'FOG ', sizeof(xFog), zSceneInitFunc_Default, xFogInit, NULL },
+#if !RAT && !ROTU
+    { "Light", eBaseTypeLight, 'LITE', sizeof(zLight), zSceneInitFunc_Default, zLightInit, NULL },
+#endif
     { "CutSceneMgr", eBaseTypeCutsceneMgr, 'CSNM', sizeof(zCutsceneMgr), zSceneInitFunc_Default, zCutsceneMgrInit, NULL },
     { "Script", eBaseTypeScript, 'SCRP', sizeof(zScript), zSceneInitFunc_Default, zScriptInit, NULL },
+#if !RAT && !ROTU
+    { "NPC", eBaseTypeNPC, 'VIL ', 0, zSceneInitFunc_SBNPC, NULL, NULL },
+#if !IN_JUL19
+    { "Duplicator", eBaseTypeDuplicator, 'DUPC', sizeof(zDuplicator), zSceneInitFunc_Duplicator, NULL, zDuplicatorQuerySubObjects },
+#endif
+#endif
     { "Zip Line", eBaseTypeZipLine, 'ZLIN', sizeof(zZipLine), zSceneInitFunc_Default, zZipLineInit, NULL },
+#if IN_JUL19
+    { "Duplicator", eBaseTypeDuplicator, 'DUPC', sizeof(zDuplicator), zSceneInitFunc_Duplicator, NULL, zDuplicatorQuerySubObjects },
+#endif
     { "Progress Script", eBaseTypeProgressScript, 'PGRS', sizeof(zProgressScript), zSceneInitFunc_Default, zProgressScript_Init, NULL },
     { NULL }
 };
 
+#if !RAT && !ROTU
+namespace {
+#endif
 struct dynamic_type_data
 {
     const char* name;
@@ -387,16 +453,23 @@ static const dynamic_type_data dynamic_types[] =
     { "game_object:flame_emitter", eBaseTypeFlameEmitter, sizeof(zFlameEmitter), false, zFlameEmitter::load },
     { "effect:smoke_emitter", eBaseTypeSmokeEmitter, sizeof(zSmokeEmitter), false, zSmokeEmitter::load },
     { "JSP Extra Data", eBaseTypeJSPExtraData, sizeof(zJSPExtraData), false, zJSPExtraData::Load },
+#if !IN_JUL19
     { "effect:water_body", eBaseTypeWaterBody, sizeof(zWaterBody), false, zWaterBody::load },
+#endif
     { "effect:Lightning", eBaseTypeLightning, sizeof(zLightningWidget), false, zLightningWidget::Init },
     { "effect:spotlight", eBaseTypeSpotlight, sizeof(zSpotlight), false, zSpotlight::load },
+#if RAT || ROTU
     { "effect:light", eBaseTypeLight, sizeof(xLight), false, xLightInit },
     { "effect:Light Effect Flicker", eBaseTypeLightEffectFlicker, sizeof(xLightEffectFlicker), false, xLightEffectFlicker::Init },
     { "effect:Light Effect Strobe", eBaseTypeLightEffectStrobe, sizeof(xLightEffectStrobe), false, xLightEffectStrobe::Init },
     { "camera:transition_time", eBaseTypeCamTransitionTime, sizeof(xCamTransition), false, xCamTransition::Init },
     { "camera:transition_path", eBaseTypeCamTransitionPath, sizeof(xCamTransition), false, xCamTransition::Init },
     { "camera:binary_poi", eBaseTypeCamBinaryPOI, sizeof(zCamBinaryPOI), false, zCamBinaryPOI::Init },
+#endif
     { "effect:spark_emitter", eBaseTypeSparkEmitter, sizeof(zSparkEmitter), false, zSparkEmitter::Load },
+#if !RAT && !ROTU
+    { "game_object:Turret", eBaseTypeTurret, sizeof(zTurret), false, zTurret_Init },
+#endif
 #if RAT
     { "logic:Player Location Platform Connector", eBaseTypePlayerLocationPlatform, sizeof(zPlayerLocationPlatformConnector), false, zPlayerLocationPlatformConnector::Init },
 #endif
@@ -404,23 +477,41 @@ static const dynamic_type_data dynamic_types[] =
     { "game_object:Hangable", eBaseTypeHangableObj, sizeof(zHangable), false, zHangable_Init },
 #if RAT
     { "interaction:Launch", eBaseTypeLaunch, sizeof(zLaunch), false, zLaunch::Init },
-#else
+#elif ROTU
     { "interaction:Lift", eBaseTypeLift, sizeof(zLift), false, zLift::Init },
     { "interaction:Ice Bridge", eBaseTypeIceBridge, sizeof(zIceBridge), false, zIceBridge::Init },
+#else
+    { "interaction:Turn", eBaseTypeTurn, sizeof(zTurn), false, zTurn_Init },
+    { "interaction:Launch", eBaseTypeLaunch, sizeof(zLaunch), false, zLaunch_Init },
+    { "interaction:Lift", eBaseTypeLift, sizeof(zLift), false, zLift_Init },
 #endif
+#if RAT || ROTU
     { "interaction:SwitchLever", eBaseTypeSwitchLever, sizeof(zSwitchLever), false, zSwitchLever::Init },
+#endif
     { "Incredibles:Icon", eBaseTypeIcon, sizeof(zIcon), false, zIcon_Init },
     { "npc:group", eBaseTypeNPCGroup, sizeof(zNPC::group), false, zNPC::group::init },
+#if !RAT && !ROTU
+    { "game_object:train_car", eBaseTypeTrainCar, sizeof(zTrainCar), true, zTrainCar::Init },
+    { "game_object:train_junction", eBaseTypeTrainPathJunction, sizeof(zTrainPathJunction), false, zTrainPathJunction::Init },
+#endif
     { "effect:Waterhose", eBaseTypeWaterhose, sizeof(zWaterhoseWidget), false, zWaterhoseWidget::Init },
     { "effect:Flamethrower", eBaseTypeFlamethrower, sizeof(zFlameThrowerWidget), false, zFlameThrowerWidget::Init },
+#if !RAT && !ROTU && !IN_JUL19
+    { "effect:Splash", eBaseTypeTimedSplash, sizeof(zTimedSplash), false, zTimedSplash::Init },
+#endif
     { "effect:uber_laser", eBaseTypeUberLaser, sizeof(zUberLaser), false, zUberLaser::load },
+#if RAT || ROTU
     { "effect:Screen Warp", eBaseTypeScreenWarp, sizeof(zScreenWarp), false, zScreenWarp::Init },
+#endif
     { "game_object:laser_beam", eBaseTypeLaserBeam, sizeof(zLaserBeam), false, zLaserBeam::load },
     { "game_object:camera_param_asset", eBaseTypeStaticCameraAsset, sizeof(zStaticCameraObject), false, zStaticCameraAsset_Init },
     { "game_object:rband_camera_asset", eBaseTypeCameraRBandAsset, sizeof(zCameraRBandObject), false, zCameraRBandAsset_Init },
-#if ROTU
+#if !RAT
     { "game_object:bullet_mark", eBaseTypeBulletMarkAsset, sizeof(zBulletMarkAsset), false, zBulletMarkAsset_Init },
     { "game_object:bullet_time", eBaseTypeBulletTimeAsset, sizeof(zBulletTimeAsset), false, zBulletTimeAsset_Init },
+#endif
+#if !RAT && !ROTU
+    { "game_object:dash_camera_spline", eBaseTypeDashCameraSpline, sizeof(zDash::camera_spline), false, zDash::camera_spline::init },
 #endif
     { "game_object:IN_Pickup", eBaseTypeInPickup, sizeof(zPickup), false, zPickup::InitDynamic },
     { "game_object:RubbleGenerator", eBaseTypeRubbleGenerator, sizeof(zRubbleGenerator), false, zRubbleGenerator::InitDynamic },
@@ -432,9 +523,11 @@ static const dynamic_type_data dynamic_types[] =
     { "effect:Boss Brain", eBaseTypeBossBrain, sizeof(zFXBossBrain), false, zFXBossBrain::Init },
 #endif
     { "camera:preset", eBaseTypeCamPreset, sizeof(zCamPreset), false, zCamPreset::load },
+#if RAT || ROTU
     { "game_object:VentType", eBaseTypeVentType, sizeof(zVentType), false, zVentType::load },
     { "game_object:Vent", eBaseTypeVent, sizeof(zVent), false, zVent::load },
     { "Interest_Pointer", eBaseTypeInterestPointer, sizeof(zNPC::zNPCInterestPointer), false, zNPC::zNPCInterestPointer::Init },
+#endif
 #if RAT
     { "Button_Masher_Widget", eBaseTypeButtonMasherWidget, sizeof(zButtonMasherMashChecker), false, zButtonMasherMashChecker::Init },
     { "interaction:heist_lookout_point", eBaseTypeHeistLookoutPoint, sizeof(zHeistLookoutPoint), false, zHeistLookoutPoint::Init },
@@ -447,10 +540,12 @@ static const dynamic_type_data dynamic_types[] =
     { "HUD_Compass_Object", eBaseTypeHUDCompassObject, sizeof(zHUDCompassObject), false, zHUDCompassObject::Init },
 #endif
     { "logic:Function Generator", eBaseTypeFunctionGenerator, sizeof(xFunctionGenerator), false, xFunctionGenerator_Init },
+#if RAT || ROTU
     { "npc:NPC_Custom_AV", eBaseTypeNPCCustomAV, sizeof(zNPCCustomAV), false, zNPCCustomAV::Init },
     { "npc:CoverPoint", eBaseTypeNPCCoverPoint, sizeof(zNPCCoverPoint), false, zNPCCoverPoint::Init },
     { "audio:conversation", eBaseTypeConversation, sizeof(zConversation), false, zConversation::Init },
     { "Checkpoint", eBaseTypeCheckpoint, sizeof(zCheckpoint), false, zCheckpoint::Init },
+#endif
 #if RAT
     { "Context Object:Tightrope", eBaseTypeTightrope, sizeof(zContextObjectTightrope), false, zContextObjectTightrope::Init },
     { "Context Object:Pole Swing", eBaseTypePoleSwing, sizeof(zContextObjectPoleSwing), false, zContextObjectPoleSwing::Init },
@@ -568,6 +663,9 @@ static U32 init_dynamic_types(zScene& s, U32 index)
 
     return index;
 }
+#if !RAT && !ROTU
+}
+#endif
 
 static U32 zSceneInitFunc_DefaultEnt(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx)
 {
@@ -651,6 +749,36 @@ static U32 zSceneInitFunc_Default(zScene* s, zSceneObjectInstanceDesc* desc, U32
     return base_idx;
 }
 
+#if !RAT && !ROTU
+static U32 zSceneInitFunc_Duplicator(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx)
+{
+    U8* block = NULL;
+    S32 count = s->baseCount[desc->baseType];
+    if (count) {
+        block = (U8*)xMEMALLOC(count * sizeof(zDuplicator), 0, eMemMgrTag_Scene, 0);
+
+        s->baseList[desc->baseType] = (xBase*)block;
+    }
+
+    for (S32 i = 0; i < count; i++) {
+        zDuplicatorAsset* asset = (zDuplicatorAsset*)xSTFindAssetByType(desc->assetType, i, NULL);
+
+        zDuplicator* dup = new (block + i * sizeof(zDuplicator)) zDuplicator;
+        base_idx = dup->init(s, asset, base_idx);
+
+        zSceneSet(dup, base_idx);
+
+        xSceneAddEnt(s, (xEnt*)s->base[base_idx]);
+
+        zSceneObjHashtableAdd(asset->id, dup);
+
+        base_idx++;
+    }
+
+    return base_idx;
+}
+#endif
+
 static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx)
 {
     S32 count = 0;
@@ -658,7 +786,7 @@ static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U
 
     count = s->baseCount[desc->baseType];
 
-    zMovePoint* movpBlock = zMovePoint_GetMemPool(count, eMemMgrTag_Scene);
+    zMovePoint* movpBlock = zMovePoint_GetMemPool(count xMEMTAG(, eMemMgrTag_Scene));
     if (movpBlock) {
         s->baseList[desc->baseType] = movpBlock;
 
@@ -679,23 +807,61 @@ static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U
     return base_idx;
 }
 
+#if !RAT && !ROTU
+static U32 zSceneInitFunc_SBNPC(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx)
+{
+    S32 count = s->baseCount[desc->baseType];
+    if (!count) {
+        return base_idx;
+    }
+
+    s->baseList[desc->baseType] = NULL;
+    for (S32 i = 0; i < count; i++) {
+        xEntAsset* assdat = (xEntAsset*)xSTFindAssetByType('VIL ', i, NULL);
+        xEnt* npc = zNPCMgr_createNPCInst(i, assdat);
+
+        zSceneSet(npc, base_idx);
+
+        xSceneAddEnt(s, (xEnt*)s->base[base_idx]);
+
+        zSceneObjHashtableAdd(npc->id, npc);
+
+        base_idx++;
+    }
+
+    return base_idx;
+}
+#endif
+
 static U32 zSceneInitFunc_Player(zScene* s, zSceneObjectInstanceDesc* desc, U32 base_idx)
 {
     S32 count = s->baseCount[desc->baseType];
 
+#if RAT || ROTU
     xASSERT_FMT_L(909, count == CURPLAYERS.size(), "Mismatch between players existing in the scene (%i) and players loaded from INI (%i)", count, CURPLAYERS.size());
+#endif
 
     if (count) {
         zEnt* entBlock = (zEnt*)xMEMALLOC_L(count * sizeof(zEnt), 0, eMemMgrTag_Player, 0, 915);
         s->baseList[desc->baseType] = entBlock;
         for (S32 idx = 0; idx < count; idx++) {
+#if RAT || ROTU
             xBase* b = CURPLAYERS[idx];
+#else
+            xBase* b = ZPLAYER;
+#endif
 
             zSceneSet(b, base_idx);
             b->baseType = eBaseTypePlayer;
 
             b->baseFlags |= k_XBASE_IS_ENTITY;
+#if RAT || ROTU
             xSceneAddEnt(s, (xEnt*)s->base[base_idx]);
+#else
+            if (idx == count - 1) {
+                xSceneAddEnt(s, (xEnt*)s->base[base_idx]);
+            }
+#endif
 
             xEntAsset* asset = (xEntAsset*)xSTFindAssetByType('PLYR', idx, NULL);
             xASSERT_L(944, asset);
@@ -773,6 +939,10 @@ static U32 zSceneInitFunc_Volume(zScene* s, zSceneObjectInstanceDesc* desc, U32 
         s->baseList[desc->baseType] = zVolumeGetVolume(0);
         for (S32 idx = 0; idx < count; idx++) {
             xBase* b = zVolumeGetVolume(idx);
+
+#if !RAT && !ROTU
+            zLightSetVolume((zVolume*)b);
+#endif
 
             zSceneSet(b, base_idx);
 
@@ -860,6 +1030,9 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             PKRAssetTOCInfo ainfo;
             U32 numSubObjects, remainSubObjBits, currSubObjBits;
             RpAtomic* tempmodel;
+#if IN_JUL19
+            static xModelPipe zeroPipe = { 0 };
+#endif
             xSTGetAssetInfoByType('MODL', i, &ainfo);
             sPipeSceneAssetID = ainfo.aid;
 
@@ -877,10 +1050,12 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             for (j = 0; j < xModelPipeNumTables; j++) {
                 for (k = 0; k < xModelPipeCount[j]; k++) {
                     if (ainfo.aid == xModelPipeData[j][k].ModelHashID || ainfo.aid == xStrHashCat(xModelPipeData[j][k].ModelHashID, ".dff")) {
+#if RAT || ROTU
                         static U32 modelToCheck = HASH_glass_tubing_mm;
                         if (ainfo.aid == modelToCheck) {
                             S32 asdf = 123;
                         }
+#endif
 
                         currSubObjBits = remainSubObjBits & xModelPipeData[j][k].SubObjectBits;
                         if (currSubObjBits) {
@@ -905,7 +1080,11 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             }
 
             if (remainSubObjBits) {
+#if IN_JUL19
+                pipeCB(model, zeroPipe, remainSubObjBits);
+#else
                 pipeCB(model, modelDefaultPipe, remainSubObjBits);
+#endif
             }
         }
     next_model:;
@@ -956,7 +1135,10 @@ static U32 BaseTypeNeedsUpdate(U8 baseType)
         baseType == eBaseTypeVolume || baseType == eBaseTypeDispatcher || baseType == eBaseTypeCond ||
         baseType == eBaseTypeUI || baseType == eBaseTypeProjectileType || baseType == eBaseTypeLobMaster ||
         baseType == eBaseTypeCutsceneMgr || baseType == eBaseTypeHud || baseType == eBaseTypeNPCProps ||
-        baseType == eBaseTypeNPC || baseType == eBaseTypeParticleEmitterProps || baseType == eBaseTypeCruiseBubble ||
+#if RAT || ROTU
+        baseType == eBaseTypeNPC ||
+#endif
+        baseType == eBaseTypeParticleEmitterProps || baseType == eBaseTypeCruiseBubble ||
         baseType == eBaseTypeTextBox || baseType == eBaseTypeTalkBox || baseType == eBaseTypeTaskBox ||
         baseType == eBaseTypeBoulderGenerator || baseType == eBaseTypeNPCSettings || baseType == eBaseTypeTurret) {
         return FALSE;
@@ -976,7 +1158,9 @@ U32 gLastSceneID;
 } // namespace
 #endif
 
+#if !IN_JUL19
 bool gInSceneResetOrInit;
+#endif
 
 #if ROTU
 void zSceneSetLastSceneID(U32 value)
@@ -1015,6 +1199,9 @@ void zSceneSwitchPlayersConfig(U32 sceneID)
 
 static void zSceneObjHashtableInit(S32 nobj);
 static S32 zSceneObjHashtableUsage();
+#if IN_JUL19
+static void zSceneAutoSave();
+#endif
 static void zSceneObjHashtableExit();
 static xBase* zSceneExitSoundIteratorCB(xBase* b, zScene*, void*);
 
@@ -1029,9 +1216,13 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     xModelBucket_InitBadSetModelsCheck();
 #endif
 
+#if !IN_JUL19
     gInSceneResetOrInit = true;
+#endif
 
+#if RAT || ROTU
     zJSPExtraData::ClearGroupAssociations();
+#endif
     xDebugGraphSceneEnter();
 
 #if RAT
@@ -1039,6 +1230,10 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     IncrementTweakReloadIndex();
+
+#if !RAT && !ROTU
+    zPlayerLoadHIP(theSceneID);
+#endif
 
     xTRACE_FUNCTION_TIME_L(1456, __FILE__);
 
@@ -1074,11 +1269,20 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         sMemDepthSceneStart = xMemPushBase();
     }
 
+#if RAT || ROTU
     zSparkSceneEnter();
+#endif
     zGameScreenTransitionBegin();
+#if RAT || ROTU
     zAnimCustomInit(64);
+#endif
 
     zNPCMgr_sceneInit();
+#if !RAT && !ROTU
+    zNPC::navigation_mesh_driven::reset();
+    zTrainCar::Reset();
+    zTrainPathJunction::Reset();
+#endif
 #if RAT
     zNPCManagerSceneInit();
 
@@ -1087,7 +1291,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     xModelBlur::scene_enter();
+#if RAT || ROTU
     zFX::light_dust::setup();
+#endif
 
     F32 percentageInc = 2.0f;
     pdone = percentageInc;
@@ -1102,7 +1308,11 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     sMemDepthJustHIPStart = xMemPushBase();
 
     s = globals.sceneCur = (zScene*)xMEMALLOC_L(sizeof(zScene), 0, eMemMgrTag_Scene, 0, 1592);
+#if RAT || ROTU
     xSceneInit(s, 200, 448, 2048, 2068, 384);
+#else
+    xSceneInit(s, 200, 2048, 2068, 384);
+#endif
     s->env = (xEnv*)xMEMALLOC_L(sizeof(xEnv), 0, eMemMgrTag_EnvSpatial, 0, 1596);
     xASSERT_L(1597, s->env);
 
@@ -1124,12 +1334,18 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     s->parameters = NULL;
     S32 numDynAsset = xSTAssetCountByType('DYNA');
     for (i = 0; i < numDynAsset; i++) {
+#if IN_JUL19
+        xDynAsset* asset = (xDynAsset*)xSTFindAssetByType('DYNA', i, NULL);
+#else
         U32 asset_size;
         xDynAsset* asset = (xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
+#endif
         if (asset->type == HASH_Property_Scene) {
             s->parameters = (zSceneParameters*)asset;
+#if !IN_JUL19
             xDynAssetValidateMin_L(1650, *s->parameters, asset_size, zSceneParameters,
                                    zSceneParameters::type_name());
+#endif
             break;
         }
     }
@@ -1143,14 +1359,18 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         s->parameters->hdrDarken = 80;
         s->parameters->uDefaultMusicHash = 0;
         s->parameters->flags = 0;
+#if !IN_JUL19
         s->parameters->lodFadeDistance = 4.0f;
+#endif
     }
 
 #if DEBUG || RELEASE
+#if !IN_JUL19
     xMemMgrSetDeptMaxMem(0, globals.sceneCur->parameters->maxAnimationMem);
     xMemMgrSetDeptMaxMem(1, globals.sceneCur->parameters->maxArtMem);
     xMemMgrSetDeptMaxMem(2, globals.sceneCur->parameters->maxDesignMem);
     xMemMgrSetDeptMaxMem(3, globals.sceneCur->parameters->maxProgrammingMem);
+#endif
 #endif
 
     s->parameters->idle03Extras = (xAnimFile**)((U32)s->parameters + sizeof(xDynAsset) + (U32)s->parameters->idle03Extras);
@@ -1183,6 +1403,10 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xSndMgrSceneInit();
 
+#if !RAT && !ROTU
+    xPadRumbleEnable(globals.currentActivePad, globals.option_vibration);
+#endif
+
     zHud::hud_system::instance().init();
     xtextbox::clear_layout_cache();
 
@@ -1191,6 +1415,10 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     globals.sceneCur->resolvID = zSceneFindObject;
     globals.sceneCur->id2Name = zSceneGetName;
     globals.sceneCur->base2Name = zSceneGetName;
+
+#if !RAT && !ROTU
+    g_xSceneCur = globals.sceneCur;
+#endif
 
     xModelPipeNumTables = xSTAssetCountByType('PIPT');
     xASSERT_L(1752, xModelPipeNumTables < MAX_PIPE_TABLES);
@@ -1211,14 +1439,18 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     add_scene_tweaks();
 
+#if !IN_JUL19
     iTRC_CHECK_L(1773);
+#endif
 
     xModelBucket_PreCountReset();
     PipeForAllSceneModels(xModelBucket_PreCountBucket);
     xModelBucket_PreCountAlloc(512);
     PipeForAllSceneModels(xModelBucket_InsertBucket);
     xModelBucket_Init();
+#if !IN_JUL19
     iTRC_CHECK_L(1782);
+#endif
 
     xRenderSceneEnter();
     xScrFX_PulseGlaresReset();
@@ -1226,24 +1458,32 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xPTankPoolSceneEnter();
     xParticleBatchSceneEnter();
+#if !IN_JUL19
     zParticleCustomSceneEnter();
+#endif
 
     xhud::widget::scene_enter();
 
     xDecal::scene_enter();
     xDecalInit();
 
+#if RAT || ROTU
     zScreenWarp::SceneEnter();
+#endif
     xScreenWarp::scene_enter();
 
+#if RAT || ROTU
     xLightSceneInit();
+#endif
     xShadowSimple_Reset();
 
     zDispatcher_scenePrepare();
 
     zAnimListInit();
 
+#if RAT || ROTU
     zGooInit(24);
+#endif
 
     xModelWarpSceneEnter();
 
@@ -1265,7 +1505,11 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     ztaskbox::init();
     z::symbol::init();
 
-#if ROTU
+#if !RAT && !ROTU
+    zTurret_SceneEnter();
+#endif
+
+#if !RAT
     bulletmark_mgr.init();
 #endif
 
@@ -1276,9 +1520,11 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zDustSceneEnter();
 
     zLaserBeam::scene_enter();
+#if !IN_JUL19
     zSmashRingSceneEnter();
     zShrapnelEmitterSceneEnter();
     zTransientModelSceneEnter();
+#endif
     zFrozoneIceSceneEnter();
 #if ROTU
     zFrostEffect::Init();
@@ -1289,7 +1535,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xCounterInit();
     zSurfaceInit();
+#if RAT || ROTU
     xOneLiner::SceneInit();
+#endif
 
 #if !(DEBUG || RELEASE)
     xDrawTextInit(0, 0);
@@ -1297,7 +1545,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     xDrawTextInit(1000, 40);
 #endif
 
+#if !IN_JUL19
     iTRC_CHECK_L(1882);
+#endif
 
     xModelInstStaticAlloc = TRUE;
 
@@ -1326,30 +1576,50 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     add_dynamic_types(*s);
+#if !IN_JUL19
     iTRC_CHECK_L(1924);
+#endif
 
     zAnimCacheClear();
 
+#if RAT || ROTU
     zLightweightManager::Setup();
 #if RAT
     zMiniGameManager::SceneInit();
     zPlayerSceneInit(theSceneID);
 #endif
     zConversationInit();
+#else
+    z::lightweight_manager::setup();
+#endif
 
+#if !IN_JUL19
     iTRC_CHECK_L(1940);
+#endif
 
 #if RAT
     S32 total_npcs = 0;
     S32 total_new_npcs = zNPCManagerAllocateNPCs();
     S32 total_old_npcs = zNPCMgr_preCreateNPCs();
     total_npcs = total_new_npcs + total_old_npcs;
-#else
+#elif ROTU
     S32 total_npcs = zNPCMgr_preCreateNPCs();
+#else
+    S32 total_npcs = xSTAssetCountByType('VIL ');
+    S32 duplicator_number = xSTAssetCountByType('DUPC');
+    for (S32 i = 0; i < duplicator_number; i++) {
+        zDuplicatorAsset* asset = (zDuplicatorAsset*)xSTFindAssetByType('DUPC', i, NULL);
+        total_npcs += asset->maximum_in_game;
+        if (((xEntNPCAssetIN*)(asset + 1))->npcModel) {
+            total_npcs++;
+        }
+    }
 #endif
 
+#if RAT || ROTU
     s->baseCount[eBaseTypeNPC] = total_npcs;
     s->num_base += total_npcs;
+#endif
 
 #if RAT
     zNPCManagerScenePrepare(total_new_npcs);
@@ -1358,7 +1628,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zNPCMgr_scenePrepare(total_npcs);
 #endif
 
+#if !IN_JUL19
     iTRC_CHECK_L(1959);
+#endif
 
     xAnimTempTransitionInit(total_npcs * 2 + 16);
     xAnimTempStateInit(total_npcs * 2 + 16);
@@ -1379,11 +1651,19 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zPlatform_ScenePrepare();
 
+#if !RAT && !ROTU
+    zParticleSceneEnter();
+#endif
+
     xFFXPoolInit(12);
     xFFXShakePoolInit(3);
     xFFXRotMatchPoolInit(1);
 
     xEntSceneInit();
+
+#if !RAT && !ROTU
+    zLightSetVolume(NULL);
+#endif
 
 #if DEBUG || RELEASE
     xEntMotionDebugInit(
@@ -1393,13 +1673,17 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     xPartitionReset();
 
     xFXRibbon::scene_enter();
+#if !IN_JUL19
     zSmokeSceneEnter();
+#endif
 
     zCamMarkerSceneEnter();
 
     S32 base_idx = 0;
 
+#if !IN_JUL19
     iTRC_CHECK_L(2011);
+#endif
 
     i = 0;
     while (sInitTable[i].name) {
@@ -1408,12 +1692,17 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         }
         i++;
     }
+#if !IN_JUL19
     iTRC_CHECK_L(2023);
+#endif
 
+#if RAT || ROTU
     zParticleSceneEnter();
+#endif
 
     base_idx = init_dynamic_types(*s, base_idx);
 
+#if RAT || ROTU
     zNPCMgr_findRumbles();
 
     s->baseList[eBaseTypeNPC] = NULL;
@@ -1425,7 +1714,11 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zNPCAsset_CreateNPCs();
     zNPCAsset_RegisterNPCs(s, &base_idx);
+#endif
+
+#if !IN_JUL19
     iTRC_CHECK_L(2048);
+#endif
 
     s->num_update_base = 0;
     for (i = 0; i < s->num_base; i++) {
@@ -1443,13 +1736,19 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xModelInstStaticAlloc = FALSE;
 
+#if !IN_JUL19
     iTRC_CHECK_L(2075);
+#endif
 
     zGameScreenTransitionEnd();
 
     S32 nobj = zSceneObjHashtableUsage();
 
+#if RAT || ROTU
     xLightResolveLinks();
+#else
+    zLightResolveLinks();
+#endif
 
 #if DEBUG && RAT
     zEditorLinkInit();
@@ -1459,11 +1758,17 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zLightningInit();
 
+#if RAT || ROTU
     zParCmdFindClipVolumes();
 
     zShrapnel_SceneInit(globals.sceneCur);
 
     static xTWEAKABLE U32 num_ribbons = 32;
+#else
+    zShrapnel_SceneInit(globals.sceneCur);
+
+    static xTWEAKABLE U32 num_ribbons = 16;
+#endif
     zFXRibbonPoolInit(num_ribbons);
 
     zGrapple_SceneInit(globals.sceneCur);
@@ -1474,11 +1779,16 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zInteraction_SceneInit(globals.sceneCur);
 
+#if RAT || ROTU
     zCheckpoint::SceneInit(globals.sceneCur);
+#endif
 
     zParticleFXCommon_SceneInit();
 
-#if ROTU
+#if !RAT && !ROTU
+    zCombo_Setup();
+#endif
+#if !RAT && !IN_JUL19
     zBulletTime_Init();
 #endif
 
@@ -1488,10 +1798,14 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zActionLineInit();
 
+#if IN_JUL19
+    xShadowManager_Init(total_npcs + 10);
+#else
     xScrFxLetterboxReset();
 
     S32 maxPolys, maxCaches = 6;
     switch (globals.sceneCur->sceneID) {
+#if RAT || ROTU
     case IDTAG('B','1','1','1'):
     case IDTAG('B','1','1','2'):
     case IDTAG('B','2','1','1'):
@@ -1517,33 +1831,70 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     case IDTAG('U','W','1','3'):
         maxPolys = 0x2000;
         break;
+#else
+    case IDTAG('H','S','0','1'):
+        maxPolys = 0x580;
+        break;
+    case IDTAG('N','I','0','3'):
+        maxPolys = 0x200;
+        break;
+    case IDTAG('N','J','0','3'):
+        maxPolys = 0x180;
+        break;
+#endif
     default:
         maxPolys = 0x100;
         break;
     }
 
+#if RAT || ROTU
     switch (globals.sceneCur->sceneID) {
     }
 
     maxCaches = 3;
+#elif !IN_SEP12 && !IN_SEP13
+    switch (globals.sceneCur->sceneID) {
+    case IDTAG('H','S','0','1'):
+        maxCaches = 6;
+        break;
+    default:
+        maxCaches = 3;
+        break;
+    }
+#endif
 
+#if IN_SEP12 || IN_SEP13
+    xShadowManager_Init(total_npcs + 10, maxPolys);
+#else
     xShadowManager_Init(total_npcs + 10, maxPolys, maxCaches);
+#endif
 
     iTRC_CHECK_L(2185);
+#endif
 
     xQuickCullInit(xEntGetAllEntsBox());
     zGridInit(s);
+#if !IN_JUL19
     iTRC_CHECK_L(2191);
+#endif
+#if RAT || ROTU
     zSpecialTriggersTree::SceneEnter();
+#endif
     zTransient::scene_enter();
     xLightVolume::scene_enter();
+#if IN_JUL19
+    zSmokeSceneEnter();
+#endif
     zSplashSceneEnter();
     zFlameEmitter::scene_enter();
     zSpotlight::scene_enter();
+#if !RAT && !ROTU
+    zSparkSceneEnter();
+#endif
 
     zCombatInit();
     zCombatSystemReset();
-#if ROTU
+#if !RAT
     zNPCCombatReset();
 #endif
 
@@ -1551,13 +1902,28 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     S32 lkitCount = xSTAssetCountByType('LKIT');
     void* lkitData;
+#if RAT || ROTU
     for (i = 0; i < lkitCount; i++) {
         lkitData = xSTFindAssetByType('LKIT', i, NULL);
         xASSERT_L(2210, lkitData);
         xLightKit_Prepare(lkitData);
     }
+#else
+    for (S32 i = 0; i < lkitCount; i++) {
+        lkitData = xSTFindAssetByType('LKIT', i, NULL);
+        xLightKit_Prepare(lkitData);
+    }
+#endif
 
     xFXHighDynamicRangeSetBackgroundDefault(s->parameters->hdrGlow, s->parameters->hdrDarken, true);
+
+#if !RAT && !ROTU
+    pDiskIndicator = new (eMemStaticType_0, 0) zHud::DiskIndicator;
+    zHud::hud_system::instance().add(pDiskIndicator);
+#endif
+#if !RAT && !ROTU && !IN_JUL19
+    globals.timeMultiplier = 1.0f;
+#endif
 
     for (i = 0; i < s->baseCount[eBaseTypePlatform]; i++) {
         zPlatform* pobj = (zPlatform*)s->baseList[eBaseTypePlatform];
@@ -1565,18 +1931,24 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         zPlatform_ReReset(pobj, s);
     }
 
+#if !IN_JUL19
     zScene_SetMinVSync();
+#endif
 
     globals.sceneCur->enableDrawing = true;
 
+#if RAT || ROTU
     xTWEAK_BOOL("Debugging Options|Enable Scene Drawing", &globals.sceneCur->enableDrawing, NULL,
                 NULL, 0);
     xTWEAK_BOOL("Debugging Options|Draw TV Safe Area", &DRAW_SAFE_AREA, NULL, NULL, 0);
+#endif
 
     iSndSuspendCD(FALSE);
 
+#if !IN_JUL19
     iTRC_CHECK_L(2262);
     gInSceneResetOrInit = false;
+#endif
 
 #if DEBUG || RELEASE
     if (xglobals->MemTrackingLvl >= 1) {
@@ -1584,6 +1956,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     }
 #endif
 
+#if RAT || ROTU
     S32 navMeshCount = xSTAssetCountByType('NGMS');
     for (i = 0; i < navMeshCount; i++) {
         xNavigationMeshAsset* navMesh = (xNavigationMeshAsset*)xSTFindAssetByType('NGMS', i, NULL);
@@ -1600,6 +1973,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     zEntTriggerSceneEnter();
+#endif
 
 #if ROTU
     zNPCProjectileGrub::GetSystem();
@@ -1611,6 +1985,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 }
 
+#if !IN_JUL19
 void zScene_SetMinVSync()
 {
     if (zGameIsPaused()) {
@@ -1643,11 +2018,13 @@ void zScene_SetMinVSync()
         break;
     }
 }
+#endif
 
 void zSceneExit(S32 beginReload)
 {
     xTRACE_FUNCTION_TIME_L(2342, __FILE__);
 
+#if RAT || ROTU
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->SceneExit(globals.sceneCur);
     }
@@ -1664,26 +2041,40 @@ void zSceneExit(S32 beginReload)
 
     zPlayerLocationPlatformConnector::Exit();
 #endif
+#endif
 
+#if !IN_JUL19
     if (globals.cmgr) {
         zCutsceneMgrFinishExit(globals.cmgr);
     }
+#endif
 
     xLightKit_Enable(NULL, xglobals->currWorld);
 
+#if RAT || ROTU
     xLightSceneExit();
+#endif
 
     zLaserBeam::additional_lasers = NULL;
     zScene* s = globals.sceneCur;
+#if !RAT && !ROTU && !IN_JUL19
+    zHud::DashMeter::pDashMeter = NULL;
+#endif
     xASSERT_L(2374, s);
 
     zGridExit(s);
 
     zSceneForAllBase(zSceneExitSoundIteratorCB, (void*)NULL);
 
+#if RAT || ROTU
     zLightweightManager::Exit();
+#else
+    z::lightweight_manager::exit();
+#endif
 
+#if RAT || ROTU || IN_RETAIL
     iFMVSceneExit();
+#endif
 
     xSndMgrSceneExit();
 
@@ -1698,7 +2089,9 @@ void zSceneExit(S32 beginReload)
     zFXRibbonPool_SceneReset();
 
     xFXHighDynamicRangeSceneExit();
+#if RAT || ROTU
     zNavigationMesh::SceneEnd();
+#endif
 
 #if RAT
     zHeistManager::Exit();
@@ -1709,7 +2102,9 @@ void zSceneExit(S32 beginReload)
 
     zEntEventAll(NULL, 0, eEventSceneEnd);
 
+#if RAT || ROTU
     zSceneForAllBase(xParSysExit, eBaseTypeParticleSystem);
+#endif
 
 #if RAT
     zModule::Mgr_SceneExit();
@@ -1733,6 +2128,9 @@ void zSceneExit(S32 beginReload)
     }
 
     zSurfaceExit();
+#if !RAT && !ROTU
+    zLightDestroyAll();
+#endif
     xEntSceneExit();
 
     zUIMgrExit(s);
@@ -1748,7 +2146,9 @@ void zSceneExit(S32 beginReload)
     zHud::hud_system::instance().destroy();
     zAnimListExit();
 
+#if RAT || ROTU
     zGooExit();
+#endif
 
 #if RAT
     zModule::Mgr_SceneFinish();
@@ -1765,9 +2165,11 @@ void zSceneExit(S32 beginReload)
 
     zLaserBeam::scene_exit();
     zFrozoneIceSceneExit();
+#if !IN_JUL19
     zSmashRingSceneExit();
     zShrapnelEmitterSceneExit();
     zTransientModelSceneExit();
+#endif
     xModelWarpSceneExit();
     xModelBlur::scene_exit();
     zSplashSceneExit();
@@ -1779,7 +2181,9 @@ void zSceneExit(S32 beginReload)
     zFlameThrowerMgr::Remove();
     timehandler_mgr.clear();
 
+#if RAT || ROTU
     zPickup::SceneExit();
+#endif
 
     iWaterSceneExit();
 
@@ -1830,12 +2234,14 @@ void zSceneExit(S32 beginReload)
         sMemDepthJustHIPStart = -1;
     }
 
-#if RAT
+#if !ROTU
     zPlayerUnloadHIP();
 #endif
+#if RAT || ROTU
     zPlayerSceneExit();
 
     zAnimCustomClear();
+#endif
 
     xSndMgrSceneExit();
 
@@ -1861,15 +2267,29 @@ void zSceneExit(S32 beginReload)
     }
 #endif
 
+#if RAT || ROTU
     zEntTriggerSceneExit();
     xNavigationMeshAsset::SceneExit();
 
     zPadsReleaseDebugAndDual();
+#endif
 }
 
 static void HackSwapIt(char* in, S32 size); // UNUSED
 
+#if IN_JUL19
+void zSceneUpdateSFXWidgets()
+{
+    zScene* s = globals.sceneCur;
+    xSoundFXUpdateEnvironmentalStreamSounds((xSoundFX*)s->baseList[eBaseTypeSoundFX], s->baseCount[eBaseTypeSoundFX]);
+}
+#endif
+
+#if RAT || ROTU
 void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
+#else
+void zSceneSwitch(zPortal* p, S32 forceSameScene)
+#endif
 {
     xTRACE_FUNCTION_TIME_L(2667, __FILE__);
 
@@ -1877,12 +2297,15 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
 
     globals.sceneCur->pendingPortal = p;
 
+#if !IN_JUL19
     globals.sceneFirst = 0;
+#endif
 
     xASSERT_L(2676, globals.sceneCur->pendingPortal->passet);
 
     xPortalAsset* passet = globals.sceneCur->pendingPortal->passet;
 
+#if RAT || ROTU
     if (!sameScene && (globals.sceneCur->sceneID != globals.sceneCur->pendingPortal->passet->sceneID || forceSameScene)) {
 #if ROTU
         pUICustomHUDManager->HideHUD();
@@ -1975,6 +2398,79 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
 
         globals.sceneCur->pendingPortal = NULL;
     }
+#else
+#if !IN_JUL19
+    if (globals.sceneCur->sceneID != globals.sceneCur->pendingPortal->passet->sceneID || forceSameScene) {
+        zUIIncrediblesSetPauseType(PAUSE_STATS);
+        zGamePause();
+    }
+#endif
+
+    if (zSceneLeavingLevel()) {
+        gLevelChanged = TRUE;
+    } else {
+        gLevelChanged = FALSE;
+    }
+
+    U32 nextSceneID = passet->sceneID;
+    if (!forceSameScene && nextSceneID == globals.sceneCur->sceneID) {
+        U32 PlayerMarkerStartID = passet->assetMarkerID;
+        U32 PlayerMarkerStartCamID = passet->assetCameraID;
+        F32 PlayerStartAngle = passet->ang;
+        globals.player.checkpoint.initCamID = PlayerMarkerStartCamID;
+
+        if (PlayerStartAngle >= 1000.0f) {
+            pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID);
+            if (pointer && pointer->valid()) {
+                ZPLAYER->frame->mat.pos = pointer->loc;
+            } else {
+                xMarkerAsset* marker = (xMarkerAsset*)xSTFindAsset(PlayerMarkerStartID);
+                if (marker) {
+                    xEnt& player = *ZPLAYER;
+                    xVec3& loc = *(xVec3*)&player.model->Mat->pos;
+                    loc = player.frame->mat.pos = marker->pos;
+                }
+            }
+        } else {
+            pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID);
+            if (pointer && pointer->valid()) {
+                xEntFrame* frame = ZPLAYER->frame;
+                frame->mat.pos = pointer->loc;
+                frame->rot.angle = DEG2RAD(pointer->yaw);
+                frame->rot.axis = xVec3::m_UnitAxisY;
+                xMat3x3Euler(&ZPLAYER->frame->mat, frame->rot.angle, 0.0f, 0.0f);
+                xMat4x3Copy((xMat4x3*)ZPLAYER->model->Mat, &frame->mat);
+
+                zCamReset(frame->mat);
+#if IN_JUL19
+                ZPLAYER->SetCamera();
+#endif
+            } else {
+                U32 size;
+                xMarkerAsset* m = (xMarkerAsset*)xSTFindAsset(PlayerMarkerStartID, &size);
+                if (m) {
+                    xVec3Copy(&ZPLAYER->frame->mat.pos, &m->pos);
+                    xVec3Copy((xVec3*)&ZPLAYER->model->Mat->pos, &m->pos);
+
+                    zCamReset(*xEntGetFrame(ZPLAYER));
+                }
+
+                xEntFrame* frame = ZPLAYER->frame;
+                frame->rot.angle = DEG2RAD(PlayerStartAngle);
+                frame->rot.axis = xVec3::m_UnitAxisY;
+                xMat3x3Euler(&frame->mat, frame->rot.angle, 0.0f, 0.0f);
+                *(xMat3x3*)ZPLAYER->model->Mat = frame->mat;
+
+                zCamReset(frame->mat);
+#if IN_JUL19
+                ZPLAYER->SetCamera();
+#endif
+            }
+        }
+
+        globals.sceneCur->pendingPortal = NULL;
+    }
+#endif
 }
 
 namespace DBG_Persist
@@ -2098,6 +2594,7 @@ void zSceneSave(zScene* ent)
 
     s->Write_b1(1);
 
+#if RAT || ROTU
 #if RAT
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->Save(s);
@@ -2110,6 +2607,7 @@ void zSceneSave(zScene* ent)
         CURPLAYERS.GetFrozone()->Save(s);
 #endif
     }
+#endif
 
     zCutsceneMgrSave(NULL, s);
 #if DEBUG || RELEASE
@@ -2133,12 +2631,16 @@ void zSceneSave(zScene* ent)
 #endif
     s->Write_b1(1);
 
+#if !IN_JUL19
     zUIIncrediblesSave(s);
+#endif
 
     zGameExtras_Save(s);
 
+#if RAT || ROTU
     s->Write(offsetx);
     s->Write(offsety);
+#endif
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf("COUNTER save consumed %d\n", s->DBCurTally());
@@ -2157,6 +2659,11 @@ void zSceneSave(zScene* ent)
     s->Write_b1(1);
 
     xSceneSave(ent, s);
+
+#if !RAT && !ROTU
+    s->Write(offsetx);
+    s->Write(offsety);
+#endif
 
     for (S32 i = 0; i < globals.sceneCur->num_base; i++) {
         xBase* b = globals.sceneCur->base[i];
@@ -2178,6 +2685,11 @@ void zSceneSave(zScene* ent)
                 case eBaseTypeFog:
                     xFogSave((xFog*)b, s);
                     break;
+#if !RAT && !ROTU
+                case eBaseTypeLight:
+                    zLightSave((zLight*)b, s);
+                    break;
+#endif
                 case eBaseTypePlatform:
                     zPlatform_Save((zPlatform*)b, s);
                     break;
@@ -2223,6 +2735,11 @@ void zSceneSave(zScene* ent)
                 case eBaseTypeCounter:
                     xCounterSave((xCounter*)b, s);
                     break;
+#if !RAT && !ROTU
+                case eBaseTypeHangable:
+                    zEntHangable_Save((zEntHangable*)b, s);
+                    break;
+#endif
                 case eBaseTypeButton:
                     zEntButton_Save((zEntButton*)b, s);
                     break;
@@ -2267,6 +2784,11 @@ void zSceneSave(zScene* ent)
                 case eBaseTypeCameraTweak:
                     zCameraTweak_Save((zCameraTweak*)b, s);
                     break;
+#if !RAT && !ROTU
+                case eBaseTypeTrainCar:
+                    ((zTrainCar*)b)->Save(s);
+                    break;
+#endif
                 case eBaseTypeCutsceneMgr:
                     DECOMP_FORCEVREGS(0);
                     break;
@@ -2293,12 +2815,20 @@ void zSceneSave(zScene* ent)
         }
     }
 
+#if IN_JUL19
+    zUIIncrediblesSave(s);
+#endif
+
     DBG_Persist::LogFinalStats(s, serialSceneID, 1);
 }
 
 void zSceneLoad(zScene* ent)
 {
     xTRACE_FUNCTION_TIME_L(3288, __FILE__);
+
+#if IN_JUL19
+    zBulletTime_Init();
+#endif
 
     xSerial xser;
     xSerial* s = &xser;
@@ -2320,6 +2850,7 @@ void zSceneLoad(zScene* ent)
     S32 sceneExist = 0;
     s->Read_b1(&sceneExist);
     if (sceneExist) {
+#if RAT || ROTU
 #if RAT
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             CURPLAYERS[i]->Load(s);
@@ -2332,6 +2863,7 @@ void zSceneLoad(zScene* ent)
             CURPLAYERS.GetFrozone()->Load(s);
 #endif
         }
+#endif
 
         zCutsceneMgrLoad(NULL, s);
     }
@@ -2352,11 +2884,14 @@ void zSceneLoad(zScene* ent)
     s->Read_b1(&sceneExist);
 
     if (sceneExist) {
+#if !IN_JUL19
         zUIIncrediblesLoad(s);
+#endif
 
         zGameExtras_Load(s);
     }
 
+#if RAT || ROTU
     if (globals.autoSaveFeature) {
         s->Read(&offsetx);
         s->Read(&offsety);
@@ -2364,6 +2899,7 @@ void zSceneLoad(zScene* ent)
 
     oldOffsetx = offsetx;
     oldOffsety = offsety;
+#endif
 
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
@@ -2384,6 +2920,11 @@ void zSceneLoad(zScene* ent)
 
     if (sceneExist) {
         xSceneLoad(ent, s);
+
+#if !RAT && !ROTU
+        s->Read(&offsetx);
+        s->Read(&offsety);
+#endif
 
         for (U16 i = 0; i < globals.sceneCur->num_base; i++) {
             xBase* b = globals.sceneCur->base[i];
@@ -2407,6 +2948,11 @@ void zSceneLoad(zScene* ent)
                 case eBaseTypeFog:
                     xFogLoad((xFog*)b, s);
                     break;
+#if !RAT && !ROTU
+                case eBaseTypeLight:
+                    zLightLoad((zLight*)b, s);
+                    break;
+#endif
                 case eBaseTypePlatform:
                     zPlatform_Load((zPlatform*)b, s);
                     break;
@@ -2452,6 +2998,11 @@ void zSceneLoad(zScene* ent)
                 case eBaseTypeCounter:
                     xCounterLoad((xCounter*)b, s);
                     break;
+#if !RAT && !ROTU
+                case eBaseTypeHangable:
+                    zEntHangable_Load((zEntHangable*)b, s);
+                    break;
+#endif
                 case eBaseTypeButton:
                     zEntButton_Load((zEntButton*)b, s);
                     break;
@@ -2519,6 +3070,10 @@ void zSceneLoad(zScene* ent)
                 DBG_Persist::LogEachItem(s, b->id);
             }
         }
+
+#if IN_JUL19
+        zUIIncrediblesLoad(s);
+#endif
     }
 
     DBG_Persist::LogFinalStats(s, serialSceneID, 0);
@@ -2535,9 +3090,16 @@ void zSceneReset()
 {
     xTRACE_FUNCTION_TIME_L(3603, __FILE__);
 
+#if RAT || ROTU
     xModelPoolStressTestDisable(eModelPoolStressor_SceneReset);
+#endif
+
+#if !IN_JUL19
     gInSceneResetOrInit = true;
+#endif
+#if RAT || ROTU
     zPadsReleaseDebugAndDual();
+#endif
 
     zScene* s = globals.sceneCur;
 
@@ -2552,16 +3114,24 @@ void zSceneReset()
 
     gOccludeCount = 0;
 
+#if RAT || ROTU
     if (globals.timeMultiplierTarget > 1.0f)
         globals.timeMultiplier = 0.0f;
     else if (globals.timeMultiplierTarget < 1.0f)
         globals.timeMultiplier = 2.0f;
     else
         globals.timeMultiplierTarget = 1.0f;
+#endif
 
+#if !IN_JUL19
     if (!zHud::hud_system::instance().is_shown()) {
         zHud::hud_system::instance().show();
     }
+#endif
+
+#if !RAT && !ROTU
+    globals.player.ControlOff = 0;
+#endif
 
 #if ROTU
     pUICustomGenericHUDManager->ResetUVs();
@@ -2569,38 +3139,58 @@ void zSceneReset()
 
     xFXHighDynamicRangeReset();
     xScrFX_PulseGlaresReset();
+#if RAT || ROTU
     zScreenWarp::ResetAll();
+#endif
     xScreenWarp::reset();
 
+#if RAT || ROTU
     xLightSceneReset();
+#endif
 
+#if !IN_JUL19
     xDecal::reset();
 
     xScrFxLetterboxReset();
+#endif
 
     zParticleReset();
     xParticleBatchReset();
 
     zFXRibbonPool_SceneReset();
+#if !IN_JUL19
     zFX_SceneReset();
+#endif
 
     zMusicKill();
 
     xModelBlur::reset_all();
 
+#if !IN_JUL19
     zPickup::ResetAll();
+#endif
     zThrowableSystemReset();
+#if !IN_JUL19
     zSmashRingReset();
+#endif
 
     zShrapnel_Reset();
 
+#if !IN_JUL19
     zShrapnelEmitterReset();
     zTransientModelReset();
+#endif
+#if RAT || ROTU
     zAnimCustomReset();
 
     ztalkbox::reset_all();
 
     zLightweightManager::Reset();
+#else
+    ztalkbox::reset_all();
+
+    z::lightweight_manager::reset();
+#endif
 
     zCameraTweakGlobal_Reset();
 
@@ -2612,15 +3202,19 @@ void zSceneReset()
     zFrozoneIceSceneReset();
 #endif
 
+#if RAT || ROTU
     zNavigationMesh::SceneReset();
+#endif
 
 #if RAT
     zMission::OnChangeInMissionConditions();
 #endif
 
+#if !IN_JUL19
     if (globals.cmgr) {
         zCutsceneMgrReset(globals.cmgr);
     }
+#endif
     globals.cmgr = NULL;
 
     zEntEventAll(NULL, 0, eEventRoomEnd);
@@ -2629,15 +3223,27 @@ void zSceneReset()
 
     zSceneSave(s);
 
+#if IN_JUL19
+    zSceneAutoSave();
+#endif
+
+#if RAT || ROTU
     xSndMgrStopSounds(-3, false);
     xSndMgrUpdate(0.0f);
+#else
+    xSndMgrStopSounds(-3);
+    xSndMgrUpdate();
+#endif
 
+#if !IN_JUL19
     xRumble::Manager::Get().Reset();
+#endif
 
 #if ROTU
     zCommonPlayer::WalkOnEnable(true);
 #endif
 
+#if RAT || ROTU
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         zPlayerReset(CURPLAYERS[i]);
     }
@@ -2647,6 +3253,15 @@ void zSceneReset()
 #endif
 
     zCamReset();
+#else
+#if !IN_JUL19
+    zPlayerReset(ZPLAYER);
+#endif
+    zPlayer_LoadCheckPoint();
+#if !IN_JUL19
+    zCamReset(*xEntGetFrame(ZPLAYER));
+#endif
+#endif
 
     for (S32 i = 0; i < s->num_base; i++)
         if (s->base[i]) {
@@ -2659,18 +3274,33 @@ void zSceneReset()
             case eBaseTypeCounter:
                 xCounterReset(s->base[i]);
                 break;
+#if IN_JUL19
+            case eBaseTypePlayer:
+                zPlayerReset((zEnt*)s->base[i]);
+                break;
+#endif
             case eBaseTypePlatform:
                 zPlatform_Reset((zPlatform*)s->base[i], globals.sceneCur);
                 break;
             case eBaseTypePendulum:
                 zPendulum_Reset((zPendulum*)s->base[i], globals.sceneCur);
                 break;
+#if !RAT && !ROTU
+            case eBaseTypeHangable:
+                zEntHangable_Reset((zEntHangable*)s->base[i]);
+                break;
+#endif
             case eBaseTypeLobMaster:
                 zEntEvent(s->base[i], eEventReset);
                 break;
             case eBaseTypeEGenerator:
                 zEGenerator_Reset((zEGenerator*)s->base[i], globals.sceneCur);
                 break;
+#if !RAT && !ROTU
+            case eBaseTypeDuplicator:
+                ((zDuplicator*)s->base[i])->reset();
+                break;
+#endif
             case eBaseTypeEnv: {
                 zEnv* env = (zEnv*)s->base[i];
                 if (env)
@@ -2694,24 +3324,35 @@ void zSceneReset()
 
     zInteraction_SceneReset(globals.sceneCur);
     zIcon_Reset();
+#if !IN_JUL19
     zCheatReset();
+#endif
     zHangable_Reset();
     zGrapple_Reset();
+#if !RAT && !ROTU
+    zCombo_Setup();
+#endif
 
+#if !IN_JUL19
     zFlameThrowerMgr::Reset();
     zIncrediSlamMgr::Reset();
     zWaterhoseMgr::Reset();
+#endif
 #if ROTU
     zFrozoneBlast::Reset();
 #endif
 
+#if RAT || ROTU
     zOneLinerSystemReset();
+#endif
 
     xLightVolume::reset_all();
 
     zLightningReset();
 
+#if RAT || ROTU
     xOneLiner::SceneReset();
+#endif
 
 #if RAT
     zModule::Mgr_SceneReset();
@@ -2747,18 +3388,30 @@ void zSceneReset()
 
     zGameExtras_SceneReset();
 
+#if IN_JUL19
+    zPlayer_LoadCheckPoint();
+#endif
+
     xEntLoadCheckPoint();
+#if IN_JUL19
+    zPlayer_LoadCheckPoint();
+#endif
     zCamPreset::apply_on_reset();
+#if !IN_JUL19
     gInSceneResetOrInit = false;
+#endif
+#if RAT || ROTU
     globals.cameraAIFocus = 0;
     zCheckpoint::SceneReset(s);
     zJSPExtraData::ShowAllAssociatedGroups(false);
     zCamSceneSetup();
     xModelPoolStressTestEnable(eModelPoolStressor_SceneReset);
+#endif
 }
 
 void zSceneStoreCheckPoint(U32 initialCameraID)
 {
+#if RAT || ROTU
 #if RAT
     zPlayerCheckPoint checkPoints[4];
 #else
@@ -2770,20 +3423,43 @@ void zSceneStoreCheckPoint(U32 initialCameraID)
         checkPoints[i].rotation = xatan2(CURPLAYERS[i]->frame->mat.at.x, CURPLAYERS[i]->frame->mat.at.z);
     }
     zSceneStoreCheckPoint(checkPoints, initialCameraID);
+#else
+    zSceneStoreCheckPoint(ZPLAYER->frame->mat.pos, xatan2(ZPLAYER->frame->mat.at.x, ZPLAYER->frame->mat.at.z), initialCameraID);
+#endif
 }
 
+#if RAT || ROTU
 void zSceneStoreCheckPoint(zPlayerCheckPoint* checkPoints, U32 initialCameraID)
 {
     zPlayer_StoreCheckPoint(checkPoints, initialCameraID);
 
     xEntStoreCheckPoint();
 }
+#else
+void zSceneStoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID)
+{
+    zPlayer_StoreCheckPoint(pos, rot, initialCameraID);
+
+    xEntStoreCheckPoint();
+}
+#endif
+
+#if !RAT && !ROTU
+void zSceneDiskSpin(F32 fSeconds)
+{
+    pDiskIndicator->spin(fSeconds);
+}
+#endif
 
 static void ActivateCB(xBase* base)
 {
     base->baseFlags &= (U8)~k_XBASE_IS_UPDATE_CULLED;
     if (base->baseType == eBaseTypeNPC) {
+#if RAT || ROTU
         ((zNPC::zNPCCommon*)base)->culling_changed();
+#else
+        ((zNPC::common*)base)->culling_changed();
+#endif
     }
 }
 static void DeactivateCB(xBase* base)
@@ -2791,7 +3467,11 @@ static void DeactivateCB(xBase* base)
     base->baseFlags |= k_XBASE_IS_UPDATE_CULLED;
 
     if (base->baseType == eBaseTypeNPC) {
+#if RAT || ROTU
         ((zNPC::zNPCCommon*)base)->culling_changed();
+#else
+        ((zNPC::common*)base)->culling_changed();
+#endif
     }
 }
 
@@ -2808,16 +3488,22 @@ void zSceneSetup()
     xModelInstStaticAlloc = TRUE;
 
     zThrowableSystemStartScenePrepare();
+#if RAT || ROTU
     zNPCDodgeListInit();
+#endif
 
+#if !IN_JUL19
     zCheatReset();
+#endif
 
     zUIMgrInit(s);
 
+#if RAT || ROTU
     if (globals.dumpCutscene) {
         zEntEvent(HASH__LOSE_CHANCE_LOWER_BOX, eEventInvisible);
         zEntEvent(HASH__LOSE_CHANCE_UPPER_BOX, eEventInvisible);
     }
+#endif
 
     s->gravity = -50.0f;
     s->drag = 0.08f;
@@ -2836,7 +3522,13 @@ void zSceneSetup()
         zVolumeSetup();
     }
 
+#if IN_JUL19
+    U32 dontcaresize;
+    xCutscene_Init(xSTFindAssetByType('CTOC', 0, &dontcaresize));
+#else
+#if !IN_SEP12 && !IN_SEP13
     iFMVScenePostInit();
+#endif
 
     xCutscene_InitBegin();
     U32 dontcaresize;
@@ -2845,6 +3537,7 @@ void zSceneSetup()
         xCutscene_InitTOC(xSTFindAssetByType('CTOC', i, &dontcaresize));
     }
     xCutscene_InitEnd();
+#endif
 
     gCurEnv = NULL;
     for (S32 i = 0; i < s->num_base; i++) {
@@ -2855,6 +3548,14 @@ void zSceneSetup()
                 gCurEnv = (zEnv*)b;
                 zEnvSetup(gCurEnv);
                 break;
+#if !RAT && !ROTU
+            case eBaseTypeNPC:
+                ((zNPC::base*)b)->setup();
+                break;
+            case eBaseTypeDuplicator:
+                ((zDuplicator*)b)->setup();
+                break;
+#endif
             case eBaseTypePlatform:
                 zPlatform_Reset((zPlatform*)b, s);
                 zPlatform_Setup((zPlatform*)b, s);
@@ -2883,15 +3584,19 @@ void zSceneSetup()
                 zEGenerator_Setup((zEGenerator*)b, s);
                 zEGenerator_Reset((zEGenerator*)b, s);
                 break;
+#if RAT || ROTU
             case eBaseTypeParticleSystem:
                 xParSysSetup((xParSys*)b);
                 break;
+#endif
             case eBaseTypeSurface:
                 zSurfaceSetup((xSurface*)b);
                 break;
+#if RAT || ROTU
             case eBaseTypeParticleEmitter:
                 xParEmitterSetup((xParEmitter*)b);
                 break;
+#endif
             case eBaseTypeGroup:
                 xGroupSetup((xGroup*)b);
                 break;
@@ -2919,11 +3624,15 @@ void zSceneSetup()
 #if RAT
             case eBaseTypeCarryableObject:
                 ((zCarryableObject*)b)->Setup();
-#else
+#elif ROTU
             case eBaseTypeFreezableObject:
                 ((zFreezableObject*)b)->Setup();
+#else
+            case eBaseTypeTrainCar:
+                ((zTrainCar*)b)->Setup();
 #endif
                 break;
+#if RAT || ROTU
 #if RAT
             case eBaseTypeMission:
                 ((zMission*)b)->Setup();
@@ -2935,9 +3644,12 @@ void zSceneSetup()
                 ((zFXBossBrain*)b)->Setup();
 #endif
                 break;
+#endif
             case eBaseTypeUnknown:
             case eBaseTypePickup:
+#if RAT || ROTU
             case eBaseTypeNPC:
+#endif
             case eBaseTypeTeleportBox:
             case eBaseTypeBusStop:
             case eBaseTypeDiscoFloor:
@@ -2945,6 +3657,9 @@ void zSceneSetup()
             case eBaseTypeHUD_text:
             case eBaseTypeVolume:
             case eBaseTypeHangable:
+#if !RAT && !ROTU
+            case eBaseTypeProgressScript:
+#endif
                 break;
             }
         }
@@ -2959,6 +3674,7 @@ void zSceneSetup()
 
     zLaserBeam::setup_all();
     zGrass::setup();
+#if RAT || ROTU
     zVent::setupAll();
     zForceFieldEffect::SceneSetup();
 
@@ -2971,6 +3687,11 @@ void zSceneSetup()
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->SceneSetup();
     }
+#else
+    zEntHangable_SetupFX();
+
+    ZPLAYER->SceneSetup();
+#endif
 #if DEBUG || RELEASE
     if (gGameMode == eGameMode_Game) {
         zHud::hud_system::instance().add_tweaks();
@@ -2983,10 +3704,19 @@ void zSceneSetup()
             case eBaseTypeMovePoint:
                 xMovePointSplineSetup((xMovePoint*)s->base[i]);
                 break;
+#if !RAT && !ROTU
+            case eBaseTypeNPC:
+                ((zNPC::base*)s->base[i])->scene_setup();
+                break;
+#endif
             }
         }
     }
+#if RAT || ROTU
     zLightweightManager::SceneSetup();
+#else
+    z::lightweight_manager::scene_setup();
+#endif
 
     zCineFXSceneSetup();
 
@@ -2998,26 +3728,48 @@ void zSceneSetup()
 
     xSerialTraverse(zSceneSetup_serialTraverseCB);
 
-#if ROTU
+#if !RAT
     zUIIncrediblesInit();
 #endif
 
     enableScreenAdj = 0;
 
+#if IN_JUL19
+    zLOD_Setup();
+#else
     zLOD_Setup(s->parameters->lodFadeDistance);
+#endif
 
 #if RAT
     zModule::Mgr_SceneSetup();
 #endif
 
+#if RAT || ROTU
     zNPCMgr_sceneSetup();
+#else
+    for (S32 i = 0; i < s->num_base; i++) {
+        if (s->base[i] && s->base[i]->baseType == eBaseTypeNPC) {
+            xEnt* ent = (xEnt*)s->base[i];
+            zLODTable* lod = zLOD_Get(ent);
+            if (lod) {
+                if (lod->lodBucket[2]) {
+                    ent->entShadow->shadowModel = lod->lodBucket[2][0]->Data;
+                } else if (lod->lodBucket[1]) {
+                    ent->entShadow->shadowModel = lod->lodBucket[1][0]->Data;
+                }
+            }
+        }
+    }
+#endif
 #if RAT
     zNPCManagerSceneSetup();
 #endif
 
     zHangable_SceneInit(globals.sceneCur);
 
+#if RAT || ROTU
     zOneLinerSystemSetup();
+#endif
 
     S32 max_drivensort_iters = 256;
     U32 driven_swapped = 0, i, j;
@@ -3054,7 +3806,13 @@ void zSceneSetup()
 
     {
         xEnt** entList = &s->actEnts[s->baseCount[eBaseTypeTrigger] + s->baseCount[eBaseTypePickup]];
+#if IN_JUL19
+        S32 entCount = s->baseCount[eBaseTypeStatic] + s->baseCount[eBaseTypePlatform] + s->baseCount[eBaseTypePendulum] +
+                       s->baseCount[eBaseTypeHangable] + s->baseCount[eBaseTypeDestructObj] + s->baseCount[eBaseTypeBoulder] +
+                       s->baseCount[eBaseTypeNPC] + s->baseCount[eBaseTypeButton] + s->baseCount[eBaseTypeEGenerator];
+#else
         S32 entCount = s->numActEnts - s->baseCount[eBaseTypeTrigger] - s->baseCount[eBaseTypePickup];
+#endif
         S32 i, j;
         U32 k, numPrimeMovers = 0, numDriven = 0;
         for (i = 0; i < s->num_base; i++) {
@@ -3228,8 +3986,15 @@ void zSceneSetup()
         }
     }
 
+#if !RAT && !ROTU
+    zNPC::set_update_cull();
+    z::bomb::scene_setup();
+#endif
+
 #if DEBUG || RELEASE
+#if RAT || ROTU
     zNPCNavigationMesh::static_setup();
+#endif
 #endif
 
 #if RAT
@@ -3244,9 +4009,11 @@ void zSceneSetup()
 
     zUIMgrEnableHDR(false);
 
+#if RAT || ROTU
     globals.cameraAIFocus = 0;
 
     zCheckpoint::SceneReset(s);
+#endif
 }
 
 void zSceneSetObjectLightKit(xLightKit* objLightKit)
@@ -3342,17 +4109,25 @@ void zSceneUpdate(F32 elapsedSec)
 
     gSceneUpdateTime = elapsedSec;
 
+#if !IN_JUL19
     zScene_SetMinVSync();
+#endif
 
+#if RAT || ROTU
     for (i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->SetEnemyIsNear(false);
     }
+#else
+    ZPLAYER->SetEnemyIsNear(false);
+#endif
     zCombatSystemFrameStart();
 
 #if RAT
     zUILevelsUpdate();
 #endif
+#if RAT || ROTU
     xOneLiner::UpdateSounds();
+#endif
 
     if (globals.cmgr) {
         zCutsceneMgrUpdate(globals.cmgr, globals.sceneCur, elapsedSec);
@@ -3367,6 +4142,7 @@ void zSceneUpdate(F32 elapsedSec)
 
     F32 apadx = 0.0f, apady = 0.0f;
 
+#if RAT || ROTU
     if (enableScreenAdj) {
         for (S32 i = 0; i < k_XPAD_MAX; i++) {
             if (xTRCPadIsPort(i, TRC_PadActive)) {
@@ -3447,6 +4223,72 @@ void zSceneUpdate(F32 elapsedSec)
             }
         }
     }
+#else
+    if (enableScreenAdj) {
+        if (globals.pad0->pressed & k_XPAD_C) {
+            offsetx = oldOffsetx;
+            offsety = oldOffsety;
+        }
+
+        if (globals.pad0->pressed & k_XPAD_B) {
+            offsetx = 0.0f;
+            offsety = 0.0f;
+        }
+
+        if (globals.pad0->analog1.x > 45.0f) {
+            apadx = globals.pad0->analog1.x - 45.0f;
+            apadx = apadx > 90.0f ? 90.0f : apadx;
+        }
+
+        if (globals.pad0->analog1.x < -45.0f) {
+            apadx = 45.0f + globals.pad0->analog1.x;
+            apadx = apadx < -90.0f ? -90.0f : apadx;
+        }
+
+        if (globals.pad0->analog1.y > 45.0f) {
+            apady = globals.pad0->analog1.y - 45.0f;
+            apady = apady > 90.0f ? 90.0f : apady;
+        }
+
+        if (globals.pad0->analog1.y < -45.0f) {
+            apady = 45.0f + globals.pad0->analog1.y;
+            apady = apady < -90.0f ? -90.0f : apady;
+        }
+
+        if (globals.pad0->on & k_XPAD_UP) {
+            offsety -= 0.001f;
+        } else if (globals.pad0->on & k_XPAD_DOWN) {
+            offsety += 0.001f;
+        } else if (globals.pad0->on & k_XPAD_LEFT) {
+            offsetx -= 0.001f;
+        } else if (globals.pad0->on & k_XPAD_RIGHT) {
+            offsetx += 0.001f;
+        }
+
+        if (globals.pad0->pressed & (k_XPAD_UP | k_XPAD_RIGHT | k_XPAD_DOWN | k_XPAD_LEFT)) {
+            xSndMgrPlay(xSndMgrGetSoundGroup("mnu4_dial_click"), 0, NULL);
+        }
+
+        offsetx += 0.00006f * apadx;
+        offsety += 0.00006f * apady;
+
+        if (offsetx > 0.2f) {
+            offsetx = 0.2f;
+        }
+
+        if (offsetx < -0.2f) {
+            offsetx = -0.2f;
+        }
+
+        if (offsety > 0.2f) {
+            offsety = 0.2f;
+        }
+
+        if (offsety < -0.2f) {
+            offsety = -0.2f;
+        }
+    }
+#endif
 
     zScene* pScene = globals.sceneCur;
     xASSERT_L(4939, pScene);
@@ -3467,17 +4309,26 @@ void zSceneUpdate(F32 elapsedSec)
     zUIMgrUpdate(elapsedSec);
 
     if (!isPaused) {
+#if IN_JUL19
+        zHangable_Update(elapsedSec);
+#else
         zCheatUpdate(elapsedSec);
+#endif
 
         zInteraction_Update(elapsedSec);
 
         zIcon_Update(elapsedSec);
 
         zRubbleGeneratorUpdate(pScene, elapsedSec);
+
+#if !RAT && !ROTU
+        zCombo_Update(elapsedSec);
+#endif
     } else {
         zCombo_Paused();
     }
 
+#if RAT || ROTU
     if (CURPLAYERS[0]->model) {
         if (xVec3Dist(&sOldPosPlayer, (xVec3*)&CURPLAYERS[0]->model->Mat->pos) > 5.0f ||
             xVec3Dist(&sOldPosCamera, &globals.cam->mat.pos) > 5.0f) {
@@ -3488,11 +4339,27 @@ void zSceneUpdate(F32 elapsedSec)
     }
 
     sOldPosPlayer = *(xVec3*)&CURPLAYERS[0]->model->Mat->pos;
+#else
+    if (ZPLAYER->model) {
+        if (xVec3Dist(&sOldPosPlayer, (xVec3*)&ZPLAYER->model->Mat->pos) > 5.0f ||
+            xVec3Dist(&sOldPosCamera, &globals.cam->mat.pos) > 5.0f) {
+            sSuddenMove = TRUE;
+        } else {
+            sSuddenMove = FALSE;
+        }
+    }
+
+    sOldPosPlayer = *(xVec3*)&ZPLAYER->model->Mat->pos;
+#endif
     sOldPosCamera = globals.cam->mat.pos;
 
     xUpdateCull_Update(globals.updateMgr, sSuddenMove ? 100 : 5);
 
+#if RAT || ROTU
     for (i = 0; i < (S32)pScene->num_update_base; i++) {
+#else
+    for (i = 0; i < pScene->num_update_base; i++) {
+#endif
         xBase* bob = ppBaseObjs[i];
         xASSERT_L(5009, bob);
 
@@ -3510,6 +4377,12 @@ void zSceneUpdate(F32 elapsedSec)
                 ((xEnt*)bob)->update((xEnt*)bob, pScene, elapsedSec);
             }
             break;
+#if IN_JUL19
+        case eBaseTypeZipLine:
+            if (((xEnt*)bob)->update && !isPaused)
+                ((xEnt*)bob)->update((xEnt*)bob, pScene, elapsedSec);
+            break;
+#endif
         case eBaseTypeTrigger:
         case eBaseTypePickup:
         case eBaseTypePlatform:
@@ -3526,7 +4399,11 @@ void zSceneUpdate(F32 elapsedSec)
         case eBaseTypeNPC:
         case eBaseTypeBoulder:
         case eBaseTypeTeleportBox:
+#if RAT || ROTU
         case eBaseTypeFreezableObject:
+#else
+        case eBaseTypeDuplicator:
+#endif
 #if RAT
         case eBaseTypeSpringboard:
         case eBaseTypeCarryableObject:
@@ -3575,6 +4452,7 @@ void zSceneUpdate(F32 elapsedSec)
                 xFogUpdate(bob, pScene, elapsedSec);
             }
             break;
+#if RAT || ROTU
         case eBaseTypeParticleEmitter:
             if (!isPaused) {
                 xParEmitterUpdate(bob, pScene, elapsedSec);
@@ -3589,6 +4467,13 @@ void zSceneUpdate(F32 elapsedSec)
             if (!isPaused)
                 ((zSparkEmitter*)bob)->Update(elapsedSec);
             break;
+#else
+        case eBaseTypeLight:
+            if (!isPaused) {
+                zLightUpdate(bob, pScene, elapsedSec);
+            }
+            break;
+#endif
         case eBaseTypeSurface:
             if (!isPaused || ((xSurface*)bob)->type == 3)
                 zSurfaceUpdate(bob, pScene, elapsedSec);
@@ -3608,12 +4493,17 @@ void zSceneUpdate(F32 elapsedSec)
 
 #if RAT
     zModule::Mgr_Timestep(elapsedSec);
-#else
+#elif ROTU
     if (CURPLAYERS[0]->Get_nearEnemy()) {
+        zBulletTime_Stop();
+    }
+#elif !IN_JUL19
+    if (ZPLAYER->Get_nearEnemy()) {
         zBulletTime_Stop();
     }
 #endif
 
+#if RAT || ROTU
     if (!isPaused) {
 #if RAT
         zNPCGateMgr::SceneUpdate();
@@ -3623,6 +4513,7 @@ void zSceneUpdate(F32 elapsedSec)
         zNPCManagerSceneTimestep(pScene, elapsedSec);
 #endif
     }
+#endif
 
     if (!isPaused) {
         zEntSimpleObj_MgrCustomUpdate(pScene, elapsedSec);
@@ -3632,21 +4523,29 @@ void zSceneUpdate(F32 elapsedSec)
     xEntBoulder_SetSnapCamera();
 #endif
 
+#if !IN_JUL19
     xCMupdate(elapsedSec);
+#endif
 
     if (!isPaused) {
         xFXHighDynamicRangeUpdate(elapsedSec);
 
         zReactiveUpdate(elapsedSec);
         zSpotlight::update_all(elapsedSec);
+#if RAT || ROTU
         xLightUpdateAll(elapsedSec);
+#endif
 
         zFrozoneIceUpdate(elapsedSec);
+#if !IN_JUL19
         zSmashRingUpdate(elapsedSec);
         zShrapnelEmitterUpdate(elapsedSec);
         zTransientModelUpdate(elapsedSec);
+#endif
         zLaserBeam::update_all(elapsedSec);
+#if !IN_JUL19
         zHangable_Update(elapsedSec);
+#endif
         zFlameEmitter::update_all(elapsedSec);
 #if ROTU
         zFrostEffect::Update(elapsedSec);
@@ -3656,11 +4555,16 @@ void zSceneUpdate(F32 elapsedSec)
 
         zSmokeUpdate(elapsedSec);
         zSplashUpdate(elapsedSec);
+#if !RAT && !ROTU
+        zSparkUpdate(pScene, elapsedSec);
+#endif
         zGrass::update(elapsedSec);
         zDustUpdate(elapsedSec);
 
         zPickup::UpdateAll(elapsedSec);
+#if RAT || ROTU
         zVent::updateAll(elapsedSec);
+#endif
 
         iWaterUpdate(elapsedSec);
 
@@ -3677,7 +4581,9 @@ void zSceneUpdate(F32 elapsedSec)
         zLOD_Update(sSuddenMove ? 100 : 5);
 
         zParticleUpdate(elapsedSec);
+#if !IN_JUL19
         zParticleCustomUpdate(elapsedSec);
+#endif
 
         xDecal::update(elapsedSec);
         xDecalUpdate(elapsedSec);
@@ -3687,6 +4593,7 @@ void zSceneUpdate(F32 elapsedSec)
         zIncrediSlamMgr::Update(elapsedSec);
 
         timehandler_mgr.update(elapsedSec);
+#if RAT || ROTU
         zScreenWarp::UpdateAll(elapsedSec);
         xScreenWarp::update(elapsedSec);
 
@@ -3709,17 +4616,32 @@ void zSceneUpdate(F32 elapsedSec)
         zLightweightManager::Update(elapsedSec);
 
         zAnimCustomUpdate();
+#else
+        xScreenWarp::update(elapsedSec);
+
+#if IN_JUL19
+        xCMupdate(elapsedSec);
+#endif
+
+        z::lightweight_manager::update(elapsedSec);
+#endif
 
 #if DEBUG || RELEASE
+#if RAT || ROTU
         zNPCNavigationMesh::draw_all_meshes();
+#endif
 #endif
 
         if (pScene->pendingPortal) {
+#if IN_JUL19
+            zGameStateSwitch(eGameState_SceneSwitch);
+#else
             if (pScene->pendingPortal->passet->sceneID == SCENE_ID_MNU_START) {
                 zGameStateSwitch(eGameState_Exit);
             } else {
                 zGameStateSwitch(eGameState_SceneSwitch);
             }
+#endif
         }
     }
 
@@ -3744,12 +4666,12 @@ DECOMP_FORCEACTIVE("env", "shadow flags:  %s %s\n")
 U32 zbuffer_debug_lines = 1;
 #endif
 
+#if !IN_JUL19
 #define NUM_CALLBACKS 2
 
 static void (*zSceneSpecialRender_curFunc[NUM_CALLBACKS])() = { NULL, NULL };
 static S32 zSceneSpecialRender_numFuncs;
 
-// UNUSED (code from Incredibles GC)
 void zSceneSpecialRenderSet(void (*callback)())
 {
     xASSERT(callback != NULL);
@@ -3762,7 +4684,8 @@ void zSceneSpecialRenderSet(void (*callback)())
         return;
     }
 
-    zSceneSpecialRender_curFunc[zSceneSpecialRender_numFuncs++] = callback;
+    zSceneSpecialRender_curFunc[zSceneSpecialRender_numFuncs] = callback;
+    zSceneSpecialRender_numFuncs++;
 }
 
 static void zSceneSpecialRenderGo()
@@ -3775,6 +4698,7 @@ static void zSceneSpecialRenderGo()
         zSceneSpecialRender_numFuncs = 0;
     }
 }
+#endif
 
 void zSceneRenderPreFX()
 {
@@ -3786,15 +4710,26 @@ void zSceneRenderPreFX()
         return;
     }
 
+#if !RAT && !ROTU
+    iDrawSetDisplayOffset(offsetx, offsety);
+#endif
+
     xLightKit_Enable(NULL, globals.currWorld);
 
+#if RAT || ROTU
     xShadowManager_PreRender();
+#endif
 
     if (!gGCwaterDisable) {
+#if RAT || ROTU
         zRenderState(eRenderStateGCWaterBumpGen);
+#elif IN_RETAIL
+        zRenderState(SDRS_GCWaterBumpGen);
+#endif
         iWaterBumpGen();
     }
 
+#if RAT || ROTU
     zRenderState(eRenderStateSkyDomeBack);
     xSkyDome_Render();
 
@@ -3804,13 +4739,28 @@ void zSceneRenderPreFX()
 
     zEnvRender(s->env);
     xLightRemoveLocalEnv(s->env);
+#else
+    zRenderState(SDRS_SkyBack);
+    xSkyDome_Render();
+
+    zRenderState(SDRS_Environment);
+
+    zLightAddLocalEnv();
+
+    zEnvRender(s->env);
+    zLightRemoveLocalEnv();
+#endif
 
     xScene* sc = s;
     xASSERT_L(5686, sc);
 
+#if RAT || ROTU
     zRenderState(eRenderStateOpaqueModels);
 
     xLightPrepLocal();
+#else
+    zRenderState(SDRS_OpaqueModels);
+#endif
 
     U32 shadowHackCase = 0;
     xEnt** entptr = &sc->actEnts[sc->numActEnts - 1];
@@ -3846,14 +4796,19 @@ void zSceneRenderPreFX()
     zModule::Mgr_RenderToBuckets();
 #endif
 
+#if RAT || ROTU
     zNPCMgr_sceneRender();
+#endif
 #if RAT
     zNPCManagerSceneRender();
 #endif
 
     zRubbleGeneratorRender();
+#if !IN_JUL19
     zShrapnelEmitterRender();
     zTransientModelRender();
+#endif
+#if RAT || ROTU
     zFXModelRender();
 #if ROTU
     zFXFrozoneSkis::Render();
@@ -3861,6 +4816,9 @@ void zSceneRenderPreFX()
 #endif
 
     zLightweightManager::Render();
+#elif !IN_JUL19
+    z::lightweight_manager::render();
+#endif
 
 #if RAT
     zContextObjectClimbableRope::RenderAll();
@@ -3871,12 +4829,20 @@ void zSceneRenderPreFX()
     zShrapnel_Render();
 
     if (shadowHackCase == 1) {
+#if RAT || ROTU
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             CURPLAYERS[i]->render(CURPLAYERS[i]);
         }
+#else
+        ZPLAYER->render(ZPLAYER);
+#endif
 
         xLightKit_Enable(NULL, globals.currWorld);
     }
+
+#if IN_JUL19
+    z::lightweight_manager::render();
+#endif
 
 #if ROTU
     zInteraction_RenderModels();
@@ -3888,23 +4854,45 @@ void zSceneRenderPreFX()
     zGrass::render();
     zDustRender();
 
+#if RAT || ROTU
     zFXPostModelRender();
+#endif
 
+#if !IN_JUL19
     zPickup::RenderAll();
+#endif
 
     xModelBucket_RenderAlphaBegin();
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PREPICKUP)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PREPICKUP);
     }
+#else
+    if (xModelBucket_RenderAny(1)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(1);
+    }
+#endif
 
     xLightKit_Enable(NULL, globals.currWorld);
 
+#if IN_JUL19
+    zPickup::RenderAll();
+#endif
+
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PRECUTSCENE)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PRECUTSCENE);
     }
+#else
+    if (xModelBucket_RenderAny(5)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(5);
+    }
+#endif
 
     if (globals.cmgr && globals.cmgr->csn->Ready) {
         if (!globals.sceneCur->env->lightKit) {
@@ -3926,10 +4914,17 @@ void zSceneRenderPreFX()
         xLightKit_Enable(NULL, globals.currWorld);
     }
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PRESHADOW)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PRESHADOW);
     }
+#else
+    if (xModelBucket_RenderAny(9)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(9);
+    }
+#endif
 
     zSpotlight::early_render();
 
@@ -3937,65 +4932,95 @@ void zSceneRenderPreFX()
 
     xShadowSimple_Render();
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_POSTSHADOW)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_POSTSHADOW);
     }
 
     zRenderState(eRenderStateHDRBeginRender);
+#endif
     xFXHighDynamicRangeStartRender();
 
+#if RAT || ROTU
     zRenderStateSetDirty(k_ZRENDERSTATE_TEXTUREADDRESS);
 
     zRenderState(eRenderStateSpotlight);
+#endif
     xLightVolume::render_all();
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PREDECAL)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PREDECAL);
     }
 
     zRenderState(eRenderStateDecal);
+#endif
     xDecal::render_all();
     xDecalRender();
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PREFX)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PREFX);
     }
 
     zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
+#else
+    if (xModelBucket_RenderAny(11)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(11);
+    }
+#endif
     zFrozoneIceRender();
 #if ROTU
     zFrostEffect::Render();
 #endif
 
+#if RAT || ROTU
     zRenderState(eRenderStateLightning);
+#else
+    zRenderState(SDRS_Lightning);
+#endif
     zLightningRender();
 
     zActionLineRender();
 
+#if RAT || ROTU
     zRenderState(eRenderStateRibbon);
+#endif
     xFXRibbon::render_all();
 
     zCombatSystemRenderEffects();
 
+#if RAT || ROTU
     xLightRenderAll();
+#endif
+
+#if IN_JUL19
+    zLaserBeam::render_all();
+#endif
     zSpotlight::render_all();
     zSplashRender();
 
+#if RAT || ROTU
     zRenderState(eRenderStateFreezingNPCs);
     zNPCMgr_sceneRenderFreezing();
+#endif
 
 #if ROTU
     zRenderState(eRenderStateAlphaModelsExplicit);
     zFXFreezeNPC::Render();
 #endif
 
+#if !IN_JUL19
     if (globals.cmgr && globals.cmgr->csn->Ready) {
         xModelBucket_RenderAlphaBegin();
     }
+#endif
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PREPARTICLES)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PREPARTICLES);
@@ -4037,8 +5062,42 @@ void zSceneRenderPreFX()
     zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
 
     zRenderState(eRenderStateLaserBeam);
+#else
+    if (xModelBucket_RenderAny(13)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(13);
+    }
+
+    zRenderState(SDRS_AlphaModels);
+
+#if !IN_JUL19
+    zRenderState(SDRS_Environment);
+#endif
+    xEnvRender(s->env, true);
+#if IN_JUL19
+    xModelBucket_RenderAlphaLayer(24);
+#else
+    zRenderState(SDRS_AlphaModels);
+    xModelBucket_RenderAlphaLayer(23);
+#endif
+
+    xLightKit_Enable(NULL, globals.currWorld);
+
+    if (xModelBucket_RenderAny(7)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(7);
+    }
+
+    zInteraction_Render();
+    zReticle_Render();
+
+    zNPCMgr_scenePostRender();
+#endif
+#if !IN_JUL19
     zLaserBeam::render_all();
+#endif
     zFlameEmitter::render_all();
+#if RAT || ROTU
     zVent::renderAll();
 
     zTransient::render();
@@ -4055,33 +5114,67 @@ void zSceneRenderPreFX()
     }
 
     zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
+#else
+    zTransient::render();
+
+    if (xModelBucket_RenderAny(24)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(24);
+    }
+#endif
 
     zParticleRender();
 
     xPTankPoolRender();
 
+#if RAT || ROTU
     if (xModelBucket_RenderAny(eLAYER_PRELASTFX)) {
         zRenderState(eRenderStateAlphaModels);
         xModelBucket_RenderAlphaLayer(eLAYER_PRELASTFX);
     }
+#else
+    if (xModelBucket_RenderAny(26)) {
+        zRenderState(SDRS_AlphaModels);
+#if IN_JUL19
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
+        xModelBucket_RenderAlphaLayer(26);
+    }
+#endif
 
 #if RAT
     zModule::Mgr_RenderLayer(eLAYER_LAST);
 #endif
 
+#if RAT || ROTU
     zNPCMgr_scenePostRender();
 
     zRenderState(eRenderStateWaterHose);
     zWaterhoseMgr::Render();
 
     zRenderState(eRenderStateIncrediSlam);
+#else
+    if (xModelBucket_RenderAny(28)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(28);
+    }
+
+#if IN_JUL19
+    z::lightweight_manager::post_render_3d();
+#endif
+    zWaterhoseMgr::Render();
+#endif
     zIncrediSlamMgr::Render();
+#if !IN_JUL19
     zSmashRingRender();
+#endif
     xModelBlur::render_all();
 #if ROTU
     zFXBossBrain::RenderAll();
 #endif
 
+#if RAT || ROTU
     zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
 
     if (xModelBucket_RenderAny(eLAYER_LAST)) {
@@ -4093,11 +5186,27 @@ void zSceneRenderPreFX()
 
     zLightweightManager::PostRender3d();
     zLightweightManager::PostRender2d();
+#else
+#if !IN_JUL19
+    z::lightweight_manager::post_render_3d();
+    z::lightweight_manager::post_render_2d();
+#endif
 
+    ZPLAYER->RenderEffects();
+
+    if (xModelBucket_RenderAny(31)) {
+        zRenderState(SDRS_AlphaModels);
+        xModelBucket_RenderAlphaLayer(31);
+    }
+#endif
+
+#if !IN_JUL19
     zSceneSpecialRenderGo();
+#endif
 
     xModelBucket_RenderAlphaEnd();
 
+#if RAT || ROTU
     zForceFieldEffect::RenderAll();
 
     zReticle_Render();
@@ -4112,6 +5221,7 @@ void zSceneRenderPreFX()
     zFXScreenRender();
 
     zNPCMgr_scenePostRenderCleanup();
+#endif
 
 #if RAT
     zModule::Mgr_RenderDone();
@@ -4125,6 +5235,7 @@ void zSceneRenderPreFX()
 static void zSceneRenderPlayerAgain()
 {
     if (globals.draw_player_after_fx) {
+#if RAT || ROTU
         for (S32 i = 0; i < CURPLAYERS.size(); i++)
             CURPLAYERS[i]->Set_wasUpdated(true);
 
@@ -4132,12 +5243,30 @@ static void zSceneRenderPlayerAgain()
 
         for (S32 i = 0; i < CURPLAYERS.size(); i++)
             CURPLAYERS[i]->Render();
+#else
+#if !IN_JUL19
+        ZPLAYER->Set_wasUpdated(true);
+#endif
+
+        zRenderState(SDRS_OpaqueModels);
+
+        ZPLAYER->Render();
+#endif
         xLightKit_Enable(NULL, globals.currWorld);
     }
 }
 
 static void zSceneRenderPostFX()
 {
+#if IN_JUL19
+    if (globals.sceneCur->enableDrawing) {
+        zRenderState(SDRS_Glare);
+        xScrFXGlareRender(globals.cam->mat);
+        xScrFX_PulseGlaresRender(globals.cam->mat);
+        z::lightweight_manager::post_render_2d();
+        xScrFXFullScreenGlareRender();
+    }
+#endif
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
             render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles,
@@ -4150,12 +5279,16 @@ static void zSceneRenderPostFX()
 
         xFXHighDynamicRangeRender(globals.screen->icam);
 
+#if RAT || ROTU
         zRenderStateSetDirty(k_ZRENDERSTATE_VERTEXALPHA);
+#endif
 
         xScrFxLensFlare_Render(globals.screen->icam);
     }
 
+#if RAT || ROTU
     zRenderState(eRenderStateScrFX);
+#endif
     iScrFxBegin();
 
     xScrFxRenderLetterBox(globals.screen->icam);
@@ -4163,15 +5296,22 @@ static void zSceneRenderPostFX()
 
     RwCameraEndUpdate(globals.screen->icam);
 
+#if !IN_JUL19
     if (gGameMode != eGameMode_Game) {
         RwCameraClear(globals.screen->icam, NULL, rwCAMERACLEARZ);
     }
+#endif
 
     RwCameraBeginUpdateWrapper(globals.screen->icam);
+#if RAT || ROTU
     zRenderState(eRenderStateFont);
+#else
+    zRenderState(SDRS_Font);
+#endif
     ztextbox::render_all();
     xDrawTextRender();
     ztalkbox::render_all();
+#if RAT || ROTU
     xScreenFade::render_all();
 #if RAT
     zHUDCompassController::RenderAll();
@@ -4180,6 +5320,9 @@ static void zSceneRenderPostFX()
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->RenderCustomUI();
     }
+#else
+    ZPLAYER->RenderCustomUI();
+#endif
 
     zUIMgrRender();
 
@@ -4201,6 +5344,7 @@ static void zSceneRenderPostFX()
     }
 #endif
 
+#if RAT || ROTU
     eGameMode mode = (eGameMode)zGameModeGet();
 
     switch (mode) {
@@ -4216,6 +5360,31 @@ static void zSceneRenderPostFX()
         zHud::hud_system::instance().render();
         break;
     }
+#else
+    if (zPlayerGlobals::ENABLE_HUD) {
+        eGameMode mode = (eGameMode)zGameModeGet();
+
+#if IN_JUL19
+        if (mode != eGameMode_Game) {
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        }
+#endif
+
+        switch (mode) {
+        case eGameMode_Load:
+            break;
+        case eGameMode_Options:
+        case eGameMode_Save:
+        case eGameMode_Pause:
+        case eGameMode_MonsterGallery:
+        case eGameMode_Game:
+            zRenderState(SDRS_HUD);
+
+            zHud::hud_system::instance().render();
+            break;
+        }
+    }
+#endif
 
 #if DEBUG
     xLightDebugRender();
@@ -4244,7 +5413,9 @@ void zSceneRender()
 {
     xSTATS_BEGIN(tsr);
 
+#if RAT || ROTU
     xDebugRenderLoopStart();
+#endif
 
 #if DEBUG || RELEASE
     if (xModelRenderLogEnabled()) {
@@ -4256,15 +5427,27 @@ void zSceneRender()
 
     if (globals.sceneCur->enableDrawing) {
         zSceneRenderPreFX();
+#if !RAT && !ROTU
+#if !IN_JUL19
+        zRenderState(SDRS_Glare);
+        xScrFXGlareRender(globals.cam->mat);
+        xScrFX_PulseGlaresRender(globals.cam->mat);
+        xScrFXFullScreenGlareRender();
+#endif
+        xScrFxRender(globals.screen->icam);
+#endif
     }
 
+#if RAT || ROTU
     iDrawSetDisplayOffset(offsetx, offsety);
+#endif
 
 #if DEBUG || RELEASE
     if (gScreenDump == exSD_MASSIVE) {
         globals.draw_player_after_fx = true;
     }
 #endif
+#if RAT || ROTU
     if (globals.sceneCur->enableDrawing) {
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             if (CURPLAYERS[i]->Get_wasRendered()) {
@@ -4273,10 +5456,23 @@ void zSceneRender()
             }
         }
     }
+#else
+#if IN_JUL19
+    if (globals.sceneCur->enableDrawing) {
+#else
+    if (globals.sceneCur->enableDrawing && ZPLAYER->Get_wasRendered()) {
+#endif
+        zSceneRenderPlayerAgain();
+    }
+#endif
 
 #if DEBUG || RELEASE
     if (gScreenDump == exSD_MASSIVE) {
+#if RAT || ROTU
         zRenderState(eRenderStateGlare);
+#else
+        zRenderState(SDRS_Glare);
+#endif
         xScrFXGlareRender(globals.cam->mat);
         xScrFXFullScreenGlareRender();
         globals.draw_player_after_fx = false;
@@ -4289,18 +5485,26 @@ void zSceneRender()
 
     xSTATS_END(tsr, scene_render);
 
+#if RAT || ROTU
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         if (CURPLAYERS[i]->WasRendered()) {
             CURPLAYERS[i]->PostRenderCleanup();
         }
     }
+#else
+    if (ZPLAYER->WasRendered()) {
+        ZPLAYER->PostRenderCleanup();
+    }
+#endif
 
 #if DEBUG || RELEASE
     if (xModelRenderLogEnabled()) {
         xModelRenderLogEnd();
     }
 #endif
+#if RAT || ROTU
     xDebugRenderLoopEnd();
+#endif
 }
 
 struct IDBasePair
@@ -4573,7 +5777,11 @@ DECOMP_FORCEACTIVE("r")
 
 U32 zSceneCalcProgress()
 {
+#if IN_JUL19
+    return 0;
+#else
     return zUIIncrediblesGetGameProgress();
+#endif
 }
 
 static S32 zSceneCalcProgress_serialTraverseCB(U32 clientID, xSerial* xser); // UNUSED
@@ -4646,20 +5854,34 @@ void zSceneResetScreenAdj()
 
 U32 zScene_ScreenAdjustMode() { return enableScreenAdj; }
 
+#if IN_JUL19
+static void zSceneAutoSave()
+{
+}
+#endif
+
 #define HIP_ASSET_VERSION 0xA000F
 
 bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filename)
 {
+#if !IN_JUL19
     sLoadingPackFile = true;
+#endif
 
     S32 versionNumber;
     if (filename)
+#if RAT || ROTU
         versionNumber = xSTPreLoadScene(id, NULL, options, 0x10, filename);
+#else
+        versionNumber = xSTPreLoadScene(id, NULL, options, 4, filename);
+#endif
     else
         versionNumber = xSTPreLoadScene(id, NULL, options, 0, NULL);
 
     if (!versionNumber && (options & XST_OPTS_MASKHH)) {
+#if !IN_JUL19
         sLoadingPackFile = false;
+#endif
         return false;
     }
     xASSERT_FMT_L(7115, versionNumber >= HIP_ASSET_VERSION, "Cannot load hip for scene %c%c%c%c", id >> 24, (id >> 16) & 0xFF, (id >> 8) & 0xFF, id & 0xFF);
@@ -4680,7 +5902,11 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
                 sprintf(buffer, "%s%s.HIP", token, xSTGetLocalizationCode());
             else
                 sprintf(buffer, "%s%s.HIP", filename, xSTGetLocalizationCode());
+#if RAT || ROTU
             versionNumber = xSTPreLoadScene(id, NULL, XST_OPTS_LOCAL, 0x10, buffer);
+#else
+            versionNumber = xSTPreLoadScene(id, NULL, XST_OPTS_LOCAL, 4, buffer);
+#endif
         } else {
             versionNumber = xSTPreLoadScene(id, NULL, XST_OPTS_LOCAL, 0, NULL);
         }
@@ -4696,7 +5922,9 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
             xSTDisconnect(id, XST_OPTS_LOCAL);
         }
     }
+#if !IN_JUL19
     sLoadingPackFile = false;
+#endif
     return true;
 }
 
@@ -4920,7 +6148,6 @@ static void convert_visibility_to_model(const tweak_info& info, void* value)
 static void disable_all_models(const tweak_info&)
 {
 
-
     for (S32 i = 0; i < all_models_count; i++) {
         RpAtomic* model = all_models_pointers[i];
         if (model) {
@@ -4932,7 +6159,6 @@ static void disable_all_models(const tweak_info&)
 static void enable_all_models(const tweak_info&)
 {
 
-
     for (S32 i = 0; i < all_models_count; i++) {
         RpAtomic* model = all_models_pointers[i];
         if (model) {
@@ -4943,7 +6169,6 @@ static void enable_all_models(const tweak_info&)
 }
 static void toggle_all_models(const tweak_info&)
 {
-
 
     for (S32 i = 0; i < all_models_count; i++) {
         RpAtomic* model = all_models_pointers[i];

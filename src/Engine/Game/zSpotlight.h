@@ -136,10 +136,12 @@ private:
     F32 end_radius;
     RwRaster* raster_flare;
     RpAtomic* aura_atomic;
+#if RAT || ROTU
     bool justActivated;
     F32 warnTimer;
     bool enableRender;
     F32 view_angle_last;
+#endif
     light_volume_type* light_volume;
 #if DEBUG || RELEASE
     debug_data* debug;

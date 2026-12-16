@@ -25,10 +25,14 @@ struct property_set
 {
     F32 damage;
     F32 knockback;
+#if RAT || ROTU
     F32 heat_magnify;
     F32 height;
     xEnt* driver;
     xBound damageBound;
+#elif !IN_JUL19
+    xSndGroupHandle sound_group;
+#endif
 };
 
 struct spawn_data
@@ -40,6 +44,9 @@ struct spawn_data
     F32 fuel;
     F32 heat;
     F32 heat_absorb;
+#if !RAT && !ROTU
+    xEnt* driver;
+#endif
     property_set* props;
 };
 
@@ -94,13 +101,20 @@ struct zFlame
     U8 face_frame;
     U8 floor_frame;
     zFlame* nearby[MAX_NEARBY];
+#if IN_JUL19
+    U32 pad2;
+    U32 pad3;
+#else
     xSndHandle sound;
     S8 face_flip;
     S8 floor_flip;
     U8 pad2;
     U8 pad3;
+#endif
+#if RAT || ROTU
     xVec3 driverOffset;
     U32 pad4;
+#endif
 
     F32 get_damage() const;
     bool hits_bound(const xBound& bound) const;

@@ -130,7 +130,9 @@ struct zLaserBeamAsset : xDynAsset
     U32 origin_emitter;
     U32 strike_emitter;
     xVec3 origin;
+#if RAT || ROTU
     xVec3 target_offset;
+#endif
     F32 speed;
     F32 segment_dist;
     F32 knockback;
@@ -147,6 +149,9 @@ struct zLaserBeamAsset : xDynAsset
     struct
     {
         F32 player;
+#if !RAT && !ROTU
+        F32 npc;
+#endif
         F32 other;
     } damage;
     struct
@@ -333,7 +338,9 @@ private:
         xVec3 origin;
         xModelTag origin_tag;
     };
+#if RAT || ROTU
     xVec3 target_offset;
+#endif
     S32 origin_emitter_begin;
     S32 origin_emitter_size;
     S32 strike_emitter_begin;
@@ -376,7 +383,9 @@ private:
     size_t subdiv;
     F32 isubdiv;
     zLaserBeam* next;
+#if RAT || ROTU
     xDecalSimple simpleShadowDecal;
+#endif
 
 #if DEBUG || RELEASE
 public:

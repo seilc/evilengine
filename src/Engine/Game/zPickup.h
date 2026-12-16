@@ -98,7 +98,11 @@ public:
     static void SceneExit();
     static void ResetAll();
     static void InitDynamic(xBase& obj, xDynAsset& asset, size_t asset_size);
+#if RAT || ROTU
     static void TryBeGrabbedAll(zPlayer* currentPlayer);
+#else
+    static void TryBeGrabbedAll();
+#endif
     static void RenderAll();
     static void UpdateFlyToInterfaceAll(F32 dt);
     static void UpdateAll(F32 dt);
@@ -159,21 +163,33 @@ private:
 
     TableEntry* tableEntry;
     InstanceAsset* asset;
+#if !IN_JUL19
     F32 glow_time;
+#endif
+#if RAT || ROTU
     bool available;
+#endif
     eState state;
+#if RAT || ROTU
     eType etype;
+#endif
     xModelInstance* model;
+#if !IN_JUL19
     xModelInstance* effect_model;
+#endif
     void* fx;
     xVec3 grabPos;
     F32 timer;
+#if RAT || ROTU
     F32 delay;
     F32 flyToInterfaceX;
     bool flyToRight;
+#endif
     xShadowSimpleCache* simpShadow;
+#if RAT || ROTU
     S32 pointsMultiplier;
     zPlayer* player;
+#endif
 };
 
 void zPickupEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);

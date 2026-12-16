@@ -141,7 +141,9 @@ void xParEmitterInit(xBase* b, xParEmitterAsset* pea)
 
     t->last_attach_loc = HUGE;
 
+#if RAT || ROTU
     t->sortID = 0;
+#endif
 
 #if DEBUG || RELEASE
     t->tweak_flags = 0;
@@ -582,7 +584,9 @@ xPar* xParEmitterEmit(xParEmitter* pe, F32 emit_dt, F32 par_dt)
         const xVec3& camPos = zCamGetMatrix().pos;
 
         for (S32 i = 0; i < count; i++) {
+#if RAT || ROTU
             xParGroupSetSortDistance(camPos.Distance2(emitPosition), pe->sortID);
+#endif
 
             p = xParGroupAddPar(ps->group);
             if (p) {

@@ -1254,7 +1254,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRocket.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zRubbleGenerator.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zSaveLoad.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zScene.cpp"),
+            GameObject(Matching, "Engine/Game/zScene.cpp"),
             GameObject(Matching, "Engine/Game/zScreenWarp.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zScript.cpp"),
             GameObject(Matching, "Engine/Game/zShowerSystem.cpp", sym="on"),

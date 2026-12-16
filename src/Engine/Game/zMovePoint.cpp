@@ -13,7 +13,7 @@
 static zMovePoint* g_mvpt_list;
 static S32 g_mvpt_cnt;
 
-zMovePoint* zMovePoint_GetMemPool(S32 cnt, U32 memtag)
+zMovePoint* zMovePoint_GetMemPool(S32 cnt xMEMTAG(, U32 memtag))
 {
     if (!cnt) g_mvpt_list = NULL;
     else

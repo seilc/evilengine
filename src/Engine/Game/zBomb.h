@@ -25,4 +25,16 @@ inline void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius
     sphere_damage(fromEnt, epicenter, blastRadius, damage, damage, awayKnockback, upKnockback, hitSource, hitTarget);
 }
 
+#if !RAT && !ROTU
+namespace z {
+
+class bomb
+{
+public:
+    static void scene_setup();
+};
+
+}
+#endif
+
 #endif

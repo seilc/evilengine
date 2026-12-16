@@ -23,7 +23,9 @@ struct xParEmitter : xBase
     xParEmitterAsset* tasset;
     xParGroup* group;
     xParEmitterPropsAsset* prop;
+#if RAT || ROTU
     U32 sortID;
+#endif
     U8 rate_mode;
     xVec3 last_emit_position;
     xVec3 last_emit_velocity;

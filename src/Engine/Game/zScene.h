@@ -24,6 +24,9 @@ struct zSceneParameters : xDynAsset
     U32 flags;
     F32 waterTileWidth;
     F32 lodFadeDistance;
+#if IN_JUL19
+    U32 pad[4];
+#else
     F32 waterTileOffsetX;
     F32 waterTileOffsetZ;
     U8 numCheckpoints;
@@ -36,6 +39,7 @@ struct zSceneParameters : xDynAsset
     U32 maxDesignMem;
     U32 maxProgrammingMem;
     U32 pad[3];
+#endif
 
     static const char* type_name() { return "Property:Scene"; }
 
@@ -90,7 +94,7 @@ void zSceneResetLightKits();
 S32 zSceneSetup_serialTraverseCB(U32 clientID, xSerial* xser);
 void zSceneUpdate(F32 elapsedSec);
 void zSceneUpdateSFXWidgets();
-void zSceneSpecialRenderSet(void (*callback)()); // UNUSED
+void zSceneSpecialRenderSet(void (*callback)());
 void zSceneRenderPreFX();
 void zSceneObjHashtableAdd(U32 id, xBase* base);
 xBase* zSceneFindObject(U32 gameID);
@@ -132,7 +136,12 @@ void zSceneSwitchPlayersConfig(U32 sceneID);
 void zSceneBlastDoorReset();
 void zSceneReset();
 void zSceneStoreCheckPoint(U32 initialCameraID);
+#if RAT || ROTU
 void zSceneStoreCheckPoint(zPlayerCheckPoint* checkPoints, U32 initialCameraID);
+#else
+void zSceneStoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID);
+void zSceneDiskSpin(F32 fSeconds);
+#endif
 void zSceneEnableScreenAdj(U32 enable);
 void zSceneSetOldScreenAdj();
 #if DEBUG

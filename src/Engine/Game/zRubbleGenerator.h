@@ -40,10 +40,14 @@ public:
     void Spawn(U32 marker); // UNUSED
     void Spawn(const zRubbleMarker& from);
     bool IsOn() const { return on; }
+#if RAT || ROTU
     bool IsFrozenObjectFountain() const { return frozenObjectFountain; }
+#endif
     U32 GetSpawnToCount() { return spawnToCount; }
     xVec3 GetPosition(U32 index) const { return spawnFrom[index].pos; }
+#if RAT || ROTU
     void SetHitByFreezeRay() { hitByFreezeRay = true; }
+#endif
     U32 GetSpawnLimit() const { return asset->spawnLimit == 0 ? spawnToCount : asset->spawnLimit; }
     U32 GetFirstModel() const;
 
@@ -68,9 +72,11 @@ private:
     F32 nextSpawnTime;
     S32 spawnCount;
     bool on;
+#if RAT || ROTU
     bool frozenObjectFountain;
     bool hitByFreezeRay;
     F32 timeToFreeze;
+#endif
     bool initialGeneration;
     U8 modelUsedSetBits;
     U32 modelUsedMask;

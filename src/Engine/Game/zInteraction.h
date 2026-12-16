@@ -418,11 +418,18 @@ struct zLaunch : zInteraction
 void zInteraction_SceneInit(zScene* zsc);
 void zInteraction_SceneReset(zScene* zsc);
 void zInteraction_Update(F32 dt);
-#if RAT
+#if !ROTU
 void zInteraction_Render();
+#if RAT
 void zInteraction_AddTweaks();
+#endif
 void zLaunch_SceneInit(zScene* zsc);
 void zLaunch_SceneReset(zScene* zsc);
+#if INCREDIBLES
+void zLaunch_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zLift_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zTurn_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+#endif
 #else
 void zInteraction_PostUpdate(F32 dt);
 void zInteraction_RenderIcons();

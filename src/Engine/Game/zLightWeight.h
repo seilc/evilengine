@@ -316,4 +316,23 @@ protected:
     pool_list<T> list;
 };
 
+#if !RAT && !ROTU
+namespace z {
+
+namespace lightweight_manager {
+
+void setup();
+void exit();
+void reset();
+void update(F32 dt);
+void render();
+void post_render_2d();
+void post_render_3d();
+void scene_setup();
+
+}
+
+}
+#endif
+
 #endif
