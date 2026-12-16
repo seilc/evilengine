@@ -845,7 +845,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xFunctionGenerator.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xFX.cpp"),
             GameObject(Matching, "Engine/Core/x/xFXCameraTexture.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/x/xFXHighDynamicRange.cpp", sym="on"),
+            GameObject(Matching, "Engine/Core/x/xFXHighDynamicRange.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/xGrid.cpp"),
             GameObject(Matching, "Engine/Core/x/xGroup.cpp"),
             GameObject(Matching, "Engine/Core/x/xHierarchyBound.cpp"),

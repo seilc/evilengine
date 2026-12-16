@@ -12,6 +12,12 @@
 #include "iDebug.h"
 #include "iDraw.h"
 #include "iSystem.h"
+#if !RAT && !ROTU
+#include "zGameState.h"
+#include "zGlobals.h"
+#include "zMain.h"
+#include "zMenu.h"
+#endif
 #include "zRenderState.h"
 
 #include <stdio.h>
@@ -35,12 +41,21 @@ namespace {
 
     namespace tweak {
 
+#if RAT || ROTU
         xTWEAKABLE S32 background_glow_default = 0;
+#else
+        xTWEAKABLE S32 background_glow_default = 10;
+#endif
         xTWEAKABLE S32 background_darken_default = 80;
         xTWEAKABLE S32 clamp_glow = 0;
         xTWEAKABLE S32 preserve_glow = 0;
+#if RAT || ROTU
         F32 overbrighten = 2.0f;
         F32 overbrighten_decay = 0.5f;
+#else
+        F32 overbrighten = 3.0f;
+        F32 overbrighten_decay = 0.3f;
+#endif
         xTWEAKABLE F32 overbrighten_diminish = 0.3f;
         xTWEAKABLE F32 blur_offset = 0.0f;
         xTWEAKABLE F32 recombine = 0.2f;
@@ -278,7 +293,11 @@ void xFXHighDynamicRangeStartRender()
 
     _rwDlRenderStateSetZCompLoc(FALSE);
 
+#if RAT || ROTU
     zRenderState(eRenderStateFill);
+#else
+    zRenderState(SDRS_Fill);
+#endif
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwReal rcz = 1.0f / RwCameraGetNearClipPlane(RwCameraGetCurrentCamera());
@@ -286,7 +305,9 @@ void xFXHighDynamicRangeStartRender()
 
     RwIm2DVertex verts[4];
     xColor clearcolor;
+#if RAT || ROTU
     background_glow.value = 0;
+#endif
 
     clearcolor.r = 0;
     clearcolor.g = 0;
@@ -301,6 +322,7 @@ void xFXHighDynamicRangeStartRender()
 
     iDrawSetFBMSK(mask);
 
+#if RAT || ROTU
     zRenderState(eRenderStateHDRBeginRender);
 
     U8 alpha_glow = background_glow.value;
@@ -309,11 +331,23 @@ void xFXHighDynamicRangeStartRender()
 
     _rwDlRenderStateSetZCompLoc(FALSE);
     GXSetZCompLoc(GX_FALSE);
+#else
+    zRenderState(SDRS_HDRBeginRender);
+#endif
 }
 
 S32 hdr_dump_efb;
 xTWEAKABLE S32 hdr_use_raster = 1;
+#if !RAT && !ROTU
+GXBlendFactor hdr_src = GX_BL_SRCALPHA;
+GXBlendFactor hdr_dst = GX_BL_ONE;
+GXBlendFactor hdr_down_src = GX_BL_SRCALPHA;
+GXBlendFactor hdr_down_dst = GX_BL_ZERO;
+#endif
 void* texData[MAX_TEXDATA];
+#if IN_SEP12 || IN_SEP13
+void* texDataRaw[MAX_TEXDATA];
+#endif
 U16 sizes[9][2] = {
     { 256, 240 },
     { 128, 128 },
@@ -326,6 +360,7 @@ U16 sizes[9][2] = {
     { 1, 1 }
 };
 
+#if RAT || ROTU
 static void set_sample_offsets(U16 curSizeX, U16 curSizeY)
 {
     F32 isizex = 1.0f / curSizeX;
@@ -373,6 +408,7 @@ static void debug_render_card(void* tex, F32 x, F32 y, F32 w, F32 h)
     GXTexCoord2f32(1.0f, 1.0f);
     GXEnd();
 }
+#endif
 
 void xFXHighDynamicRangeRender(RwCamera*)
 {
@@ -381,6 +417,7 @@ void xFXHighDynamicRangeRender(RwCamera*)
     if (!tweak::render || !enabled)
         return;
 
+#if RAT || ROTU
     GXDrawDone();
     if (hdr_dump_efb)
         iDebugDumpEFB("efb1");
@@ -418,12 +455,66 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXSetCopyFilter(renderObject.aa, renderObject.sample_pattern, GX_TRUE, renderObject.vfilter);
 
     GXInvalidateTexAll();
+#else
+    if (globals.inLoadingScreen || (!zMenuRunning() && zGameGetOstrich() != eGameOstrich_InScene))
+        return;
+
+    zRenderState(SDRS_Fill);
+
+    U16 curSizeX = FB_XRES / 2, curSizeY = FB_YRES / 2;
+#if !IN_JUL19
+    sizes[0][1] = FB_YRES / 2;
+#endif
+
+#if !IN_SEP12 && !IN_SEP13
+    iXFBreset();
+#endif
+
+#if IN_JUL19
+    sX = curSizeX;
+    sY = curSizeY;
+#endif
+    for (i = 0; i < MAX_TEXDATA; i++) {
+#if !IN_JUL19
+        sX = sizes[i][0];
+        sY = sizes[i][1];
+#endif
+#if IN_SEP12 || IN_SEP13
+        texDataRaw[i] = xMEMPUSHTEMP(sX * sY * 4 + 31, 0);
+        texData[i] = (void*)(((U32)texDataRaw[i] + 31) & ~31);
+#else
+        texData[i] = iXFBalloc(sX * sY * 4);
+#endif
+#if IN_JUL19
+        sX >>= 1;
+        sY >>= 1;
+#endif
+    }
+
+    GXSetTexCopySrc(0, 0, FB_XRES, FB_YRES);
+    GXSetTexCopyDst(curSizeX, curSizeY, GX_TF_RGBA8, GX_TRUE);
+    GXCopyTex(texData[0], GX_FALSE);
+    GXPixModeSync();
+
+#if IN_SEP12 || IN_SEP13
+    void* frame;
+    void* unaligned_frame = xMEMPUSHTEMP(128 * 128 * 4 + 31, 0);
+    frame = (void*)(((U32)unaligned_frame + 31) & ~31);
+#else
+    void* frame = iXFBalloc(128 * 128 * 4);
+#endif
+    GXSetTexCopySrc(0, 0, 128, 128);
+    GXSetTexCopyDst(128, 128, GX_TF_RGBA8, GX_FALSE);
+    GXCopyTex(frame, GX_FALSE);
+    GXPixModeSync();
+#endif
 
     Mtx44 mProjection;
     MTXOrtho(mProjection, 0.0f, FB_YRES, 0.0f, FB_XRES, 0.0f, 1.0f);
     GXSetProjection(mProjection, GX_ORTHOGRAPHIC);
 
     GXSetCurrentMtx(GX_PNMTX0);
+
     Mtx44 mIdentity;
     MTXIdentity(mIdentity);
     GXLoadPosMtxImm(mIdentity, GX_PNMTX0);
@@ -438,9 +529,14 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 
     GXSetNumChans(0);
+#if IN_JUL19
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+#else
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+#endif
     GXSetCullMode(GX_CULL_NONE);
 
+#if RAT || ROTU
     GXSetViewport(0.0f, 0.0f, FB_XRES, FB_YRES, 0.0f, 1.0f);
     GXSetScissor(0, 0, FB_XRES, FB_YRES);
 
@@ -717,6 +813,226 @@ void xFXHighDynamicRangeRender(RwCamera*)
 
     if (hdr_dump_efb)
         iDebugDumpEFB("efb3");
+#else
+    GXSetNumTevStages(5);
+
+    F32 overbrighten = tweak::overbrighten;
+    F32 alpha, resample_alpha;
+    S32 resamples;
+    GXColor scaleColor;
+
+    resamples = 5;
+    resample_alpha = 1.0f / resamples;
+#if IN_JUL19
+    alpha = (1.0f - resample_alpha) * (0.0625f * overbrighten) + resample_alpha;
+#else
+    alpha = (1.0f - resample_alpha) * (3.0f * overbrighten) + resample_alpha;
+#endif
+    overbrighten *= tweak::overbrighten_decay;
+
+    scaleColor.r = 255 / resamples;
+    scaleColor.g = 255 / resamples;
+    scaleColor.b = 255 / resamples;
+    scaleColor.a = 255;
+
+    if (overbrighten < 0.0f)
+        overbrighten = 0.0f;
+
+    U8 ualpha = 255.0f * alpha;
+    scaleColor.r = ualpha;
+    scaleColor.g = ualpha;
+    scaleColor.b = ualpha;
+    scaleColor.a = ualpha;
+    GXSetTevColor(GX_TEVREG0, scaleColor);
+
+    for (S32 i = 0; i < 5; i++) {
+        GXSetTevColorIn((GXTevStageID)i, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_CPREV);
+        GXSetTevColorOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn((GXTevStageID)i, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_APREV);
+        GXSetTevAlphaOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevOrder((GXTevStageID)i, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    }
+
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetBlendMode(GX_BM_BLEND, hdr_down_src, hdr_down_dst, GX_LO_SET);
+
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
+    GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1);
+    GXSetTexCoordGen(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2);
+    GXSetTexCoordGen(GX_TEXCOORD4, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX3);
+
+    GXSetViewport(0.0f, 0.0f, FB_XRES, FB_YRES, 0.0f, 1.0f);
+    GXSetScissor(0, 0, FB_XRES, FB_YRES);
+
+    GXTexObj texObject ATTRIBUTE_ALIGN(16);
+    GXInitTexObj(&texObject, texData[0], curSizeX, curSizeY, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+    GXSetAlphaUpdate(GX_TRUE);
+    GXPokeAlphaRead(GX_READ_NONE);
+
+    curSizeX = 128;
+    curSizeY = 128;
+
+    for (S32 i = 1; i < tweak::downsamples; i++) {
+        GXLoadTexObj(&texObject, GX_TEXMAP0);
+
+#if IN_JUL19
+        F32 isizex = 2.5f / curSizeX;
+        F32 isizey = 2.5f / curSizeY;
+#else
+        F32 isizex = 1.0f / curSizeX;
+        F32 isizey = 1.0f / curSizeY;
+
+        static const F32 offsets[4][2] = {
+            { -2.5f, -2.5f },
+            { 2.5f, -2.5f },
+            { -2.5f, 2.5f },
+            { 2.5f, 2.5f }
+        };
+#endif
+
+        F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f },
+                             { 0.0f, 1.0f, 0.0f, 0.0f } };
+
+#if IN_JUL19
+        matrix[0][3] = -isizex; matrix[1][3] = -isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX0, GX_MTX2x4);
+
+        matrix[0][3] = isizex; matrix[1][3] = -isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX1, GX_MTX2x4);
+
+        matrix[0][3] = -isizex; matrix[1][3] = isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX2, GX_MTX2x4);
+
+        matrix[0][3] = isizex; matrix[1][3] = isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX3, GX_MTX2x4);
+#else
+        matrix[0][3] = offsets[0][0] * isizex; matrix[1][3] = offsets[0][1] * isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX0, GX_MTX2x4);
+
+        matrix[0][3] = offsets[1][0] * isizex; matrix[1][3] = offsets[1][1] * isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX1, GX_MTX2x4);
+
+        matrix[0][3] = offsets[2][0] * isizex; matrix[1][3] = offsets[2][1] * isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX2, GX_MTX2x4);
+
+        matrix[0][3] = offsets[3][0] * isizex; matrix[1][3] = offsets[3][1] * isizey;
+        GXLoadTexMtxImm(matrix, GX_TEXMTX3, GX_MTX2x4);
+#endif
+
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
+        GXPosition2f32(0.0f, 0.0f);
+        GXTexCoord2f32(0.0f, 0.0f);
+        GXPosition2f32(0.0f, curSizeY);
+        GXTexCoord2f32(0.0f, 1.0f);
+        GXPosition2f32(curSizeX, 0.0f);
+        GXTexCoord2f32(1.0f, 0.0f);
+        GXPosition2f32(curSizeX, curSizeY);
+        GXTexCoord2f32(1.0f, 1.0f);
+        GXEnd();
+
+#if IN_JUL19
+        alpha = (1.0f - resample_alpha) * (0.0625f * overbrighten) + resample_alpha;
+#else
+        alpha = (1.0f - resample_alpha) * (3.0f * overbrighten) + resample_alpha;
+#endif
+        overbrighten *= tweak::overbrighten_decay;
+        if (overbrighten < 0.0f)
+            overbrighten = 0.0f;
+
+        ualpha = 255.0f * alpha;
+        scaleColor.r = ualpha;
+        scaleColor.g = ualpha;
+        scaleColor.b = ualpha;
+        scaleColor.a = ualpha;
+        GXSetTevColor(GX_TEVREG0, scaleColor);
+
+        GXSetTexCopySrc(0, 0, curSizeX, curSizeY);
+        GXSetTexCopyDst(curSizeX, curSizeY, GX_TF_RGBA8, GX_FALSE);
+        GXCopyTex(texData[i], GX_FALSE);
+
+        GXPixModeSync();
+        GXInvalidateTexAll();
+
+        GXInitTexObj(&texObject, texData[i], curSizeX, curSizeY, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+        curSizeX >>= 1;
+        curSizeY >>= 1;
+
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_SET);
+    }
+
+    GXInitTexObj(&texObject, texData[1], sizes[1][0], sizes[1][1], GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+    GXSetViewport(0.0f, 0.0f, FB_XRES, FB_YRES, 0.0f, 1.0f);
+    GXSetScissor(0, 0, FB_XRES, FB_YRES);
+
+    GXTexObj screenBack ATTRIBUTE_ALIGN(16);
+    GXInitTexObj(&screenBack, frame, 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXLoadTexObj(&screenBack, GX_TEXMAP0);
+
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
+    GXPosition2f32(0.0f, 0.0f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition2f32(0.0f, 128.0f);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXPosition2f32(128.0f, 0.0f);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition2f32(128.0f, 128.0f);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXEnd();
+
+    GXSetAlphaUpdate(GX_FALSE);
+    GXLoadTexObj(&texObject, GX_TEXMAP0);
+
+    GXSetBlendMode(GX_BM_BLEND, hdr_src, hdr_dst, GX_LO_SET);
+
+#if IN_JUL19
+    scaleColor.r = 255;
+    scaleColor.g = 255;
+    scaleColor.b = 255;
+#else
+    scaleColor.r = 128;
+    scaleColor.g = 128;
+    scaleColor.b = 128;
+#endif
+    scaleColor.a = 255;
+    GXSetTevColor(GX_TEVREG0, scaleColor);
+
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
+    GXPosition2f32(0.0f, 0.0f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition2f32(0.0f, FB_YRES);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXPosition2f32(FB_XRES, 0.0f);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition2f32(FB_XRES, FB_YRES);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXEnd();
+
+#if !IN_JUL19
+    GXDrawDone();
+#endif
+
+#if IN_SEP12 || IN_SEP13
+    xMEMPOPTEMP(unaligned_frame);
+    for (i = 0; i < MAX_TEXDATA; i++) {
+        xMEMPOPTEMP(texDataRaw[i]);
+    }
+#endif
+#endif
 
     hdr_dump_efb = FALSE;
 }
@@ -725,8 +1041,13 @@ void xFXHighDynamicRangeRestoreSettings()
 {
 }
 
+#if IN_JUL19
+U32 xFXHighDynamicRangeBrightenPtank(RpAtomic*, bool bright)
+#else
 U32 xFXHighDynamicRangeBrightenPtank(RpAtomic*, bool bright, S32)
+#endif
 {
+#if RAT || ROTU
     if (!tweak::render)
         return 0;
 
@@ -753,10 +1074,14 @@ U32 xFXHighDynamicRangeBrightenPtank(RpAtomic*, bool bright, S32)
         GXSetZCompLoc(GX_TRUE);
     }
     return old_alpha_discard_value_gc;
+#else
+    return 0;
+#endif
 }
 
 void xFXHighDynamicRangeRestorePtank(RpAtomic*, U32 oldtest)
 {
+#if RAT || ROTU
     if (!tweak::render)
         return;
 
@@ -770,6 +1095,7 @@ void xFXHighDynamicRangeRestorePtank(RpAtomic*, U32 oldtest)
         _rwDlRenderStateSetZCompLoc(TRUE);
         GXSetZCompLoc(GX_TRUE);
     }
+#endif
 }
 
 void xFXHighDynamicRangeTunePalette(RwRaster*, F32, bool)
@@ -812,8 +1138,14 @@ void xFXHighDynamicRangeGetConfiguration(xFXHighDynamicRangeConfiguration& confi
     configuration.blur_faster = tweak::blur_faster;
 }
 
-void xFXHighDynamicRangeSetGlowClamp(S32, bool)
+void xFXHighDynamicRangeSetGlowClamp(S32 glow_min, bool)
 {
+#if !RAT && !ROTU
+    RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_GEQUAL, CLAMP(glow_min, 0, 255));
+#if !IN_JUL19
+    _rwDlRenderStateSetZCompLoc(FALSE);
+#endif
+#endif
 }
 
 void xFXHighDynamicRangeResetGlowClamp()
