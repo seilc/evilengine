@@ -3,7 +3,9 @@
 
 #include "iSystem.h"
 #include "xFile.h"
+#if RAT || DEBUG || RELEASE
 #include "xGlobals.h"
+#endif
 #include "xMath.h"
 #include "xstransvc.h"
 #include "xutil.h"
@@ -1452,7 +1454,9 @@ void* xMemScratchPush(U32 size, U32 align)
     xASSERT_L(RT_FIRST_PLAYABLE ? 2576 : 2566, size > 0);
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 2578 : 2568, scratch_allocations < MAX_SCRATCH_ALLOC, "Reached scratch-pad allocation limit.  Try not to make so many tiny allocations.");
 
+#if RAT
     bool rendering = xglobals->inLoadingScreen || RwCameraGetCurrentCamera() != NULL;
+#endif
 
     U8* scratch = scratch_buffer;
 
