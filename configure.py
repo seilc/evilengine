@@ -1191,7 +1191,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zMovePoint.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zMrIncrediblePlayer.cpp"),
             GameObject(Matching, "Engine/Game/zMusic.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zNPCCombat.cpp"),
+            GameObject(Matching, "Engine/Game/zNPCCombat.cpp"),
             GameObject(Matching, "Engine/Game/zNavigationMesh.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zNPC.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zNPCAsset.cpp", sym="on"),
