@@ -746,16 +746,18 @@ def MatchingExcept(*builds):
 
 
 # A game object, by its path below src/ in the tree, named as in this version's splits.
-# A file in a Game subfolder is named without its subfolder.
+# A file in a Game subfolder is named without its subfolder, under that subfolder's root (Game/in/zNPC.cpp is
+# in/Engine/Game/zNPC.cpp), so only its own game's splits have it and it can share a flat file's name.
 # Incredibles' splits keep HI's own paths, without Engine and with GAME (in/Core/x/xAnim.cpp, in/GAME/zNPC.cpp).
 # Keyword flags become compiler flags (sym="on" -> -sym on), and a None value leaves one out.
 def GameObject(completed: bool, path: str, **flags: Any) -> Object:
     parts = path.split("/")
+    root = game_root
     if parts[1] == "Game" and len(parts) == 4:
-        parts = [parts[0], parts[1], parts[3]]
+        root = parts.pop(2)
     if GAME == "INCREDIBLES":
         parts = ["GAME" if part == "Game" else part for part in parts[1:]]
-    return Object(completed, "/".join([game_root, *parts]), source=path,
+    return Object(completed, "/".join([root, *parts]), source=path,
                   extra_cflags=[f"-{flag} {value}" for flag, value in flags.items() if value is not None])
 
 
@@ -942,6 +944,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xutil.cpp"),
             GameObject(Matching, "Engine/Core/x/xVec3.cpp"),
             GameObject(Matching, "Engine/Core/x/xVolume.cpp"),
+            GameObject(Matching, "Engine/Game/in/zNPC.cpp"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB111.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB211.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB212.cpp", sym="on"),
