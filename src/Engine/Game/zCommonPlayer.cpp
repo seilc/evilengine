@@ -4045,7 +4045,7 @@ bool zCommonPlayer::LedgeMove(F32 dt)
         }
     }
 
-    frame->mode |= 0x1;
+    frame->mode |= k_XENT_SET_POS;
     return length > EPSILON;
 }
 
