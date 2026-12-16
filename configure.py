@@ -1246,7 +1246,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zPendulum.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPickup.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlatform.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zPlayer.cpp"),
+            GameObject(Matching, "Engine/Game/zPlayer.cpp"),
             GameObject(Matching, "Engine/Game/zPlayerAction.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zPlayerBase.cpp"),
             GameObject(Matching, "Engine/Game/zPlayerConstrainer.cpp", sym="on"),

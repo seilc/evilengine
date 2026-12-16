@@ -471,7 +471,9 @@ struct zPlayer : zEnt
     void mblur_setup();
     S32 GetCollisionSpheres(const xSphere** sphereArray);
     static bool IsAnyCheating();
+#if RAT || ROTU
     S32 GetCameraFocus();
+#endif
     xVec3 get_bone_world_position(S32 bone);
     void UpdatePlayerDrive(F32 dt);
 #if RAT
@@ -481,7 +483,9 @@ struct zPlayer : zEnt
 #endif
     void CollideTrigger(xScene* sc);
     static F32 GetStartFadeDistance();
+#if RAT || ROTU
     static F32 GetEndFadeDistance();
+#endif
     static U32 DepenQuery(xEnt* p, xEnt*, xScene*, F32, xCollis* coll); // UNUSED
     void QuickCullMergeExtraSpheres();
     xVec3 ResolveStaticCollisions(); // UNUSED
@@ -496,16 +500,18 @@ struct zPlayer : zEnt
 #endif
     void mblur_set_lifetime(F32 value, F32 time);
     void mblur_set_alpha(F32 value, F32 time);
-    void mblur_deactivate(); // UNUSED
+    void mblur_deactivate();
     F32 mblur_get_lifetime() const; // UNUSED
-    F32 mblur_get_lifetime_goal() const; // UNUSED
+    F32 mblur_get_lifetime_goal() const;
     F32 mblur_get_alpha() const; // UNUSED
-    F32 mblur_get_alpha_goal() const; // UNUSED
+    F32 mblur_get_alpha_goal() const;
+#if RAT || ROTU
     S32 NPCAttackerGetTotal(ezNPCAttackerType inType);
     static S32 NPCAttackerGetTotalForAll(ezNPCAttackerType inType);
     bool RoundRobinIsValid();
     bool RoundRobinIsNPC(zNPC::zNPCCommon* isNPC);
     zNPC::zNPCCommon* RoundRobinGet();
+#endif
 #if RAT
     bool HandleFlyCheat(xScene*, F32 dt, xEntFrame* frame);
 #endif
@@ -517,11 +523,11 @@ struct zPlayer : zEnt
 #endif
     void GetParameter(const char* name, bool* value, bool default_value);
     void GetParameter(const char* name, F32* value, F32 default_value);
-    void GetParameter(const char* name, U8* value, U8 default_value); // UNUSED
+    void GetParameter(const char* name, U8* value, U8 default_value);
     void GetParameter(const char* name, U32* value, U32 default_value); // UNUSED
-    void GetParameter(const char* name, S32* value, S32 default_value); // UNUSED
-    void GetParameter(const char* name, S16* value, S16 default_value); // UNUSED
-    void GetParameter(const char* name, xVec3* value, xVec3 default_value); // UNUSED
+    void GetParameter(const char* name, S32* value, S32 default_value);
+    void GetParameter(const char* name, S16* value, S16 default_value);
+    void GetParameter(const char* name, xVec3* value, xVec3 default_value);
     void GetParameter(const char* name, const char** value, const char* default_value); // UNUSED
     void HeadScaleBeforeRender();
 #if !RAT
@@ -536,14 +542,17 @@ struct zPlayer : zEnt
 #endif
     void Update_BaseTimers(F32 dt);
     void Update_Fall(F32 dt);
+#if RAT || ROTU
     void RegisterDamage(S32 damage, zHitSource hitSource);
-#if INCREDIBLES
+#else
     void Update_PlayerDeathState(F32 dt);
 #endif
     void ReactiveAnimationCollision();
     void mblur_update(F32);
+#if RAT || ROTU
     void EnemyKilledComboUpdate(F32 dt);
     void RoundRobinUpdate(F32 dt);
+#endif
     ReticleOrder GetReticleOrder(xEnt* ent) const;
     void Render_Reticle(xEnt*);
     void mblur_reset();
@@ -571,18 +580,22 @@ struct zPlayer : zEnt
 #if RAT
     void mblur_refresh_test();
 #endif
+#if RAT || ROTU
     void NPCAttackerAddPrvt(zNPC::zNPCCommon* addAttacker, S32 listIdx);
     zNPC::zNPCCommon* NPCAttackerGet(ezNPCAttackerType inType, S32 idx);
     void NPCAttackerAdd(zNPC::zNPCCommon* addAttacker);
     void NPCAttackerReset();
     void RoundRobinAttacking();
     static bool AllControlOff();
+#endif
 
 #if !IN_JUL19
     virtual bool IsInteractioning() { return false; }
 #endif
 
+#if RAT || ROTU
     bool CanSayOneLiner();
+#endif
 #if ROTU
     bool IsUsingLeftHUD();
     bool IsUsingRightHUD() { return !IsUsingLeftHUD(); }

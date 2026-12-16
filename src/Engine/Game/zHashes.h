@@ -663,6 +663,8 @@
 #define HASH_streetlight_hs070                  0xE5D99FB6 // xStrHash("streetlight_hs070")
 #define HASH_streetlight_hs071                  0xE5D99FB7 // xStrHash("streetlight_hs071")
 #define HASH_streetlight_hs072                  0xE5D99FB8 // xStrHash("streetlight_hs072")
+#define HASH_SwimPullUp01                       0x9B9862AD // xStrHash("SwimPullUp01")
+#define HASH_SwimReach01                        0x8E4BCB94 // xStrHash("SwimReach01")
 #define HASH_SysMsgManager                      0x0DA3B859 // xStrHash("SysMsgManager")
 #define HASH_TANK_SHEET_DESTROY_SOUND_GROUP     0xD2A423CD // xStrHash("TANK SHEET DESTROY SOUND GROUP")
 #define HASH_tank_sheet_explode_shrapnel        0xB33FC4C0 // xStrHash("tank_sheet_explode_shrapnel")

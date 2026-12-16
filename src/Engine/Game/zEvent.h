@@ -64,7 +64,11 @@ enum en_xEventTags
     eEventUnpress,
     eEventArriveHalfway,
     eEventHit,
+#if RAT || ROTU
     eEventAttachTo,
+#else
+    eEventButtonPressAction,
+#endif
     eEventEvaluate,
     eEventTrue,
     eEventFalse,

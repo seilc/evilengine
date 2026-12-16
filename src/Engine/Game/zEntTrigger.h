@@ -66,10 +66,11 @@ void zEntTriggerDMDrawthem();
 void zEntTriggerDebugModeCB();
 void zEntTriggerDebugDraw(xBase* btrig);
 #endif
+
+#if RAT || ROTU
 bool xRayHitsTrigger(const xVec3& start, const xVec3& end, const xBox& b, bool& end_inside);
 bool xRayHitsTrigger(const xVec3& start, const xVec3& end, const xVec3& dir, F32, const xSphere& s, bool& end_inside);
 
-#if RAT || ROTU
 class zSpecialTriggersTree
 {
 public:
