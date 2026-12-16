@@ -851,7 +851,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLaserBolt.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightEffect.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightKit.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xLightKit.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xLightVolume.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMath.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMath2.cpp"),
