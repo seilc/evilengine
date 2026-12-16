@@ -32,11 +32,68 @@ DECOMP_FORCEBLOCK((S32 i) {
 
 void iScrFxBegin()
 {
+#if !RAT && !ROTU
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+#if !RAT && !ROTU
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+#endif
 }
 
 void iScrFxEnd()
 {
+#if !RAT && !ROTU
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+#endif
+}
+
+void iScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, bool clear_z_to_far)
+{
+    static RwIm2DVertex v[4];
+    static RwImVertexIndex indices[4] = { 0, 1, 2, 3 };
+
+    RwIm2DVertexSetScreenX(&v[0], x1);
+    RwIm2DVertexSetScreenY(&v[0], y1);
+    RwIm2DVertexSetScreenX(&v[1], x2);
+    RwIm2DVertexSetScreenY(&v[1], y1);
+    RwIm2DVertexSetScreenX(&v[2], x1);
+    RwIm2DVertexSetScreenY(&v[2], y2);
+    RwIm2DVertexSetScreenX(&v[3], x2);
+    RwIm2DVertexSetScreenY(&v[3], y2);
+
+    RwIm2DVertexSetIntRGBA(&v[0], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[1], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[2], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[3], red, green, blue, alpha);
+
+    if (clear_z_to_far == true) {
+        F32 farz = RwIm2DGetFarScreenZ();
+        RwIm2DVertexSetScreenZ(&v[0], farz);
+        RwIm2DVertexSetScreenZ(&v[1], farz);
+        RwIm2DVertexSetScreenZ(&v[2], farz);
+        RwIm2DVertexSetScreenZ(&v[3], farz);
+
+        S32 old_z_write;
+        RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &old_z_write);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+        RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)old_z_write);
+    } else {
+        RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
+    }
 }
 
 static U32 sMotionBlurEnabled;
@@ -47,7 +104,6 @@ void iCameraMotionBlurActivate(U32 activate)
     sMotionBlurEnabled = activate;
 }
 
-// UNUSED (code from TSSM GC, BFBB GC)
 void iCameraSetBlurriness(F32 amount)
 {
     if (amount <= 0.0f) {
@@ -99,18 +155,36 @@ static void iCameraOverlayRender(RwCamera*, RwRaster* ras, RwRGBA col)
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+#if RAT || ROTU
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ras);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
     RwBlendFunction oldSrcBlend, oldDestBlend;
     xRenderStateBlendModesGet(&oldSrcBlend, &oldDestBlend);
     xRenderStateBlendAndZModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, FALSE, FALSE);
+#else
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ras);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
 
     RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, sMBD.vertex, 4, sMBD.index, 6);
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+#if RAT || ROTU
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
     xRenderStateBlendAndZModesSet(oldSrcBlend, oldDestBlend, TRUE, TRUE);
+#else
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
 }
 
 S32 iScrFxMotionBlurOpen(RwCamera* camera)
@@ -311,14 +385,28 @@ static S32 DetermineFlareOcclusion(RwCamera* camera, RwTexture*, RwFrame* frame)
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
+#if RAT || ROTU
     RwBlendFunction oldSrcBlend, oldDestBlend;
     xRenderStateBlendModesGet(&oldSrcBlend, &oldDestBlend);
     xRenderStateBlendAndZModesSet(rwBLENDZERO, rwBLENDONE, FALSE, TRUE);
+#else
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
     RenderRect(&srcRect, FlarePosition.z);
 
+#if RAT || ROTU
     xRenderStateBlendAndZModesSet(oldSrcBlend, oldDestBlend, TRUE, TRUE);
+#else
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
 
     U32 token = _rwDlTokenGetCurrent();
     _rwDlTokenSendNew();
@@ -355,9 +443,17 @@ void iScrFxLensFlare_Render(RwCamera* camera, iScrFxLensFlare* flare, void (*ren
     S32 result = DetermineFlareOcclusion(camera, gxFlareTexture, frame);
     if (result > 0) {
         if (RwCameraBeginUpdateWrapper(camera)) {
+#if RAT || ROTU
             xRenderStateBlendModesSet(rwBLENDONE, rwBLENDONE);
             renderCB(RwTextureGetRaster(gxFlareTexture), frame, result, flare->source);
             xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
+#else
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+            renderCB(RwTextureGetRaster(gxFlareTexture), frame, result, flare->source);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
             RwCameraEndUpdate(camera);
         }
     }
