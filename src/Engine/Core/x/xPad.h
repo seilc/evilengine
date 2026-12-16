@@ -29,7 +29,11 @@
 #define k_XPAD_DOWN 0x40
 #define k_XPAD_RIGHT 0x20
 #define k_XPAD_LEFT 0x80
+#if IN_JUL19
+#define k_XPAD_ANY 0x3f3303 // GUESSED NAME
+#else
 #define k_XPAD_ANY 0x3f77f3 // GUESSED NAME
+#endif
 
 typedef struct _tagPadAnalog
 {
@@ -40,7 +44,13 @@ typedef struct _tagPadAnalog
 typedef enum _tagPadState
 {
     ePad_Disabled,
+#if !RAT && !ROTU
+    ePad_DisabledError,
+#endif
     ePad_Enabled,
+#if !RAT && !ROTU
+    ePad_Missing,
+#endif
     ePad_Total
 } PadState; // GUESSED NAME
 
@@ -75,6 +85,7 @@ typedef struct _tagxPad
 } xPad; // GUESSED NAME
 
 extern xPad mPad[k_XPAD_MAX];
+extern xPad* gDebugPad;
 
 S32 xPadInit();
 void xPadInit(S32 i); // UNUSED
