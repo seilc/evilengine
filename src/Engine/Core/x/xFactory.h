@@ -6,6 +6,17 @@
 
 struct xFactoryInst : RyzMemData
 {
+    xFactoryInst()
+    {
+        itemType = 0;
+        prevprod = NULL;
+        nextprod = NULL;
+    }
+
+    ~xFactoryInst()
+    {
+    }
+
 protected:
     S32 itemType;
     xFactoryInst* nextprod;
