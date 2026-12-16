@@ -166,7 +166,9 @@ void xScreenFade::cb_dispatch(xBase* from, xBase* to, U32 event, const F32*, xBa
 
     switch (event) {
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
     case eEventSceneEnd:
         e.reset();
         break;
