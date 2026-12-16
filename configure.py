@@ -37,8 +37,12 @@ GAMES = {
     "ROTU": ("US", "MASTER"),   # The Incredibles: Rise of the Underminer
     "INCREDIBLES": ("US", "MASTER"),  # The Incredibles
 }
-# The flags of single versions, for `#if IN2_SEP15`. Every version passes them all, 1 or 0.
-VERSION_FLAGS = ["IN2_SEP15", "IN2_OCT21", "JAPANESE"]
+# The flags that tell versions apart, for `#if IN2_SEP15`. Every version passes them all, 1 or 0.
+VERSION_FLAGS = [
+    "IN2_SEP15", "IN2_OCT21",
+    "IN_JUL19", "IN_SEP12", "IN_SEP13", "IN_SEP16", "IN_OCT05", "IN_RETAIL",
+    "PAL", "ENGLISH", "FRENCH", "GERMAN", "JAPANESE",
+]
 # Each game's versions and the version flags each sets
 VERSIONS = {
     "RAT": {
@@ -50,7 +54,14 @@ VERSIONS = {
         "JP": ["IN2_SEP15", "IN2_OCT21", "JAPANESE"],  # GC retail, Japan (GIQJ8P)
     },
     "INCREDIBLES": {
-        "US": [],  # GC retail, USA (GICE78)
+        "US": ["ENGLISH", "IN_RETAIL"],  # GC retail, USA (GICE78)
+        "FR": ["PAL", "FRENCH", "IN_RETAIL"],  # GC retail, France (GICF78)
+        "EU": ["PAL", "ENGLISH", "IN_SEP16", "IN_RETAIL"],  # GC retail, Europe, English (GICP78)
+        "DE": ["PAL", "GERMAN", "IN_RETAIL"],  # GC retail, Germany and the Netherlands (GICD78)
+        "JP": ["JAPANESE", "IN_OCT05", "IN_RETAIL"],  # GC retail, Japan (GICJG9)
+        "SEP13": ["JAPANESE", "IN_SEP13"],  # Sep 13, 2004 Japanese demo disc (GICJ78_20040913)
+        "SEP12": ["ENGLISH", "IN_SEP12"],  # Sep 12, 2004 prototype (GICE78_20040912)
+        "JUL19": ["ENGLISH", "IN_JUL19"],  # Jul 19, 2004 prototype (GICE78_20040719)
     },
 }
 CONFIGS = ["DEBUG", "RELEASE", "MASTERDEBUG", "MASTER"]
@@ -748,11 +759,11 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iAnim.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iAnimSKB.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iARAMTmp.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iAsync.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/iAsync.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iCutscene.cpp"),
             GameObject(Matching, "Engine/Core/gc/iDebug.cpp"),
             GameObject(Matching, "Engine/Core/gc/iDebugLink.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iDraw.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/gc/iDraw.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iEnv.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iFile.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iFMV.cpp"),
@@ -760,9 +771,9 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMath.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMath3.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMemMgr.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/gc/iMemMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iModel.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMorph.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/gc/iMorph.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iPad.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iParMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/isavegame.cpp"),
@@ -773,10 +784,10 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iTRC.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iWater.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/screenshot.c", sym="off"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/fxembm.c", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/fxmain.c", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/water/fxembm.c", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/water/fxmain.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/texcache.c", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/texconv.c", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/JUL19"), "Engine/Core/gc/water/texconv.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/textures.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/containers.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/iCamera.cpp", sym="on"),
@@ -793,9 +804,9 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCM.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCollide.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideFast.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSpherePolygon.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSpherePolygonUnprocessed.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSpherePolygon.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xCollideSpherePolygonUnprocessed.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCollideSweptSphere.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xColor.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCounter.cpp"),
@@ -808,7 +819,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xDraw.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEnt.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEntBoulder.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xEntDrive.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xEntDrive.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEntMotion.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xEnv.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xEvent.cpp"),
@@ -822,30 +833,30 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xFX.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xFXCameraTexture.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xFXHighDynamicRange.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xGrid.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xGrid.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xGroup.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHierarchyBound.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xhipio.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHud.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudFontMeter.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xHudFontMeter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHudImage.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xHudMeter.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudModel.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudText.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xHudUnitMeter.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xHudModel.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13"), "Engine/Core/x/xHudText.cpp", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xHudUnitMeter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xIM.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xIni.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xJaw.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xJSP.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xJSP.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLaserBolt.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightEffect.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xLightKit.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xLightVolume.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMath.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xMath.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMath2.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMath3.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMemMgr.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xMemMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMemoryManager.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMemoryManagerFixed.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMemoryManagerGeneral.cpp", sym="on"),
@@ -857,7 +868,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMovePoint.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xOneLiner.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xordarray.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xordarray.cpp"),
             GameObject(Matching, "Engine/Core/x/xOutputMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPad.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPar.cpp"),
@@ -874,7 +885,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPtankPool.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xQuickCull.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xRand.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xRegionSupport.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xRegionSupport.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xRenderBuffer.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xRenderState.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xRMemData.cpp"),
@@ -892,7 +903,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSkyDome.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSndMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSoundFX.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSpacePartitionTree.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xSpacePartitionTree.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xSpline.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSplineAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xSpringy.cpp", sym="on"),
@@ -908,7 +919,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xTRC.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xUpdateCull.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xutil.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xVec3.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xVec3.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xVolume.cpp"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB111.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB211.cpp", sym="on"),
@@ -1235,7 +1246,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSplash.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSpotlight.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zSurface.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Game/zSymbol.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Game/zSymbol.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTalkBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTaskBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTextBox.cpp"),

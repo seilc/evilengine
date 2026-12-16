@@ -53,7 +53,10 @@ from pathlib import Path
 
 # newest game first, while the post and treemap.py list them the other way round, oldest first
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
-         "RotU": ["ROTU-US-MASTER", "ROTU-EU-MASTER", "ROTU-JP-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
+         "RotU": ["ROTU-US-MASTER", "ROTU-EU-MASTER", "ROTU-JP-MASTER"],
+         "Incredibles": ["INCREDIBLES-US-MASTER", "INCREDIBLES-FR-MASTER", "INCREDIBLES-EU-MASTER",
+                         "INCREDIBLES-DE-MASTER", "INCREDIBLES-JP-MASTER", "INCREDIBLES-SEP13-MASTER",
+                         "INCREDIBLES-SEP12-MASTER", "INCREDIBLES-JUL19-MASTER"]}
 # each game's source folder in the unit names (configure.py's game_root)
 ROOTS = {"Rat": "rt", "RotU": "in2", "Incredibles": "in"}
 VERSIONS = [ver for vers in GAMES.values() for ver in vers]
@@ -64,10 +67,15 @@ SHARED = "Shared engine"
 CATEGORY = "game"
 ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
            "ROTU-US-MASTER": "US", "ROTU-EU-MASTER": "EU", "ROTU-JP-MASTER": "JP",
-           "INCREDIBLES-US-MASTER": "US"}
+           "INCREDIBLES-US-MASTER": "US", "INCREDIBLES-FR-MASTER": "FR", "INCREDIBLES-EU-MASTER": "EU",
+           "INCREDIBLES-DE-MASTER": "DE", "INCREDIBLES-JP-MASTER": "JP", "INCREDIBLES-SEP13-MASTER": "SEP13",
+           "INCREDIBLES-SEP12-MASTER": "SEP12", "INCREDIBLES-JUL19-MASTER": "JUL19"}
 DISCS = {"RAT-PROTO-DEBUG": "RELSAB", "RAT-PROTO-RELEASE": "RELSAB", "RAT-PROTO-MASTERDEBUG": "RELSAB",
          "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-EU-MASTER": "GIQX78",
-         "ROTU-JP-MASTER": "GIQJ8P", "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
+         "ROTU-JP-MASTER": "GIQJ8P", "INCREDIBLES-US-MASTER": "GICE78", "INCREDIBLES-FR-MASTER": "GICF78",
+         "INCREDIBLES-EU-MASTER": "GICP78", "INCREDIBLES-DE-MASTER": "GICD78", "INCREDIBLES-JP-MASTER": "GICJG9",
+         "INCREDIBLES-SEP13-MASTER": "GICJ78_20040913", "INCREDIBLES-SEP12-MASTER": "GICE78_20040912",
+         "INCREDIBLES-JUL19-MASTER": "GICE78_20040719"}  # for the Added line
 # a previous run's reports under their older artifact names, in this order:
 # - GAME-CONFIG, from before the version axis
 # - the names from before game and config were two axes

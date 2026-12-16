@@ -35,11 +35,24 @@ don't show them.
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
 | The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `eu` (GIQX78/GIQY78), `jp` (GIQJ8P) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
-| The Incredibles ([incredibles]) | `us` (GICE78) | `MASTER` (retail) |
+| The Incredibles ([incredibles]) | 8 versions, in the table below | `MASTER` |
 
 [rat]: https://github.com/seilc/rat
 [rotu]: https://github.com/seilc/rotu
 [incredibles]: https://github.com/seilc/incredibles
+
+The versions of The Incredibles:
+
+| Version | Disc ID | What it is |
+| --- | --- | --- |
+| `us` | GICE78 | Retail, USA |
+| `fr` | GICF78<br>GICJ78 | Retail, France<br>Prototype (Sep 20, 2004) |
+| `eu` | GICP78 | Retail, Europe |
+| `de` | GICD78<br>GICH78 | Retail, Germany<br>Retail, Netherlands |
+| `jp` | GICJG9 | Retail, Japan |
+| `sep13` | GICJ78 | Japanese demo disc (Sep 13, 2004) |
+| `sep12` | GICE78 | Prototype, USA (Sep 12, 2004) |
+| `jul19` | GICE78 | Prototype, USA (Jul 19, 2004) |
 
 Only retail `MASTER` builds of Rise of the Underminer are known to exist. Its `DEBUG`, `RELEASE`, and
 `MASTERDEBUG` builds are unofficial, with no original to compare against. They use Ratatouille's compiler settings,
@@ -141,7 +154,17 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
     - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same
       executable (`sys/main.dol`, a DOL file), so either one goes here.
     - Japan: `orig/GIQJ8P`
-  - The Incredibles: `orig/GICE78` (US)
+  - The Incredibles:
+    - US: `orig/GICE78`
+    - France: `orig/GICF78`. The French disc (GICF78) and the Sep 20, 2004 prototype (GICJ78) have the same
+      `sys/main.dol`, so either one goes here.
+    - Europe: `orig/GICP78`
+    - Germany: `orig/GICD78`. The German disc (GICD78) and the Dutch disc (GICH78) have the same `sys/main.dol`, so
+      either one goes here.
+    - Japan: `orig/GICJG9`
+    - Japanese demo disc (Sep 13, 2004): `orig/GICJ78_20040913`
+    - Prototype (Sep 12, 2004): `orig/GICE78_20040912`
+    - Prototype (Jul 19, 2004): `orig/GICE78_20040719`
 - To save space, the only necessary files are the following. Any others can be deleted.
   - Ratatouille:
     - `files/ratsgc_d.elf`
@@ -157,13 +180,14 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
 - Configure:
 
   ```sh
-  python configure.py rat debug    # Ratatouille prototype, DEBUG
-  python configure.py rat master   # Ratatouille prototype, MASTER
-  python configure.py rotu         # Rise of the Underminer US, MASTER
-  python configure.py rotu eu      # Rise of the Underminer Europe, MASTER
-  python configure.py rotu jp      # Rise of the Underminer Japan, MASTER
-  python configure.py rotu debug   # Rise of the Underminer US, DEBUG
-  python configure.py incredibles  # The Incredibles US, MASTER
+  python configure.py rat debug       # Ratatouille prototype, DEBUG
+  python configure.py rat master      # Ratatouille prototype, MASTER
+  python configure.py rotu            # Rise of the Underminer US, MASTER
+  python configure.py rotu eu         # Rise of the Underminer Europe, MASTER
+  python configure.py rotu jp         # Rise of the Underminer Japan, MASTER
+  python configure.py rotu debug      # Rise of the Underminer US, DEBUG
+  python configure.py incredibles     # The Incredibles US, MASTER
+  python configure.py incredibles fr  # The Incredibles France, MASTER
   ```
 
   The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's
