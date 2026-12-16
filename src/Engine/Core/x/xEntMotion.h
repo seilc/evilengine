@@ -6,12 +6,19 @@
 #include "xEntMotionAsset.h"
 #include "xMath3.h"
 
-class xNurbs;
 struct xEnt;
 struct xEntFrame;
 struct xMovePoint;
 struct xScene;
 struct xSpline3;
+#if RAT || ROTU
+class xNurbs;
+#else
+namespace x
+{
+    struct NURBS;
+}
+#endif
 
 // GUESSED NAMES
 enum xEntMechState
@@ -63,7 +70,11 @@ struct xEntSpeedData
 struct xEntSplineData
 {
     xEntSpeedData speed_data;
+#if RAT || ROTU
     xNurbs* spline;
+#else
+    x::NURBS* spline;
+#endif
     F32 u;
     bool arrived;
     F32 position_blend_v;
@@ -102,7 +113,9 @@ struct xEntMechData
     F32 scale_speed;
     F32 current_scale;
     F32* entity_rotation_angle;
+#if RAT || ROTU
     xMat3x3 delta_rotation;
+#endif
 };
 
 struct xEntPenData

@@ -144,7 +144,11 @@ void xEntMotionSetup(xEntMotion* motion, xScene*)
     else if (motion->type == k_XENTMOTIONTYPE_ORBIT) {
     } else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
+#if RAT || ROTU
         motion->spl.spline = (xNurbs*)xSTFindAsset(motion->asset->spl.spline_id);
+#else
+        motion->spl.spline = (x::NURBS*)xSTFindAsset(motion->asset->spl.spline_id);
+#endif
         xASSERT_FMT_L(256, motion->spl.spline, "Specified spline cannot be found");
         motion->spl.u = motion->spl.spline->start();
     }
@@ -157,7 +161,9 @@ void xEntMotionSetup(xEntMotion* motion, xScene*)
             }
             motion->mech.original_bound = motion->owner->bound;
         }
+#if RAT || ROTU
         xMat3x3Identity(&motion->mech.delta_rotation);
+#endif
     }
     else if (motion->type == k_XENTMOTIONTYPE_NONE) {
     } else {
@@ -174,8 +180,10 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
     motion->mech.current_scale = 1.0f;
     if (motion->type == k_XENTMOTIONTYPE_ER) {
         motion->er.state = 0;
+#if !IN_JUL19
         xVec3Copy(&motion->er.a, &motion->asset->er.ret_pos);
         xVec3Add(&motion->er.b, &motion->asset->er.ret_pos, &motion->asset->er.ext_dpos);
+#endif
     }
     else if (motion->type == k_XENTMOTIONTYPE_MP) {
         motion->mp.src = (xMovePoint*)xSceneResolvID(sc, motion->asset->mp.mp_id);
@@ -188,9 +196,11 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
         motion->tmr = 0.0f;
     }
     else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
+#if RAT || ROTU
         if (motion->owner && motion->owner->frame) {
             xQuatFromMat(&motion->spl.current_orient, &motion->owner->frame->mat);
         }
+#endif
         xEntSpeedDataReset(&motion->spl.speed_data);
         motion->spl.speed_data.speed = motion->asset->spl.speed;
         motion->spl.arrived = false;
@@ -235,7 +245,9 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
         xEnt* ownr = motion->owner;
         xEntMotionMechData* mkasst = &motion->asset->mech;
         xEntMechData* mech = &motion->mech;
+#if RAT || ROTU
         xMat3x3Identity(&motion->mech.delta_rotation);
+#endif
         if (!ownr) {
             DBprintf(DBML_DBG, "xEntMotionReset: no owner; future behaviour undefined.\n");
             return;
@@ -542,6 +554,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
             } else {
                 xVec3 gravity = { 0.0f, -sc->gravity, 0.0f };
 
+#if RAT || ROTU
                 bank.Scale(0.01f * motion->mp.speed_data.speed);
                 bank.Add(gravity);
                 direction.normalize();
@@ -551,6 +564,16 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
 
                 tmpmat.at = direction;
                 tmpmat.right.cross(bank, direction);
+#else
+                bank = bank * motion->mp.speed_data.speed * 0.01f + gravity;
+                direction.normalize();
+
+                bank -= direction * bank.dot(direction);
+                bank.normalize();
+
+                tmpmat.at = direction;
+                tmpmat.right = bank.cross(direction);
+#endif
                 tmpmat.up = bank;
             }
 
@@ -624,11 +647,19 @@ static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame
     frame->mode |= k_XENT_SET_DPOS;
 
     if (spline_data->arrived == true) {
+#if RAT || ROTU
         frame->setDpos().Sub(target_position, frame->mat.pos);
+#else
+        frame->setDpos() = target_position - frame->mat.pos;
+#endif
     } else {
         xVec3 new_position;
         xCam::spring_interp(new_position, spline_data->position_blend_v, frame->mat.pos, target_position, dt, 10.0f);
+#if RAT || ROTU
         frame->setDpos().Sub(new_position, frame->mat.pos);
+#else
+        frame->setDpos() = new_position - frame->mat.pos;
+#endif
     }
 
     if (motion->asset->ent_motion_flags & k_XENTMOTION_ORIENT) {
@@ -638,7 +669,11 @@ static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame
         scale.z = frame->mat.at.length();
 
         xVec3 dir = { 0.0f, 1.0f, 0.0f };
+#if RAT || ROTU
         dir.AddScale(spline_data->spline->evaluate(spline_data->u, 2), motion->asset->spl.lean_modifier * spline_data->speed_data.speed);
+#else
+        dir += spline_data->spline->evaluate(spline_data->u, 2) * motion->asset->spl.lean_modifier * spline_data->speed_data.speed;
+#endif
         dir.safe_normalize(g_O3);
 
         xMat3x3 mat;
@@ -646,12 +681,22 @@ static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame
         mat.at.safe_normalize(frame->mat.at);
 
         if (spline_data->speed_data.speed < 0.0f) {
+#if RAT || ROTU
             mat.at.Negate();
+#else
+            mat.at = -mat.at;
+#endif
         }
 
+#if RAT || ROTU
         mat.up.AddScale(dir, mat.at, -dir.dot(mat.at));
         mat.up.safe_normalize(frame->mat.up);
         mat.right.cross(mat.up, mat.at);
+#else
+        mat.up = dir - mat.at * dir.dot(mat.at);
+        mat.up.safe_normalize(frame->mat.up);
+        mat.right = mat.up.cross(mat.at);
+#endif
 
         xQuat target_orient;
         xQuatFromMat(&target_orient, &mat);
@@ -1030,7 +1075,9 @@ static U32 xEntRotMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
         xVec3SMulBy(&frame->mat.at, easst->scale.z);
     }
 
+#if RAT || ROTU
     xMat3x3Mul(&frame->mat, &frame->mat, &motion->mech.delta_rotation);
+#endif
 
     frame->mode |= k_XENT_SET_ROT;
     return last;
@@ -1156,7 +1203,9 @@ void xEntMotionTranslate(xEntMotion* motion, const xVec3* dpos, xMat4x3* dmat)
             xMat4x3ToWorld(&motion->mech.original_position, dmat, &motion->mech.original_position);
             xMat4x3ToWorld(&motion->mech.destination_position, dmat, &motion->mech.destination_position);
             xMat3x3RMulVec(&motion->mech.direction, dmat, &motion->mech.direction);
+#if RAT || ROTU
             xMat3x3Mul(&motion->mech.delta_rotation, dmat, &motion->mech.delta_rotation);
+#endif
         }
     } else {
         xASSERT_L(1838, dpos);
