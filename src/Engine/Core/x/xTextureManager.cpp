@@ -177,17 +177,28 @@ void fileCallback(xFile* file)
     for (U32 i = 0; i < XTEXMGR_MAX_CLEAR_IDS; i++) {
         if (pNode->info.aid == xTextureManager::Get().m_clearIDs[i]) {
             xTextureManager::Get().m_clearIDs[i] = 0;
+#if IN_JUL19
+            xTextureManager::Get().freeNode(pNode);
+            xTextureManager::Get();
+#else
             RwFree(pNode->pAssetMemory);
             xTextureManager::Get().clearNode(pNode);
+#endif
             return;
         }
     }
 
     U32 size;
+#if IN_JUL19
+    xTextureManager::Get();
+#else
     void* assetMem = pNode->pAssetMemory;
+#endif
     pNode->pTexture = (RwTexture*)RWTX_Read(NULL, pNode->info.aid, pNode->pAssetMemory, pNode->info.size, &size);
+#if !IN_JUL19
     RwFree(assetMem);
     pNode->state = xInternalTextureNode::LOADED;
+#endif
 }
 xTextureManager& xTextureManager::Get()
 {
@@ -198,7 +209,11 @@ xTextureManager::xTextureManager()
 {
     m_lru = 0;
     m_currentPoolSize = 0;
+#if IN_JUL19
+    m_maxPoolSize = 0x80000;
+#else
     m_maxPoolSize = 0x60000;
+#endif
 
     for (U32 i = 0; i < XTEXMGR_MAX_FILES; i++) {
         xFileSetUserData(&m_files[i], NULL);
@@ -267,6 +282,7 @@ void xTextureManager::AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
 
 void xTextureManager::reload(xTextureHandle* pHandle)
 {
+#if !IN_JUL19
     xASSERT_FMT_L(419, pHandle && pHandle->m_pNode && !pHandle->m_pNode->pTexture && pHandle->m_pNode->state != xInternalTextureNode::LOADED, "This node is ready or not dynamic, so why reload it?");
 
     xFile* pFile = NULL;
@@ -279,25 +295,48 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     if (!pFile) {
         return;
     }
+#endif
 
     xInternalTextureNode* pNode = pHandle->m_pNode;
     U32 size = DiskSize(pNode->info.size);
+#if IN_JUL19
+    while (size + m_currentPoolSize > m_maxPoolSize) {
+#else
     U32 doubleSize = size * 2;
     xASSERT_FMT_L(438, doubleSize <= m_maxPoolSize, "This image can't fit in the shared pool even if it kicked out all the other images");
     while (doubleSize + m_currentPoolSize > m_maxPoolSize) {
+#endif
         if (!freeElement(pHandle->m_pPrevNode)) {
             return;
         }
     }
 
+#if !IN_JUL19
     pNode->state = xInternalTextureNode::LOADING;
+#endif
     pNode->pAssetMemory = RwMallocL(size, rwMEMHINTDUR_NADURATION, 450);
     xASSERT_L(452, pNode->pAssetMemory);
+#if RAT || ROTU
     if (!pNode->pAssetMemory) {
         return;
     }
+#endif
     m_currentPoolSize += size;
     pNode->LRU = GetLRU();
+#if IN_JUL19
+    U32 i;
+    for (i = 0; i < XTEXMGR_MAX_FILES; i++) {
+        if (!xFileGetUserData(&m_files[i])) {
+            xFileSetUserData(&m_files[i], pNode);
+            const char* pHipFilename = xST_xAssetID_HIPFullPath(pNode->info.aid);
+            iFileOpen(pHipFilename, IFILE_READ | 0x40, &m_files[i]);
+            break;
+        }
+    }
+
+    iFileSeek(&m_files[i], pNode->info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
+    iFileReadAsync(&m_files[i], pNode->pAssetMemory, size, fileCallback);
+#else
     xFileSetUserData(pFile, pNode);
     const char* pHipFilename = xST_xAssetID_HIPFullPath(pNode->info.aid);
     xASSERT_L(464, pHipFilename);
@@ -312,19 +351,29 @@ void xTextureManager::reload(xTextureHandle* pHandle)
         RwFree(pNode->pAssetMemory);
         m_currentPoolSize -= size;
     }
+#endif
 }
 
 void xTextureManager::freeNode(xInternalTextureNode* pNode)
 {
     TextureRW3_Unload(pNode->pTexture, pNode->info.aid);
+#if IN_JUL19
+    RwFree(pNode->pAssetMemory);
+    m_currentPoolSize -= DiskSize(pNode->info.size);
+    pNode->pTexture = NULL;
+    pNode->pAssetMemory = NULL;
+#else
     clearNode(pNode);
+#endif
 }
+#if !IN_JUL19
 void xTextureManager::clearNode(xInternalTextureNode* pNode)
 {
     m_currentPoolSize -= DiskSize(pNode->info.size);
     pNode->pAssetMemory = NULL;
     pNode->state = xInternalTextureNode::UNLOADED;
 }
+#endif
 
 void xTextureManager::freeNode(xInternalMovieNode*& pNode)
 {
@@ -336,8 +385,10 @@ void xTextureManager::freeNode(xInternalMovieNode*& pNode)
 }
 bool xTextureManager::freeElement(xInternalTextureNode* pPrevNode)
 {
+#if RAT || ROTU
     if (!pPrevNode)
         return false;
+#endif
     for (U32 i = 0; i < maxStreamingTextures; i++) {
         if (&m_texture_nodes[i] == pPrevNode) {
             continue;
