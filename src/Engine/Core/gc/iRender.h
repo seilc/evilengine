@@ -5,15 +5,19 @@
 
 #include <rwcore.h>
 
+#if RAT || ROTU
+#define IRENDER_NUM_VERTEX_2D 288 // GUESSED NAME
+#endif
 // GUESSED NAMES
-#define IRENDER_NUM_VERTEX_2D 288
 #define IRENDER_NUM_INDEX 960
 #define IRENDER_NUM_VERTEX 480
 #define IRENDER_NUM_VERTEXTZ 480
 
 typedef struct tagiRenderArrays
 {
+#if RAT || ROTU
     RwIm2DVertex m_vertex_2d[IRENDER_NUM_VERTEX_2D];
+#endif
     U16 m_index[IRENDER_NUM_INDEX];
     RwIm3DVertex m_vertex[IRENDER_NUM_VERTEX];
     F32 m_vertexTZ[IRENDER_NUM_VERTEXTZ];
@@ -21,7 +25,9 @@ typedef struct tagiRenderArrays
 
 typedef struct tagiRenderInput
 {
+#if RAT || ROTU
     RwIm2DVertex* m_vertex_2d;
+#endif
     U16* m_index;
     RwIm3DVertex* m_vertex;
     F32* m_vertexTZ;
