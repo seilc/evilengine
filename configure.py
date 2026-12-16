@@ -886,6 +886,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xMovePoint.cpp"),
             GameObject(Matching, "Engine/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(Matching, "Engine/Core/x/xOneLiner.cpp", sym="on"),
+            GameObject(Matching, "Engine/Core/x/xOneLinerManager.cpp"),
             GameObject(Matching, "Engine/Core/x/xordarray.cpp"),
             GameObject(Matching, "Engine/Core/x/xOutputMgr.cpp"),
             GameObject(Matching, "Engine/Core/x/xPad.cpp"),
