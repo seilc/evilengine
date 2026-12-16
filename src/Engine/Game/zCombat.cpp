@@ -203,7 +203,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         if (runningAttack->shrapnelEffect.id && runningAttackTimer < runningAttack->shrapnelEffect.startTime &&
             runningAttackTimer + dt >= runningAttack->shrapnelEffect.startTime) {
             if (!runningAttack->shrapnelEffect.asset) {
-                ((zCombatAttack*)runningAttack)->shrapnelEffect.asset = (zShrapnelAsset*)xSTFindAsset(runningAttack->shrapnelEffect.id, NULL);
+                ((zCombatAttack*)runningAttack)->shrapnelEffect.asset = (zShrapnelAsset*)xSTFindAsset(runningAttack->shrapnelEffect.id);
             }
 
             if (runningAttack->shrapnelEffect.asset && runningAttack->shrapnelEffect.asset->initCB) {
@@ -324,9 +324,9 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 #if DEBUG || RELEASE
     if (drawCombatAttack) {
         if (ranAttack)
-            xDrawSetColor(255, 0, 0, 255);
+            xDrawSetColor(255, 0, 0);
         else
-            xDrawSetColor(0, 255, 0, 255);
+            xDrawSetColor(0, 255, 0);
 
         for (S32 i = 0; i < MAX_HIT_BONES; i++) {
             if (runningAttack->hitBones[i].bone != 0xffff) {
@@ -620,8 +620,8 @@ void zCombat::UpdateBounds(xEnt* ent)
 
         switch (drawCombatBounds) {
         case 1:
-            xDrawSetColor(rs ? 255 : 0, rs ? 255 : 255, rs ? 255 : 0, 255);
-            xDrawSphere(&bounds.master, 0xc0006);
+            xDrawSetColor(rs ? 255 : 0, rs ? 255 : 255, rs ? 255 : 0);
+            xDrawSphere(&bounds.master);
             break;
         case 2:
         case 3:

@@ -949,7 +949,7 @@ void zMrIPlayerCarry::UpdateGrabObject(F32 dt)
 
     grab_dust_time -= dt;
     if (grab_dust_time > 0.0f && grab_dust_time < 0.3f) {
-        zFX::light_dust::emit(xEntGetFrame(carry.grabbed)->pos, g_Y3, grab_emit_remaining, g_O3, dt, &grab_dust_config, 1.0f, 1.0f);
+        zFX::light_dust::emit(xEntGetFrame(carry.grabbed)->pos, g_Y3, grab_emit_remaining, g_O3, dt, &grab_dust_config);
     }
 
     char tmpStateName[256];
@@ -1021,7 +1021,7 @@ void zMrIPlayerCarry::UpdateGrabObject(F32 dt)
             xVec3 tmptran;
             xQuat tmpquat;
             F32 time = 0.03336667f + player->model->Anim->Single->Time;
-            xAnimFileEval(itemAnim->Data, time, player->model->Anim->Single->BilinearLerp, 1, &tmptran, &tmpquat, NULL);
+            xAnimFileEval(itemAnim->Data, time, player->model->Anim->Single->BilinearLerp, 1, &tmptran, &tmpquat);
             xAnimSingle* single = player->model->Anim->Single;
             if (single->Blend && single->Blend->State) {
                 strcpy(tmpStateName, single->Blend->State->Name);
@@ -1035,7 +1035,7 @@ void zMrIPlayerCarry::UpdateGrabObject(F32 dt)
 
                     xQuat blendquat;
                     xVec3 blendtran;
-                    xAnimFileEval(blendState->Data, 0.03336667f + single->Blend->Time, single->Blend->BilinearLerp, 1, &blendtran, &blendquat, NULL);
+                    xAnimFileEval(blendState->Data, 0.03336667f + single->Blend->Time, single->Blend->BilinearLerp, 1, &blendtran, &blendquat);
 
                     iAnimBlend(single->BlendFactor, single->Tran->BlendRecip, single->Tran->BlendOffset, NULL, 1, &blendtran, &blendquat, &tmptran, &tmpquat, &tmptran, &tmpquat);
                 }

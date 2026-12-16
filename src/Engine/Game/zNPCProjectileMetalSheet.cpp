@@ -236,7 +236,7 @@ void zNPCProjectileMetalSheet::Collide(const xVec3& dpos, F32)
         }
 
 #if ROTU
-        if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC, 0)) {
+        if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_PC)) {
             xSweptSphereGetResults(&sws);
             zNPC::zNPCCommon* npc = (zNPC::zNPCCommon*)sws.optr;
             if (npc->GetNPCType() != eNPCType_RobotTank) {

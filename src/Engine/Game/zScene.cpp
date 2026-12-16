@@ -1712,9 +1712,9 @@ void zSceneExit(S32 beginReload)
     zMiniME::SceneExit();
 #endif
 
-    zEntEventAll(NULL, 0, eEventRoomEnd, NULL);
+    zEntEventAll(NULL, 0, eEventRoomEnd);
 
-    zEntEventAll(NULL, 0, eEventSceneEnd, NULL);
+    zEntEventAll(NULL, 0, eEventSceneEnd);
 
     zSceneForAllBase(xParSysExit, eBaseTypeParticleSystem);
 
@@ -1929,11 +1929,11 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
 
         if (PlayerStartAngle >= 1000.0f) {
             if (teleportPlayer) {
-                pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID, NULL);
+                pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID);
                 if (pointer && pointer->valid()) {
                     CURPLAYERS[playerNum]->frame->mat.pos = pointer->loc;
                 } else {
-                    xMarkerAsset* marker = (xMarkerAsset*)xSTFindAsset(PlayerMarkerStartID, NULL);
+                    xMarkerAsset* marker = (xMarkerAsset*)xSTFindAsset(PlayerMarkerStartID);
                     if (marker) {
                         xEnt& player = *CURPLAYERS[playerNum];
                         xVec3& loc = *(xVec3*)&player.model->Mat->pos;
@@ -1942,7 +1942,7 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                 }
             }
         } else {
-            pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID, NULL);
+            pointer_asset* pointer = (pointer_asset*)xSTFindAsset(PlayerMarkerStartID);
             if (pointer && pointer->valid()) {
                 if (teleportPlayer) {
                     xEntFrame* frame = CURPLAYERS[playerNum]->frame;
@@ -1954,7 +1954,7 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                 }
 
                 if (!sameScene) {
-                    zCamReset(true);
+                    zCamReset();
                 }
             } else {
                 xFAIL_MSG_L(2790, "Portal pointer not found.");
@@ -1969,7 +1969,7 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                         xVec3Copy((xVec3*)&CURPLAYERS[playerNum]->model->Mat->pos, &m->pos);
                     }
 
-                    zCamReset(true);
+                    zCamReset();
                 }
 
                 if (teleportPlayer) {
@@ -1980,7 +1980,7 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                     *(xMat3x3*)CURPLAYERS[playerNum]->model->Mat = frame->mat;
                 }
 
-                zCamReset(true);
+                zCamReset();
             }
         }
 
@@ -2650,7 +2650,7 @@ void zSceneReset()
 
     zSceneSave(s);
 
-    xSndMgrStopSounds(-3, false, false);
+    xSndMgrStopSounds(-3, false);
     xSndMgrUpdate(0.0f);
 
     xRumble::Manager::Get().Reset();
@@ -2667,7 +2667,7 @@ void zSceneReset()
     pUICustomHUDManager->HandleEvent(NULL, eEventSceneEnter, NULL, NULL, 0);
 #endif
 
-    zCamReset(true);
+    zCamReset();
 
     for (S32 i = 0; i < s->num_base; i++)
         if (s->base[i]) {
@@ -2750,7 +2750,7 @@ void zSceneReset()
     xSerialTraverse(zSceneSetup_serialTraverseCB);
 
     xUpdateCull_Reset(globals.updateMgr);
-    xUpdateCull_Update(globals.updateMgr, 100);
+    xUpdateCull_Update(globals.updateMgr);
 
     zGridReset(s);
 
@@ -2762,7 +2762,7 @@ void zSceneReset()
 
     zEntEventAll(NULL, 0, eEventSceneReset);
 
-    xUpdateCull_Update(globals.updateMgr, 100);
+    xUpdateCull_Update(globals.updateMgr);
 
     zLOD_Update(100);
 
@@ -3300,11 +3300,11 @@ void zSceneResetLightKits()
     zEnv* zen = globals.sceneCur->zen;
     xEnvAsset* easset = zen->easset;
     if (easset->bspLightKit) {
-        globals.sceneCur->env->lightKit = (xLightKit*)xSTFindAsset(easset->bspLightKit, NULL);
+        globals.sceneCur->env->lightKit = (xLightKit*)xSTFindAsset(easset->bspLightKit);
     }
 
     if (easset->objectLightKit) {
-        xLightKit* objLightKit = (xLightKit*)xSTFindAsset(easset->objectLightKit, NULL);
+        xLightKit* objLightKit = (xLightKit*)xSTFindAsset(easset->objectLightKit);
         zSceneSetObjectLightKit(objLightKit);
     }
     S32 lkitCount = xSTAssetCountByType('LKIT');
@@ -3950,7 +3950,7 @@ void zSceneRenderPreFX()
             zEnv* zen = globals.sceneCur->zen;
             xEnvAsset* easset = zen->easset;
             if (easset->objectLightKit) {
-                objLightKit = (xLightKit*)xSTFindAsset(easset->objectLightKit, NULL);
+                objLightKit = (xLightKit*)xSTFindAsset(easset->objectLightKit);
             }
             if (objLightKit) {
                 xLightKit_Enable(objLightKit, globals.currWorld);
@@ -4562,8 +4562,8 @@ U32 zSceneLeavingLevel()
     char d;
     char current[4] = { 0 };
     char dest[4] = { 0 };
-    strncpy(current, xStrupr(xUtil_idtag2string(globals.sceneCur->sceneID, 0)), 4);
-    strncpy(dest, xStrupr(xUtil_idtag2string(globals.sceneCur->pendingPortal->passet->sceneID, 0)), 4);
+    strncpy(current, xStrupr(xUtil_idtag2string(globals.sceneCur->sceneID)), 4);
+    strncpy(dest, xStrupr(xUtil_idtag2string(globals.sceneCur->pendingPortal->passet->sceneID)), 4);
     c = current[0];
     d = dest[0];
     if (c == d) {
@@ -4585,7 +4585,7 @@ const char* zSceneGetLevelName(U32 sceneID)
     char c4 = sceneID & 0xFF;
     char name[32];
     sprintf(name, "UI TXT SCENE %c%c%c%c", c1, c2, c3, c4);
-    const char* text = xTextFindString(name, NULL);
+    const char* text = xTextFindString(name);
     if (text)
         return text;
     return "????";
@@ -4601,7 +4601,7 @@ const char* zSceneGetAreaName(U32 sceneID)
         char name[32];
 
         sprintf(name, "TASK TXT %d-%d", world, task);
-        const char* text = xTextFindString(name, NULL);
+        const char* text = xTextFindString(name);
         if (text)
             return text;
     }
@@ -4648,7 +4648,7 @@ void zSceneEnableVisited(zScene* s)
 
     xASSERT_L(7038, s);
 
-    sceneName = xUtil_idtag2string(s->sceneID, 0);
+    sceneName = xUtil_idtag2string(s->sceneID);
     xASSERT_L(7043, sceneName);
     strcpy(uiName, sceneName);
 
