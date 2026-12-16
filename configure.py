@@ -891,7 +891,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xRMemData.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xRumbleEmitter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xRumbleManager.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xsavegame.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xsavegame.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xScene.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xScreenFade.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xScreenWarp.cpp"),

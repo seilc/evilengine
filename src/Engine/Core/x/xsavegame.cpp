@@ -268,9 +268,15 @@ S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 s
     char fname[256] = { 0 };
 
     if (slotidx < 0) {
+#if IN_SEP13
+        printf("calling iSGTgtHaveRoomStartup that it does on the dev kit\n");
+#endif
         isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, NULL, bytesNeeded, availOnDisk, needFile);
     } else {
         strcpy(fname, iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, slotidx));
+#if IN_SEP13
+        printf("calling other iSGTgtHaveRoomStartup\n");
+#endif
         isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded, availOnDisk, needFile);
     }
 
@@ -290,12 +296,20 @@ void xSGGameSet(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 S32 xSGGameIsEmpty(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 {
     S32 exists = xSGGameSize(xsgdata, gidx);
+#if IN_JUL19
+    return exists <= 0;
+#else
     return exists < 0;
+#endif
 }
 
 S32 xSGGameSize(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 {
+#if IN_JUL19
+    S32 size = 0;
+#else
     S32 size = -1;
+#endif
     const char* da_name = NULL;
 
     if (xSG_chdir_gamedir(xsgdata)) {
@@ -627,7 +641,11 @@ S32 xSGWrapup(st_XSAVEGAME_DATA* xsgdata)
 
     if (rc < 0) {
         xsgdata->stage |= XSG_STG_ABORT;
+#if IN_JUL19
+        return FALSE;
+#else
         return rc;
+#endif
     }
 
     if (rc == 0) {
@@ -640,7 +658,11 @@ S32 xSGWrapup(st_XSAVEGAME_DATA* xsgdata)
 
     if (rc < 0) {
         xsgdata->stage |= XSG_STG_ABORT;
+#if IN_JUL19
+        return FALSE;
+#else
         return rc;
+#endif
     }
 
     if (rc == 0) {
@@ -1007,7 +1029,11 @@ char* xSG_cm_slotname(st_XSAVEGAME_DATA* xsgdata, S32 slotidx)
 
 static void xSG_areaComposeLabel(char* strbuf, S32, char*, S32)
 {
+#if RAT || ROTU
     char stamp[256] = { 0 };
+#else
+    char stamp[64] = { 0 };
+#endif
     iSGMakeTimeStamp(stamp);
     sprintf(strbuf, "%s", stamp);
 }
@@ -1289,7 +1315,11 @@ S32 xSG_sv_commit(st_XSAVEGAME_DATA* xsgdata)
     S32 result = TRUE;
     S32 rc = FALSE;
     const char* name = NULL;
+#if RAT || ROTU
     char browselabel[256] = { 0 };
+#else
+    char browselabel[64] = { 0 };
+#endif
 
     xASSERT_L(2116, xsgdata);
     xASSERT_L(2117, !(xsgdata->stage & XSG_STG_ABORT));
