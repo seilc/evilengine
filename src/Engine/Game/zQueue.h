@@ -80,6 +80,7 @@ public:
         size--;
     }
 
+#if RAT || ROTU
     S32 add_queue(T& elem)
     {
         S32 index = next_offset(size);
@@ -87,6 +88,13 @@ public:
         next();
         return index;
     }
+#else
+    void add_queue(T& elem)
+    {
+        data[next_offset(size)] = elem;
+        next();
+    }
+#endif
 
     void next()
     {
