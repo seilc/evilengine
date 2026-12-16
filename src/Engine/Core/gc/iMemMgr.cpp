@@ -5,6 +5,9 @@
 #include "xMemoryManagerGeneral.h"
 #include "iDebug.h"
 #include "iSystem.h"
+#if IN_JUL19
+#include "decomp.h"
+#endif
 
 #include <rwcore.h>
 #include <stdio.h>
@@ -529,10 +532,12 @@ void iMemInit()
     HeapBase = (U32)memoryManager.GetHeapArenaStart();
     HeapSize = (U32)memoryManager.GetHeapArenaEnd() - (U32)memoryManager.GetHeapArenaStart();
 
+#if !IN_JUL19
     StackBase = (U32)_stack_end;
     StackSize = (U32)_stack_addr - (U32)_stack_end;
 
     iMemClearStack();
+#endif
 
     gMemInfo.system.addr = 0;
     gMemInfo.system.size = 1024 * 1024;
@@ -709,11 +714,13 @@ void* iMemPushTemp(U32 size)
 
     if (tempCurrent) {
         if (tempCurrent >= MAX_TEMP) {
-#if DEBUG || RELEASE
+#if DEBUG || RELEASE || IN_JUL19
             iExceptionMemCrash("iMemPushTemp", size, "Out of temporary allocations!\n");
 #endif
+#if !IN_JUL19
             iprintf("iMemPushTemp RETURNING NULL: tempCurrent(%d) >= MAX_TEMP(%d)\n", tempCurrent, MAX_TEMP);
             return NULL;
+#endif
         }
 
         tempStack[tempCurrent].data = xMEMADVANCE(tempStack[tempCurrent - 1].data, tempStack[tempCurrent - 1].size);
@@ -728,15 +735,24 @@ void* iMemPushTemp(U32 size)
     void* end = xMEMADVANCE(tempStack[tempCurrent].data, tempStack[tempCurrent].size);
 
     if (end > memoryManager.GetHeapCurrentEnd()) {
+#if IN_JUL19
+        iExceptionMemCrash("iMemPushTemp", size, "Out of memory allocating temporary memory!\n");
+#else
 #if RAT
         iprintf("iMemPushTemp RETURNING NULL: end(%p) > memoryManager.GetHeapCurrentEnd()(%p)\n", end, memoryManager.GetHeapCurrentEnd());
 #endif
         tempStack[tempCurrent].size = 0;
         return NULL;
+#endif
     }
 
     return tempStack[tempCurrent++].data;
 }
+
+#if IN_JUL19
+DECOMP_FORCEACTIVE("it %d\n", "ALLOC(%d) => %08X\n", "eek - corruption!\n", "FREE(%08X)\n", "REALLOC(%08X) -> %d (from %d)\n",
+                   "eek - BIG corruption!\n", "eek - realloc corruption!\n", " ... now is %08X\n")
+#endif
 
 void iMemPopTemp(void* pointer)
 {
