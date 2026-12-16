@@ -491,6 +491,7 @@
 #define HASH_wall_decals_ft                     0xCBD10856 // xStrHash("wall_decals_ft")
 #define HASH_WARP_MARKER                        0xD03C41C6 // xStrHash("WARP MARKER")
 #define HASH_water_blue_green_NJ                0xA362C765 // xStrHash("water_blue_green_NJ")
+#define HASH_waterfall_water_sprite             0x28564D4A // xStrHash("waterfall_water_sprite")
 #define HASH_Wireframe                          0x148E911C // xStrHash("Wireframe")
 
 #endif

@@ -1157,7 +1157,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zForceFieldEffect.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFrostEffect.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFrozoneBlast.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zFrozoneIce.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/zFrozoneIce.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFX.cpp"),
             GameObject(Matching, "Engine/Game/zFXEnergySystem.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zFXFireTrail.cpp", sym="on"),
