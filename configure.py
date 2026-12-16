@@ -809,7 +809,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSpherePolygonUnprocessed.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSweptSphere.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xColor.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCounter.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCounter.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCutscene.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xDebug.cpp"),
             GameObject(Matching, "Engine/Core/x/xDebugGraph.cpp"),
