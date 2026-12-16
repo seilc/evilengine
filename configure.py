@@ -759,7 +759,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iAnim.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iAnimSKB.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iARAMTmp.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/iAsync.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iAsync.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iCutscene.cpp"),
             GameObject(Matching, "Engine/Core/gc/iDebug.cpp"),
             GameObject(Matching, "Engine/Core/gc/iDebugLink.cpp", sym="on"),
