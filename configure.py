@@ -1238,7 +1238,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Game/zSymbol.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTalkBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTaskBox.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU/US", "ROTU/EU"), "Engine/Game/zTextBox.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zTextBox.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Game/zThrowableSystem.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Game/zTimeHandler.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zTimer.cpp"),
