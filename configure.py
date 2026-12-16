@@ -755,7 +755,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iDraw.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iEnv.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iFile.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU/US", "ROTU/EU"), "Engine/Core/gc/iFMV.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iFMV.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iFX.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iLight.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/iMath.cpp"),

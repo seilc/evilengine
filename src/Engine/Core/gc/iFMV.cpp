@@ -505,7 +505,12 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
         if (!waiting) {
             dwTimeNow = iTimeGet();
+#if IN2_OCT21
+            F32 fTimeNow = iTimeDiffSec(dwTimeNow);
+            if (fTimeNow - iTimeDiffSec(fmvAbortDelay) >= 2.0f && skippable) {
+#else
             if (fmvAbortDelay + ((DEBUG || RELEASE) ? 500.0f : 2000.0f) <= dwTimeNow && skippable) {
+#endif
                 iPadUpdateDataAll();
 
                 for (S32 i = 0; i < k_XPAD_MAX; i++) {
