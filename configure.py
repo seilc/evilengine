@@ -794,7 +794,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iSnd.cpp"),
             GameObject(Matching, "Engine/Core/gc/iSystem.cpp"),
             GameObject(Matching, "Engine/Core/gc/iTime.cpp"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iTRC.cpp"),
+            GameObject(Matching, "Engine/Core/gc/iTRC.cpp"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Core/gc/iWater.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/screenshot.c", sym="off"),
             GameObject(Matching, "Engine/Core/gc/water/fxembm.c", sym="on"),

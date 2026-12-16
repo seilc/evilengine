@@ -53,9 +53,7 @@ public:
     static void SetErrorMessage(const char* errorMessage);
     static void ResetMessage();
     static void SetPadStopRumblingFunction(iTRCDiskCallback padStopRumbing);
-#if IN_JUL19
     static void SetSndKillFunction(iTRCDiskCallback sndKillFunction);
-#endif
     static void SetSndSuspendFunction(iTRCDiskCallback sndSuspendFunction);
     static void SetSndResumeFunction(iTRCDiskCallback sndResumeFunction);
     static void SetAsyncLoadSuspendFunction(iTRCDiskCallback asyncLoadSuspendFunction);
@@ -93,6 +91,7 @@ public:
     static void (*mAsyncLoadSuspend)();
     static void (*mAsyncLoadResume)();
     static void (*mPadStopRumbling)();
+    static void (*mSndKill)();
     static void (*mMovieSuspendFunction)();
     static void (*mMovieResumeFunction)();
     static void (*mMovieResetCallBack)();
