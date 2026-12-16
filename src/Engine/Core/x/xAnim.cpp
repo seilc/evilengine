@@ -1132,9 +1132,11 @@ xAnimState* xAnimTableAddFileID(xAnimTable* table, xAnimFile* file, U32 stateID,
 
 xAnimState* xAnimTableGetStateID(xAnimTable* table, U32 ID)
 {
+#if RAT || ROTU
     if (table == NULL) {
         return NULL;
     }
+#endif
 
     xAnimState* curr = table->StateList;
     while (curr) {
@@ -1373,7 +1375,11 @@ void xAnimPhysicsEval(xAnimPhysicsData* phys, F32 time, xVec3* disp, F32* yaw)
         interp -= index;
 
         xVec3SMul(disp, &phys->tranTable[index + 1], interp);
+#if RAT || ROTU
         disp->AddScale(phys->tranTable[index], 1.0f - interp);
+#else
+        xVec3AddScaled(disp, &phys->tranTable[index], 1.0f - interp);
+#endif
 
         if (phys->yawTable) {
             *yaw = interp * (phys->yawTable[index + 1] - phys->yawTable[index]) + phys->yawTable[index];
@@ -1396,7 +1402,11 @@ static void LoopUpdate(xAnimSingle* single)
     F32 duration = single->State->Data->Duration;
 
     if (single->Time > duration) {
+#if RAT || ROTU
         F32 remainDelta = xfmod(single->Time, duration);
+#else
+        F32 remainDelta = single->Time - duration;
+#endif
 
         single->Time = duration;
         EffectSingleLoop(single);
@@ -1527,7 +1537,7 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
                     curr = curr->Next;
 
                 if (curr == NULL) {
-#if RAT
+#if RAT || INCREDIBLES
                     fprintf(stderr, "State \"%s\" no default conditionals true!\n", single->State->Name);
 #endif
                     curr = single->State->Default;
