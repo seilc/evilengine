@@ -801,7 +801,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCamTransition.cpp", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xClimate.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xClumpColl.cpp"),
-            GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCM.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCM.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xCollide.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideFast.cpp"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xCollideSphereBox.cpp", sym="on"),
