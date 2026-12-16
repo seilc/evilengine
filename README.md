@@ -34,7 +34,7 @@ don't show them.
 | Game | Versions | Configs |
 | --- | --- | --- |
 | Ratatouille ([rat]) | `proto` (Jan 18, 2006) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` |
-| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `eu` (GIQX78/GIQY78) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
+| The Incredibles: Rise of the Underminer ([rotu]) | `us` (GIQE78), `eu` (GIQX78/GIQY78), `jp` (GIQJ8P) | `DEBUG`, `RELEASE`, `MASTERDEBUG`, `MASTER` (retail) |
 | The Incredibles ([incredibles]) | `us` (GICE78) | `MASTER` (retail) |
 
 [rat]: https://github.com/seilc/rat
@@ -140,6 +140,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
     - US: `orig/GIQE78`
     - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same
       executable (`sys/main.dol`, a DOL file), so either one goes here.
+    - Japan: `orig/GIQJ8P`
   - The Incredibles: `orig/GICE78` (US)
 - To save space, the only necessary files are the following. Any others can be deleted.
   - Ratatouille:
@@ -160,6 +161,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   python configure.py rat master   # Ratatouille prototype, MASTER
   python configure.py rotu         # Rise of the Underminer US, MASTER
   python configure.py rotu eu      # Rise of the Underminer Europe, MASTER
+  python configure.py rotu jp      # Rise of the Underminer Japan, MASTER
   python configure.py rotu debug   # Rise of the Underminer US, DEBUG
   python configure.py incredibles  # The Incredibles US, MASTER
   ```

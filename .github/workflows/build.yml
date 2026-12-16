@@ -48,6 +48,10 @@ jobs:
             version: EU
             config: MASTER
             image: rotu-build
+          - game: ROTU
+            version: JP
+            config: MASTER
+            image: rotu-build
           - game: INCREDIBLES
             version: US
             config: MASTER

@@ -53,7 +53,7 @@ from pathlib import Path
 
 # newest game first, while the post and treemap.py list them the other way round, oldest first
 GAMES = {"Rat": ["RAT-PROTO-DEBUG", "RAT-PROTO-RELEASE", "RAT-PROTO-MASTERDEBUG", "RAT-PROTO-MASTER"],
-         "RotU": ["ROTU-US-MASTER", "ROTU-EU-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
+         "RotU": ["ROTU-US-MASTER", "ROTU-EU-MASTER", "ROTU-JP-MASTER"], "Incredibles": ["INCREDIBLES-US-MASTER"]}
 # each game's source folder in the unit names (configure.py's game_root)
 ROOTS = {"Rat": "rt", "RotU": "in2", "Incredibles": "in"}
 VERSIONS = [ver for vers in GAMES.values() for ver in vers]
@@ -63,10 +63,11 @@ TOTAL = "EvilEngine"  # the name of the first line, every game together
 SHARED = "Shared engine"
 CATEGORY = "game"
 ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
-           "ROTU-US-MASTER": "US", "ROTU-EU-MASTER": "EU", "INCREDIBLES-US-MASTER": "US"}
+           "ROTU-US-MASTER": "US", "ROTU-EU-MASTER": "EU", "ROTU-JP-MASTER": "JP",
+           "INCREDIBLES-US-MASTER": "US"}
 DISCS = {"RAT-PROTO-DEBUG": "RELSAB", "RAT-PROTO-RELEASE": "RELSAB", "RAT-PROTO-MASTERDEBUG": "RELSAB",
          "RAT-PROTO-MASTER": "RELSAB", "ROTU-US-MASTER": "GIQE78", "ROTU-EU-MASTER": "GIQX78",
-         "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
+         "ROTU-JP-MASTER": "GIQJ8P", "INCREDIBLES-US-MASTER": "GICE78"}  # for the Added line
 # a previous run's reports under their older artifact names, in this order:
 # - GAME-CONFIG, from before the version axis
 # - the names from before game and config were two axes
