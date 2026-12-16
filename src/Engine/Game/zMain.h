@@ -18,6 +18,10 @@ extern S32 GCN_DEMO_PARAM;
 extern U32 SCENE_ID_MNU_START;
 extern F32 ShortbreadCookieJar;
 
+#if !RAT && !ROTU
+#define ZPLAYER (xglobals->___player_ent_dont_use_directly) // GUESSED NAME
+#endif
+
 void zMainSetPAL();
 void zMainSetNTSC();
 void zMainFirstScreen(S32 mode);

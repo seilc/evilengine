@@ -9,6 +9,7 @@
 #include "zPlayerContainer.h"
 #if !RAT && !ROTU
 #include "xPad.h"
+#include "zPlayer.h"
 #endif
 
 #include <rpworld.h>
@@ -17,9 +18,6 @@ struct xCamGroup;
 struct xCamScreen;
 struct zScene;
 class xDebugLink;
-#if !RAT && !ROTU
-struct zPlayer;
-#endif
 
 enum sceDemoEndReason
 {

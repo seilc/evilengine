@@ -11,7 +11,13 @@
 struct xSndVoiceInfo;
 
 #define ISND_MAX_VOICES (48) // GUESSED NAME
+#if RAT || ROTU
 #define ISND_STATIC_BUFFER_SIZE (840 * 1024)
+#elif IN_JUL19
+#define ISND_STATIC_BUFFER_SIZE (512 * 1024)
+#else
+#define ISND_STATIC_BUFFER_SIZE (640 * 1024)
+#endif
 
 #if RAT || ROTU
 enum xSndHandle
@@ -105,6 +111,9 @@ void iSndPause(xSndVoiceInfo* vp, U32 paused);
 void iSndSetVol(xSndVoiceInfo* vp, F32 xVolume);
 void iSndSetPitch(xSndVoiceInfo* pVoice, F32 xpitch);
 void iSndKill();
+#if IN_JUL19
+void iSndDIEDIEDIE();
+#endif
 void iSndSetExternalCallback(void*);
 void iSndDelayFrame(); // UNUSED
 void iSndSuspendCD(U32);

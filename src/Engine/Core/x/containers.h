@@ -439,7 +439,7 @@ public:
         _max_size = max_size;
         _buffer = buffer;
     }
-    void create(S32 max_size, U32 memtag) { create(max_size, xMEMNEW(memtag, 0) T[max_size]); }
+    void create(S32 max_size xMEMTAG(, U32 memtag)) { create(max_size, xMEMNEW(memtag, 0) T[max_size]); }
     S32 size() const { return _size; }
     S32 max_size() const { return _max_size; }
     bool empty() const { return _size == 0; }

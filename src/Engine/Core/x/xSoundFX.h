@@ -19,5 +19,8 @@ void xSoundFXReset(xSoundFX* ent);
 void xSoundFXUpdate(xSoundFX* pSoundFX); // UNUSED
 void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam = NULL, xBase* = NULL, U32 = 0);
 xSoundFX* xSoundFXGet(U32 soundfxID);
+#if IN_JUL19
+void xSoundFXEnvironmentalStreamSceneExit();
+#endif
 
 #endif

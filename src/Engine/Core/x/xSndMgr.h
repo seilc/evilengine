@@ -57,15 +57,13 @@ enum xSndEffect
 extern xSndEffect m_eCurrentEffect;
 extern U32 gCurrSoundMemoryUsed;
 extern U32 gHighwaterSoundMemoryUsed;
-#if RAT || ROTU
 extern U32 gNumStreamsOpened;
 extern U32 gNumStreamsClosed;
-#endif
 
 struct xIniFile;
 
-#if RAT || ROTU
 void xSndMgr_ParseINI(xIniFile* ini);
+#if RAT || ROTU
 S32 xSndMgrGetVoiceIndex(xSndHandle& xHandle);
 #endif
 xSndGroup* xSndMgr_AllocGroup(U8 nSoundAssets);
@@ -88,11 +86,12 @@ bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice);
 #if RAT || ROTU
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, S32 flags, bool virtualOnly);
 void xSndMgr_Stop(xSndVoiceInfo* pVoice, bool bFreeRef = true);
-#elif IN_JUL19
+#else
+#if IN_JUL19
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo();
-void xSndMgr_Stop(xSndVoiceInfo* pVoice);
 #else
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, U32 flags);
+#endif
 void xSndMgr_Stop(xSndVoiceInfo* pVoice);
 #endif
 void xSndMgr_Pause(xSndVoiceInfo* pVoice, bool bPaused);
@@ -139,7 +138,7 @@ F32 xSndMgrGetDampedVolume(S16 eSoundCategory);
 void xSndMgrStopSounds(xEnt* pParent); // UNUSED
 void xSndMgrPauseSounds(xEnt* pParent, bool bPaused); // UNUSED
 void xSndMgrSetVolume(xEnt* pParent, F32 fVolume); // UNUSED
-void xSndMgrStopSounds(xSndGroupHandle hActiveSound); // UNUSED
+void xSndMgrStopSounds(xSndGroupHandle hActiveSound);
 void xSndMgrPauseSounds(xSndGroupHandle hActiveSound, bool bPaused); // UNUSED
 void xSndMgrSetVolume(xSndGroupHandle hActiveSound, F32 fVolume); // UNUSED
 U32 xSndMgrGetGroupId(xSndGroupHandle hSound); // UNUSED
@@ -201,13 +200,13 @@ void xSndMgrChangeParent(xSndHandle& hSound, xEnt* pParentEnt); // UNUSED
 void xSndMgrStopChildren(xEnt* pParentEnt);
 void xSndMgrPauseChildren(xEnt* pParentEnt, bool bPaused); // UNUSED
 #if RAT || ROTU
-xSndHandle xSndMgrFadeOn(xSndGroupHandle hSoundToPlay, F32 fadeTime, S32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch); // UNUSED
+xSndHandle xSndMgrFadeOn(xSndGroupHandle hSoundToPlay, F32 fadeTime, S32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch);
 void xSndMgrFade(xSndHandle& hSound, F32 fadeTime, F32 startVolume, F32 destVolume);
 void xSndMgrFade(xSndHandle& hSound, F32 fadeTime, F32 destVolume);
 #else
 xSndHandle xSndMgrFadeOn(xSndGroupHandle hSoundToPlay, F32 fadeTime, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch);
 #endif
-void xSndMgrFadeOff(xSndHandle& hSound, F32 fadeTime); // UNUSED
+void xSndMgrFadeOff(xSndHandle& hSound, F32 fadeTime);
 void xSndMgrDebugRender();
 void xSndMgrDebugRenderWorld();
 void xSndMgr_SetPaused(S16 whichCat, bool bPause);
@@ -252,6 +251,14 @@ inline bool xSndMgrIsStream(xSndGroupHandle hSound)
     }
     return ip->isStreamed();
 }
+
+#if IN_JUL19
+inline F32 xSndMgrGetOuterRadius(xSndGroupHandle hSound)
+{
+    if (hSound == ISND_INVALID_SND_GROUP_HANDLE) return 0.0f;
+    return xSndMgr_GetGroup(hSound)->header.uPriority; // BUG: reads the priority
+}
+#endif
 
 template <S32 SIZE>
 class sound_queue

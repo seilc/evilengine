@@ -277,6 +277,9 @@ inline void xDebugAddTweak(const char*, const S32*, S32, S32, const tweak_callba
 inline void xDebugAddTweak(const char*, const U32*, U32, U32, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const U8*, U8, U8, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const F32*, F32, F32, const tweak_callback*, void*, U32) {}
+#if !RAT && !ROTU
+inline void xDebugAddTweak(const char*, const bool*, const tweak_callback*, void*, U32) {}
+#endif
 inline void xDebugAddBranchTweak(const char*, const tweak_callback*, void*, U32 = 0x2) {}
 
 inline void xDebugRemoveTweak(const char*) {}
@@ -289,7 +292,12 @@ inline void xDebugSelectTweak(const char*) {}
 #define xTWEAK_SELECT(name, v, labels, values, labels_size, cb, context, flags)
 #define xTWEAK_FLAG(name, v, mask, cb, context, flags)
 #define xTWEAK_BRANCH(name, cb, context, flags)
-#define xTWEAK_BOOL(name, v, cb, context, flags)
+#if RAT || ROTU
+#define xTWEAK_BOOL(name, v, cb, context, flags) // GUESSED NAME
+#else
+#define xTWEAK_BOOL(name, v, cb, context, flags) xDebugAddTweak(name, v, cb, context, flags) // GUESSED NAME
+#endif
+// GUESSED NAMES
 #define xTWEAK_VEC3(name, v, cb, context, flags)
 #define xTWEAK_COLOR(name, v, cb, context, flags)
 #define xTWEAK_MESSAGE(name, message, cb, context, flags)
