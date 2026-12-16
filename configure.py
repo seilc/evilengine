@@ -1104,7 +1104,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCam.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zCam2Player.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCameraCurve.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCameraFly.cpp", sym="on" if GAME == "RAT" else None),
+            GameObject(Matching, "Engine/Game/zCameraFly.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zCameraRBand.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zCameraTweak.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCamMarker.cpp", sym="on" if GAME == "RAT" else None),
