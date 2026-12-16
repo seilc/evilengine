@@ -7,6 +7,7 @@
 struct zScene;
 
 // zNPCAssetRATS::flags
+// GUESSED NAMES
 #define k_ZNPCASSETRATS_SPAWN_AT_START 0x1
 #define k_ZNPCASSETRATS_NO_UPDATE_DISTANCE 0x2
 
@@ -29,6 +30,7 @@ bool zNPCAsset_IsNPC(const xDynAsset& asset);
 #if !RAT
 struct zNPCAsset : xDynAsset
 {
+    // GUESSED NAMES
     xEntAsset ent_asset;
     U32 navigation_mesh_id;
     U32 npcFlags;

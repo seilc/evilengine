@@ -40,6 +40,7 @@ struct DynNPCInfo
     U32 hash_npcAssetType;
 };
 
+// GUESSED NAME
 #define _NPC_VALIDATOR(line, name, namestr, T)                                                    \
 static S32 Valid##name(const xDynAsset* dynAsset, U32 dynAssetSize)                               \
 {                                                                                                 \
@@ -49,6 +50,7 @@ static S32 Valid##name(const xDynAsset* dynAsset, U32 dynAssetSize)             
     return dynAsset->version == T::VERSION;                                                       \
 }
 
+// GUESSED NAMES
 #define NPC_VALIDATOR(name, T) _NPC_VALIDATOR(__LINE__, name, #name, T)
 #define NPC_VALIDATOR_L(line, name, T) _NPC_VALIDATOR(line, name, #name, T)
 

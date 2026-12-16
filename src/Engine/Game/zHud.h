@@ -35,7 +35,7 @@ public:
 
 #if ROTU
 protected:
-    char text[256];
+    char text[256]; // GUESSED NAME
 #endif
 };
 

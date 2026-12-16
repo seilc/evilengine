@@ -22,7 +22,7 @@ struct TGrubConfig
 };
 #endif
 
-#define TGRUB_MAX_PROJECTILES 40
+#define TGRUB_MAX_PROJECTILES 40 // GUESSED NAME
 
 class zNPCProjectileTrackingGrub
     : public zNPCProjectileBase<zNPCProjectileTrackingGrub, eProjectileTrackingGrub, TGRUB_MAX_PROJECTILES>

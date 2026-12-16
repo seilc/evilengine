@@ -7,6 +7,7 @@ struct substr;
 struct xSerial;
 
 // zVarEntry::entry
+// GUESSED NAMES
 enum
 {
     eVarEntrySndMode,
@@ -44,6 +45,7 @@ enum
     eVarEntryIsSceneCompleted,
     eVarEntryShowHints,
 #if ROTU
+    // GUESSED NAMES
     eVarEntryUpgradeMrIHealth,
     eVarEntryUpgradeMrINuke,
     eVarEntryUpgradeMrIMelee,
@@ -62,8 +64,9 @@ enum
     eVarEntryIsHelperGuard,
     eVarEntryIsPAL,
 #endif
-    eVarEntryVibrationOnP2,
+    eVarEntryVibrationOnP2, // GUESSED NAME
 #if ROTU
+    // GUESSED NAMES
     eVarEntryShouldShowBonus,
     eVarEntryIsLanguageUS,
     eVarEntryIsLanguageUK,
@@ -75,7 +78,7 @@ enum
     eVarEntryIsLanguageIT,
     eVarEntryIsLanguageFR,
 #endif
-    eVarEntryCount
+    eVarEntryCount // GUESSED NAME
 };
 
 struct zVarEntry

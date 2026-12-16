@@ -79,6 +79,7 @@ struct zJump
     virtual void Init(zPlayer* p, const char* n) = 0;
     virtual bool JumpCheck() const = 0;
 
+    // GUESSED NAMES
     zPlayer* player;
     const char* name;
     bool camera_track;
@@ -87,7 +88,7 @@ struct zJump
     F32 blurFadeInTime;
     F32 blurFadeOutTime;
 
-    void InitBlur(); // UNUSED
+    void InitBlur(); // UNUSED, GUESSED NAME
     void StartBlur();
     void StopBlur();
     bool GetCameraTrack() const;
@@ -95,6 +96,7 @@ struct zJump
 
 struct zPlayerJump : zJump
 {
+    // GUESSED NAMES, except time, y
     xVec3 direction;
     xVec3 gravity_velocity;
     F32 time;
@@ -124,6 +126,7 @@ struct zPlayerJump : zJump
 
 struct zHelperAIJump : zJump
 {
+    // GUESSED NAMES
     F32 height;
     F32 gravity;
     F32 velocity;
@@ -648,9 +651,9 @@ struct zPlayer : zEnt
 
     xVec3 trigLastFramePos;
 #if ROTU
-    zHud::HealthMeter* pHealthMeter;
-    zHud::SuperMoveVials* pSuperMoveVials;
-    zHud::ExperiencePointMeter* pExperiencePointMeter;
+    zHud::HealthMeter* pHealthMeter; // GUESSED NAME
+    zHud::SuperMoveVials* pSuperMoveVials; // GUESSED NAME
+    zHud::ExperiencePointMeter* pExperiencePointMeter; // GUESSED NAME
 #endif
     xScene* sc;
     xMat4x3 lastmat;
@@ -672,7 +675,7 @@ struct zPlayer : zEnt
 protected:
     zPad* pad;
 #if ROTU
-    S32 teeter;
+    S32 teeter; // GUESSED NAME
 #endif
     F32 slipFadeTimer;
     S32 slide;
@@ -684,16 +687,16 @@ protected:
     zPlayerCheckPoint checkPoint;
     bool cheatMode;
 #if ROTU
-    zMeshPosition validMeshPos;
-    zMeshPosition currentMeshPos;
-    zMeshCircle meshCircle;
+    zMeshPosition validMeshPos; // GUESSED NAME
+    zMeshPosition currentMeshPos; // GUESSED NAME
+    zMeshCircle meshCircle; // GUESSED NAME
 #endif
     zPlayerInput playerInput;
 #if ROTU
     U8 unk2D4[0xC];
-    zHelperAI helperAI;
-    F32 visuallyIdentifyTimer;
-    xDecalSimple visuallyIdentifyDecal;
+    zHelperAI helperAI; // GUESSED NAME
+    F32 visuallyIdentifyTimer; // GUESSED NAME
+    xDecalSimple visuallyIdentifyDecal; // GUESSED NAME
 #endif
     xVec3 lastDeltaPos;
     F32 update_dt;
@@ -724,7 +727,7 @@ protected:
     F32 fallingTime;
     F32 idleAnimationTimer;
 #if ROTU
-    F32 noStandFloorTimer;
+    F32 noStandFloorTimer; // GUESSED NAME
 #endif
     U32 lorezModelID;
     xModelInstance* lorezModel;

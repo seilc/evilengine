@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_GOO_INSTANCES 24
+#define MAX_GOO_INSTANCES 24 // GUESSED NAME
 
 enum zFXGooState
 {

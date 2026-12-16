@@ -29,6 +29,7 @@ public:
         bool contextMove : 1;
         bool otherMove : 1;
 #if ROTU
+        // GUESSED NAMES
         bool interact : 1;
         bool bothTriggers : 1;
         bool leftTrigger : 1;
@@ -68,12 +69,14 @@ public:
 
 private:
 #if ROTU
+    // GUESSED NAMES
     void (zPlayerInput::*mUpdateFunc)(F32 dt);
     bool mHumanControl;
     U8 mReserved;
 #endif
     zPad* mPad;
 #if ROTU
+    // GUESSED NAMES
     zPad mHelperAIPad;
     zHelperAI* mHelperAI;
 #endif

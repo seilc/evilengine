@@ -8,7 +8,7 @@
 #include <new>
 
 struct xMemPool;
-typedef void(*xMemPoolInitCallback)(xMemPool*, void*);
+typedef void(*xMemPoolInitCallback)(xMemPool*, void*); // GUESSED NAME
 
 struct xMemPool
 {
@@ -154,6 +154,7 @@ enum { XMEM_MAX_HEAPS = 3 };
 enum { XMEM_MAX_HEAPS = 2 };
 #endif
 
+// GUESSED NAMES
 typedef void(*xMemFreeFunc)(void*);
 typedef void(*xMemBaseNotifyFunc)();
 
@@ -211,7 +212,7 @@ struct xMemBlock
 #endif
 };
 
-#define XMEM_MAX_OPP_HEAPS 2
+#define XMEM_MAX_OPP_HEAPS 2 // GUESSED NAME
 
 struct xMemHeap
 {
@@ -238,45 +239,47 @@ extern U32 scratch_mem_used;
 #endif
 
 #if (DEBUG || RELEASE) && (RAT || ROTU)
-#define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size), (tag))
+#define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size), (tag)) // GUESSED NAME
 #else
-#define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size))
+#define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size)) // GUESSED NAME
 #endif
 
 #if DEBUG
 #if RAT || ROTU
-#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag), (assetID), __FILE__, __FUNCTION__, (line))
+#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag), (assetID), __FILE__, __FUNCTION__, (line)) // GUESSED NAME
 #else
 #define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), 0, (assetID), __FILE__, __FUNCTION__, (line))
 #endif
 #elif RELEASE
 #if RAT || ROTU
-#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag))
+#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), (tag)) // GUESSED NAME
 #else
 #define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align), 0)
 #endif
 #else
-#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align))
+#define xMEMALLOC_L(size, align, tag, assetID, line) xMemAlloc(gActiveHeap, (size), (align)) // GUESSED NAME
 #endif
 
-#define xMEMALLOC(size, align, tag, assetID) xMEMALLOC_L(size, align, tag, assetID, __LINE__)
+#define xMEMALLOC(size, align, tag, assetID) xMEMALLOC_L(size, align, tag, assetID, __LINE__) // GUESSED NAME
 
 #if DEBUG
-#define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt), (assetID), __FILE__, __FUNCTION__, (line))
+#define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt), (assetID), __FILE__, __FUNCTION__, (line)) // GUESSED NAME
 #elif IN_JUL19
 #define xMEMPUSHTEMP_L(amt, assetID, line) iMemPushTemp((amt))
 #else
-#define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt))
+#define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt)) // GUESSED NAME
 #endif
 
-#define xMEMPUSHTEMP(amt, assetID) xMEMPUSHTEMP_L(amt, assetID, __LINE__)
+#define xMEMPUSHTEMP(amt, assetID) xMEMPUSHTEMP_L(amt, assetID, __LINE__) // GUESSED NAME
 
-#define xMEMPOPTEMP(pointer) iMemPopTemp((pointer))
+#define xMEMPOPTEMP(pointer) iMemPopTemp((pointer)) // GUESSED NAME
 
 #if DEBUG || RELEASE
+// GUESSED NAMES
 #define xMEMMGR_PUSH_TAG(tag) xMemMgrGenericMallocPushTag((tag))
 #define xMEMMGR_POP_TAG() xMemMgrGenericMallocPopTag()
 #else
+// GUESSED NAMES
 #define xMEMMGR_PUSH_TAG(tag)
 #define xMEMMGR_POP_TAG()
 #endif

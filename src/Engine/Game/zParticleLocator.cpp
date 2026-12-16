@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_POPPERS 8
 #define MAX_POPPER_ATOMICS 4
 
@@ -111,6 +112,7 @@ namespace {
         };
     };
 
+    // GUESSED NAMES
     typedef void (*update_attach_callback)(zParticleLocator::activity_data&, F32);
     typedef void (*get_offset_callback)(xVec3&, volume_data&);
     typedef bool (*setup_callback)(zParticleLocator::activity_data&, const zParticleAsset&);
@@ -710,6 +712,7 @@ void zParticleLocator::get_center(xVec3& center) const
         break;
     }
 }
+// GUESSED NAME
 #define SPHERE_SET(s, pos, radius)              \
 do {                                            \
     xVec3Copy(&(s).center, &(pos));             \

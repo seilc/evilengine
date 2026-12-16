@@ -47,8 +47,9 @@ enum zCommonPlayerUpgradeLevel
     ezCommonPlayerUpgradeLevel_Count
 };
 
-enum ezCommonPlayerRumbleType
+enum ezCommonPlayerRumbleType // GUESSED NAME
 {
+    // GUESSED NAMES, except ezCommonPlayerRumbleType_Count
     ezCommonPlayerRumbleType_Small,
     ezCommonPlayerRumbleType_Medium,
     ezCommonPlayerRumbleType_Large,
@@ -231,7 +232,7 @@ struct zCommonPlayer : zPlayer
     F32 stickFlickUnit[2];
     LedgeGrabParams ledge;
 #if ROTU
-    F32 walkOnTimer;
+    F32 walkOnTimer; // GUESSED NAME
 #endif
 
 protected:
@@ -241,7 +242,7 @@ protected:
 public:
 #if ROTU
     zPlayerJump normal_jump;
-    zHelperAIJump helper_ai_jump;
+    zHelperAIJump helper_ai_jump; // GUESSED NAME
 #endif
     S32 surfaceDamage;
     zHitSource surfaceSource;
@@ -268,7 +269,7 @@ protected:
     FootLockInfo leftFoot;
     FootLockInfo rightFoot;
 #if ROTU
-    S32 splashType;
+    S32 splashType; // GUESSED NAME
 #endif
 
 public:
@@ -284,7 +285,7 @@ public:
     F32 hitTimer;
     S32 hitJuggleCount;
 #if ROTU
-    F32 respawnTimer;
+    F32 respawnTimer; // GUESSED NAME
 #endif
 
 private:
@@ -326,9 +327,9 @@ private:
     F32 maxVelmag;
     F32 leanLerp;
 #if ROTU
-    F32 helperAIMoveSpeedNormal[6];
-    F32 helperAIMoveSpeedJump[6];
-    F32 helperAIMoveSpeedSwim[6];
+    F32 helperAIMoveSpeedNormal[6]; // GUESSED NAME
+    F32 helperAIMoveSpeedJump[6]; // GUESSED NAME
+    F32 helperAIMoveSpeedSwim[6]; // GUESSED NAME
 #endif
     F32 moveSpeedNormal[6];
     F32 moveSpeedJump[6];

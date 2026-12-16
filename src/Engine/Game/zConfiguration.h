@@ -20,7 +20,7 @@ typedef enum _PLAYER_ENUM
     FROZONE,
 #endif
     PLAYER_COUNT
-} PLAYER_ENUM;
+} PLAYER_ENUM; // GUESSED NAME
 
 void zConfigSwitchPlayers(U32 sceneID);
 #if ROTU

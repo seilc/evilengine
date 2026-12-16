@@ -8,7 +8,7 @@
 
 #include "decomp.h"
 
-#define MAX_DEPTH ((U32)10)
+#define MAX_DEPTH ((U32)10) // GUESSED NAME
 
 #if RAT
 const S32 NURBS_DRAW_MAX = 256;

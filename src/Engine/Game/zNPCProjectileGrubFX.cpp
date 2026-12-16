@@ -19,6 +19,7 @@
 #include "xSpacePartitionTree.h"
 #endif
 
+// GUESSED NAMES
 #define MAX_HIT_EXPLOSIONS 20
 #define MAX_BIG_HIT_EXPLOSIONS 2
 

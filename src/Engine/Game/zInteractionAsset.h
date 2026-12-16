@@ -27,7 +27,7 @@ struct zSwitchLeverAsset : zTriggerInteractionAsset
 
 #else
 // zLiftAsset::liftFlags
-#define k_ZLIFT_TILT 0x1
+#define k_ZLIFT_TILT 0x1 // GUESSED NAME
 
 struct zLiftAsset : zInteractionAsset
 {
@@ -43,6 +43,7 @@ struct zLiftAsset : zInteractionAsset
 
 struct zIceBridgeAsset : zInteractionAsset
 {
+    // GUESSED NAMES
     U32 pathID;
     U32 bridgeObject;
     U32 standPointer;

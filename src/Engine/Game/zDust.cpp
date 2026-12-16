@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define RING_CHAINS 2
 #define MAX_RING_SEGMENTS 8
 #define MAX_DIRT_ROWS 10

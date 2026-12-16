@@ -147,7 +147,7 @@ public:
 class zNPCBaseIN2 : public xEnt
 {
 protected:
-    zNPCInstance* inst;
+    zNPCInstance* inst; // GUESSED NAME
 
 public:
     virtual void change_instance(zNPCInstance* new_inst)

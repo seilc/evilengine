@@ -497,6 +497,7 @@ bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSphereToP
     return false;
 }
 #else
+// GUESSED NAME
 #define RETURN_VERTEX_TEST(n, test)                                                               \
     xVec3 sphere_to_vertex;                                                                       \
     xVec3Sub(sphere_to_vertex, edges[(n)].segment.start, sphere.start);                           \
@@ -505,6 +506,7 @@ bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSphereToP
     results.contact = edges[(n)].segment.start;                                                   \
     return (test)((n), closest_dist_squ, surface, edges, num_edges, sphere, results)
 
+// GUESSED NAME
 #define UPDATE_CLOSEST_VERTEX(n)                                                                  \
     xVec3 sphere_to_vert;                                                                         \
     xVec3Sub(sphere_to_vert, edges[(n)].segment.start, sphere.start);                             \

@@ -172,6 +172,7 @@ public:
     virtual void DebugRender(zNPCBase*);
 };
 
+// GUESSED NAMES
 enum eInstaKillState
 {
     eInstaKillState_Patrol

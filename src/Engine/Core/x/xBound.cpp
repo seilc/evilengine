@@ -12,7 +12,7 @@ extern S32 xent_nqcrejects;
 #endif
 
 #if RAT
-#define NUM_SEPERATION_AXES 13
+#define NUM_SEPERATION_AXES 13 // GUESSED NAME
 #endif
 
 // UNUSED: needed to match (speculative code)

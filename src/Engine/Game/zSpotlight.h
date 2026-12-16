@@ -57,12 +57,13 @@ struct zSpotlightAsset : xDynAsset
 };
 
 // zSpotlight::flags
+// GUESSED NAMES
 #define k_ZSPOTLIGHT_INSIDE_PLAYER 0x2
 #define k_ZSPOTLIGHT_INSIDE_MRI 0x8
 #if !RAT
-#define k_ZSPOTLIGHT_INSIDE_FROZONE 0x10
+#define k_ZSPOTLIGHT_INSIDE_FROZONE 0x10 // GUESSED NAME
 #endif
-#define k_ZSPOTLIGHT_CULLED 0x100
+#define k_ZSPOTLIGHT_CULLED 0x100 // GUESSED NAME
 
 struct zSpotlight : xBase
 {

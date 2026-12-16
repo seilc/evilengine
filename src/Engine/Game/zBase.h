@@ -202,7 +202,7 @@ enum en_ZBASETYPE
     eBaseTypeNPCGate,
     eBaseTypePourStream,
 #else
-    eBaseTypeBossBrain,
+    eBaseTypeBossBrain, // GUESSED NAME
 #endif
     eBaseTypeCount
 };

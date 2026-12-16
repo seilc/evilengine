@@ -15,7 +15,7 @@
 #include "zFXScreenCrack.h"
 #endif
 
-#define MAX_SHOCKWAVES 6
+#define MAX_SHOCKWAVES 6 // GUESSED NAME
 
 U32 gFXSurfaceFlags = 0;
 

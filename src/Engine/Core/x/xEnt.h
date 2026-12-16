@@ -48,10 +48,12 @@ struct xEntFrame
     }
 };
 
+// GUESSED NAMES
 typedef void(*xEntCollisPostCallback)(xEnt*, xScene*, F32, xEntCollis*);
 typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*);
 
 // xEntFrame::mode
+// GUESSED NAMES, except k_XENT_SET_ROT
 #define k_XENT_SET_POS (1 << 0)
 #define k_XENT_SET_DPOS (1 << 1)
 #define k_XENT_SET_VEL (1 << 2)
@@ -62,24 +64,27 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_LOCAL_DPOS (1 << 11)
 
 // xEnt::flags
+// GUESSED NAMES
 #define k_XENT_IS_VISIBLE ((U8)(1 << 0))
 #define k_XENT_IS_STACKED ((U8)(1 << 1))
 #define k_XENT_IS_VISIBILITY_CULLED ((U8)(1 << 2))
 #if RAT
+// GUESSED NAMES
 #define k_XENT_NO_SHADOW ((U8)(1 << 5))
 #define k_XENT_IS_OBSTACLE ((U8)(1 << 6))
 #else
-#define k_XENT_NO_SHADOW ((U8)(1 << 6))
+#define k_XENT_NO_SHADOW ((U8)(1 << 6)) // GUESSED NAME
 #endif
-#define k_XENT_IS_HIDDEN ((U8)(1 << 7))
+#define k_XENT_IS_HIDDEN ((U8)(1 << 7)) // GUESSED NAME
 
 // xEnt::pflags
 #define k_XENT_IS_MOVING ((U8)(1 << 0))
 #define k_XENT_HAS_VELOCITY ((U8)(1 << 1))
 #define k_XENT_HAS_GRAVITY ((U8)(1 << 2))
-#define k_XENT_HAS_DRAG ((U8)(1 << 3))
+#define k_XENT_HAS_DRAG ((U8)(1 << 3)) // GUESSED NAME
 
 // xEnt::collType, chkby, penby; xEntCollis::chk, pen
+// GUESSED NAMES, except k_XENT_COLLTYPE_TRIG
 #define k_XENT_COLLTYPE_NONE ((U8)0)
 #define k_XENT_COLLTYPE_TRIG ((U8)(1 << (0)))
 #define k_XENT_COLLTYPE_STAT ((U8)(1 << (1)))
@@ -91,6 +96,7 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_COLLTYPE_UNK_0x80 ((U8)(1 << (7)))
 
 // xEnt::collLev
+// GUESSED NAMES
 #define k_XENT_COLLLEV_FASTEST 0
 #define k_XENT_COLLLEV_AABB 1
 #define k_XENT_COLLLEV_SPH 2
@@ -99,6 +105,7 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_COLLLEV_MODEL 5
 
 // xEnt::moreFlags
+// GUESSED NAMES, except k_MORE_FLAGS_ANIM_COLL
 #define k_MORE_FLAGS_MODEL_COLL ((U8)1<<1)
 #define k_MORE_FLAGS_COLL_OFF ((U8)1<<2)
 #define k_MORE_FLAGS_THROWABLE ((U8)1<<3)
@@ -154,6 +161,7 @@ struct xEntShadow
     S32 flg_shadowUnused : 29;
 };
 
+// GUESSED NAMES
 typedef void(*xEntVisUpdateCallback)(xEnt*);
 typedef void(*xEntUpdateCallback)(xEnt*, xScene*, F32);
 typedef void(*xEntBoundUpdateCallback)(xEnt*, xVec3*);
@@ -217,7 +225,7 @@ struct xEntOpacity
     U32 oldPipeFlags;
 };
 
-typedef xEnt*(*xEntCollCheckCallback)(xEnt*, xScene*, void*);
+typedef xEnt*(*xEntCollCheckCallback)(xEnt*, xScene*, void*); // GUESSED NAME
 
 void xEntSceneInit();
 void xEntSceneExit();

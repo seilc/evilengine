@@ -80,7 +80,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_COLLISION_DEPTH 8
+#define MAX_COLLISION_DEPTH 8 // GUESSED NAME
 
 #if ROTU
 S32 zPlayer::galleryPickupPoints;

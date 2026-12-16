@@ -80,7 +80,7 @@ enum ezIncidentalState
     ezINCIDENTALSTATE_Total
 };
 
-#define k_MAX_INCIDENTALS 1
+#define k_MAX_INCIDENTALS 1 // GUESSED NAME
 
 struct zNPCMgrIncidental
 {

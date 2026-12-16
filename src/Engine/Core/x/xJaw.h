@@ -8,6 +8,7 @@ enum xJawSpeaker
 #if RAT
     exJawSpeaker_Remy,
 #else
+    // GUESSED NAMES
     exJawSpeaker_MrIncredible,
     exJawSpeaker_Frozone,
     exJawSpeaker_Other,

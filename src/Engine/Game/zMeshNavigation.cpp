@@ -21,7 +21,7 @@
 #include "xSpacePartitionTree.h"
 #endif
 
-#define MAX_COLLISION_DEPTH 8
+#define MAX_COLLISION_DEPTH 8 // GUESSED NAME
 
 namespace
 {

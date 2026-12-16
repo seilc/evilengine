@@ -67,7 +67,7 @@ struct BrainTableEntry
     U32 id;
 };
 
-typedef xAnimTable*(*AnimTableConstructor)();
+typedef xAnimTable*(*AnimTableConstructor)(); // GUESSED NAME
 
 #if RAT
 struct AnimTableList
@@ -634,7 +634,7 @@ static void* FindAssetCB(U32 ID, char*)
     U32 size;
     return xSTFindAsset(ID, &size);
 }
-#define MAX_ANIMATION_IDS 256
+#define MAX_ANIMATION_IDS 256 // GUESSED NAME
 static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
 {
     U32 i, j, debugNum = 0;

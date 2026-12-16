@@ -71,7 +71,7 @@ enum zHitSource
     zHS_ENEMY_DAMAGE,
     zHS_ENEMY_FLYBACK,
 #if ROTU
-    zHS_FREEZE,
+    zHS_FREEZE, // GUESSED NAME
 #endif
     zHS_COUNT,
     zHS_FORCE_INT = -1

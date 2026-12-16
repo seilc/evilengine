@@ -54,6 +54,7 @@ enum eNPCType
     eNPCType_AnimViewer,
     eNPCType_InstaKill,
 #else
+    // GUESSED NAMES
     eNPCType_Common = 0,
     eNPCType_Humanoid,
     eNPCType_Rat,
@@ -114,7 +115,7 @@ struct zNPCTypeInfo
     void(*scene_enter)();
     void(*setup)();
     void(*reset)();
-    void(*scene_exit)();
+    void(*scene_exit)(); // GUESSED NAME
 };
 
 const zNPCTypeInfo* zNPCTypesGetInfo();
