@@ -78,6 +78,8 @@ struct xNearFloorPoly
     xModelInstance* mptr;
 };
 
+extern xScene* g_xSceneCur;
+
 #if RAT || ROTU
 void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16 numDyns, U16 numNpcs);
 #else

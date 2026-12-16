@@ -12,21 +12,29 @@
 #include "xModel.h"
 #include "xOutputMgr.h"
 #include "xPad.h"
-#include "xSpacePartitionTree.h"
 #include "xSurface.h"
-#include "xTriggerAsset.h"
-#include "xstransvc.h"
 #include "zBase.h"
-#include "zDestructible.h"
 #include "zGrid.h"
 #include "zSurface.h"
+#if RAT || ROTU
+#include "xSpacePartitionTree.h"
+#include "xTriggerAsset.h"
+#include "xstransvc.h"
+#include "zDestructible.h"
+#endif
 
 #include "decomp.h"
 
 #include <rpcollis.h>
 #include <string.h>
 
+xScene* g_xSceneCur;
+
+#if RAT || ROTU
 void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16 numDyns, U16 numNpcs)
+#else
+void xSceneInit(xScene* sc, U16 numTrigs, U16 numStats, U16 numDyns, U16 numNpcs)
+#endif
 {
     xASSERT_L(40, sc);
 
@@ -36,9 +44,11 @@ void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16
     sc->trigs = (xEnt**)xMEMALLOC_L((U32)numTrigs * sizeof(xEnt*), 0, eMemMgrTag_Trigger, 0, 46);
     xASSERT_L(47, sc->trigs);
 
+#if RAT || ROTU
     sc->numSpecialTriggersAllocd = numSpecialTrigs;
     sc->specialTriggers = (xEnt**)xMEMALLOC_L((U32)numSpecialTrigs * sizeof(xEnt*), 0, eMemMgrTag_Trigger, 0, 50);
     xASSERT_L(51, sc->specialTriggers);
+#endif
 
     sc->numStatsAllocd = numStats;
     sc->stats = (xEnt**)xMEMALLOC_L((U32)numStats * sizeof(xEnt*), 0, eMemMgrTag_Scene, 0, 54);
@@ -52,13 +62,19 @@ void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16
     sc->npcs = (xEnt**)xMEMALLOC_L((U32)numNpcs * sizeof(xEnt*), 0, eMemMgrTag_Enemy, 0, 62);
     xASSERT_L(63, sc->npcs);
 
+#if RAT || ROTU
     sc->numEntsAllocd = numTrigs + numSpecialTrigs + numStats + numDyns + numNpcs;
+#else
+    sc->numEntsAllocd = numTrigs + numStats + numDyns + numNpcs;
+#endif
     sc->numActEnts = 0;
     sc->actEnts = (xEnt**)xMEMALLOC_L(sc->numEntsAllocd * sizeof(xEnt*), 0, eMemMgrTag_Scene, 0, 77);
     xASSERT_L(78, sc->actEnts);
 
     sc->numTrigs = 0;
+#if RAT || ROTU
     sc->numSpecialTriggers = 0;
+#endif
     sc->numStats = 0;
     sc->numDyns = 0;
     sc->numNpcs = 0;
@@ -75,8 +91,13 @@ void xSceneInit(xScene* sc, U16 numTrigs, U16 numSpecialTrigs, U16 numStats, U16
 #endif
 
     xModelPoolInit(49, 64);
+#if RAT || ROTU
     xModelPoolInit(150, 8);
     xModelPoolInit(1000, 1);
+#else
+    xModelPoolInit(74, 8);
+    xModelPoolInit(384, 1);
+#endif
 }
 
 void xSceneExit(xScene* sc)
@@ -107,6 +128,7 @@ void xSceneAddEnt(xScene* sc, xEnt* ent)
     xASSERT_L(177, sc);
     xASSERT_L(178, ent);
 
+#if RAT || ROTU
     switch (ent->collType) {
     case k_XENT_COLLTYPE_TRIG:
         xASSERT_L(184, sc->numTrigs < sc->numTrigsAllocd);
@@ -142,6 +164,17 @@ void xSceneAddEnt(xScene* sc, xEnt* ent)
     default:
         xFAIL_MSG_L(225, "unrecognized entity type!");
     }
+#else
+    if (ent->collType == k_XENT_COLLTYPE_TRIG) {
+        sc->trigs[sc->numTrigs++] = ent;
+    } else if (ent->collType == k_XENT_COLLTYPE_STAT) {
+        sc->stats[sc->numStats++] = ent;
+    } else if (ent->collType == k_XENT_COLLTYPE_DYN) {
+        sc->dyns[sc->numDyns++] = ent;
+    } else if (ent->collType == k_XENT_COLLTYPE_NPC) {
+        sc->npcs[sc->numNpcs++] = ent;
+    }
+#endif
 
     xASSERT_ONCE_L(230, ent->baseType != eBaseTypeUnknown);
     xASSERT_ONCE_L(231, ent->baseFlags & k_XBASE_IS_ENTITY);
@@ -562,7 +595,11 @@ void xRayHitsEntFlags(xScene*, xRay3* r, xCollis* coll, xQCData* qcr, xEnt* ent,
 }
 
 namespace {
+#if RAT || ROTU
     struct cbRayHitsEnt
+#else
+    struct cb_ray_hits_ent
+#endif
     {
         const xRay3* ray;
         xCollis* coll;
@@ -570,7 +607,11 @@ namespace {
         U8 collType;
         S32 hitCalc;
 
+#if RAT || ROTU
         cbRayHitsEnt(const xRay3& ray, xCollis& coll, U8 chkby, U8 collType) : ray(&ray), coll(&coll), chkby(chkby), collType(collType), hitCalc(coll.flags & ~k_HIT_IT)
+#else
+        cb_ray_hits_ent(const xRay3& ray, xCollis& coll, U8 chkby, U8 collType) : ray(&ray), coll(&coll), chkby(chkby), collType(collType), hitCalc(coll.flags & ~k_HIT_IT)
+#endif
         {
         }
         bool operator()(xEnt& ent)
@@ -581,7 +622,14 @@ namespace {
             if (!(ent.collType & collType)) {
                 return true;
             }
+#if RAT || ROTU
             if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
+#else
+            if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent)) {
+#endif
+#if IN_JUL19
+                return true;
+#else
                 if (ent.model && ent.model->Surf) {
                     zSurfaceProps* prop = (zSurfaceProps*)ent.model->Surf->moprops;
 
@@ -595,6 +643,7 @@ namespace {
                 } else {
                     return true;
                 }
+#endif
             }
 
             xCollis tempColl;
@@ -604,13 +653,18 @@ namespace {
                 return true;
             }
 
+#if RAT || ROTU
             if (tempColl.dist > coll->dist && !(tempColl.flags & 0x10) && ent.collLev == k_XENT_COLLLEV_MODEL) {
+#else
+            if (tempColl.dist > coll->dist) {
+#endif
                 return true;
             }
 
             xModelInstance* collModel = ent.collModel ? ent.collModel : ent.model;
 
             if (ent.collLev == k_XENT_COLLLEV_MODEL) {
+#if RAT || ROTU
                 if (xModelIsPreinstanced(collModel)) {
                     xASSERT_DESIGN_L(1201, !xModelIsPreinstanced(collModel),
                                      "cbRayHitsEnt: Entity is using pre-instanced model: %s", xSTAssetNameOrID(ent.id));
@@ -619,6 +673,10 @@ namespace {
 
                 tempColl.flags = hitCalc;
                 xRayHitsModel(ray, collModel, &tempColl);
+#else
+                tempColl.flags = hitCalc;
+                xRayHitsModel(ray, ent.model, &tempColl);
+#endif
                 if (!(tempColl.flags & k_HIT_IT)) {
                     return true;
                 }
@@ -630,7 +688,11 @@ namespace {
             memcpy(coll, &tempColl, sizeof(xCollis));
             coll->oid = ent.id;
             coll->optr = &ent;
+#if RAT || ROTU
             coll->mptr = collModel;
+#else
+            coll->mptr = ent.model;
+#endif
 
             return true;
         }
@@ -658,7 +720,11 @@ namespace {
                 return true;
             }
 
+#if RAT || ROTU
             if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent) && !zDestructibleGetFromEntity(&ent)) {
+#else
+            if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent)) {
+#endif
                 return true;
             }
 
@@ -711,7 +777,11 @@ void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk
 
     coll->dist = HUGE;
     coll->flags = coll->flags & ~k_HIT_IT | k_HIT_CALC_DIST;
+#if RAT || ROTU
     cbRayHitsEnt cb(*r, *coll, collType, chk);
+#else
+    cb_ray_hits_ent cb(*r, *coll, collType, chk);
+#endif
 
     xBound bound;
     bound.type = k_XBOUNDTYPE_BOX;
@@ -870,6 +940,7 @@ static RpCollisionTriangle* nearestFloorCB(RpIntersection*, RpCollisionTriangle*
     xVec3 xformVert[4], xformNorm;
     U32 potentialOID;
     S32 i;
+    F32 pdx[3], pdz[3];
     F32 numer, denom, t, testdist2, neardx, neardz, nearmag;
 
     if (sUseJSP) {
@@ -897,6 +968,28 @@ static RpCollisionTriangle* nearestFloorCB(RpIntersection*, RpCollisionTriangle*
     if (xformNorm.y < nfpoly->floorDot) {
         return collTriangle;
     }
+
+#if !RAT && !ROTU
+    for (i = 0; i < 3; i++) {
+        pdx[i] = nfpoly->center.x - xformVert[i].x;
+        pdz[i] = nfpoly->center.z - xformVert[i].z;
+    }
+
+    F32 cross0 = pdx[0] * pdz[1] - pdz[0] * pdx[1],
+        cross1 = pdx[1] * pdz[2] - pdz[1] * pdx[2],
+        cross2 = pdx[2] * pdz[0] - pdz[2] * pdx[0];
+
+    if ((cross0 >= 0.0f && cross1 >= 0.0f && cross2 >= 0.0f) || (cross0 <= 0.0f && cross1 <= 0.0f && cross2 <= 0.0f)) {
+        nfpoly->neardist = 0.0f;
+        nfpoly->vert[0] = xformVert[0];
+        nfpoly->vert[1] = xformVert[1];
+        nfpoly->vert[2] = xformVert[2];
+        nfpoly->optr = sTestOPtr;
+        nfpoly->mptr = sTestMPtr;
+        nfpoly->oid = potentialOID;
+        return NULL;
+    }
+#endif
 
     xformVert[3] = xformVert[0];
 
