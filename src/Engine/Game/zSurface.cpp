@@ -349,6 +349,7 @@ void zSurfaceLoad(xSurface* ent, xSerial* s)
     xASSERT_L(541, s);
 }
 
+#if !IN_JUL19
 inline void CacheTextureRefs(zSurfacePropTexAnim* texanim)
 {
     texanim->txtr_animList = NULL;
@@ -381,6 +382,7 @@ inline void CacheTextureRefs(zSurfacePropTexAnim* texanim)
         texanim->txtr_animList[i] = txtr;
     }
 }
+#endif
 
 void zSurfaceSetup(xSurface* s)
 {
@@ -397,6 +399,7 @@ void zSurfaceSetup(xSurface* s)
             }
             pp->texanim[i].group_ptr = zSceneFindObject(pp->texanim[i].group);
 
+#if !IN_JUL19
             if (!pp->texanim[i].group_ptr) {
                 continue;
             }
@@ -404,12 +407,15 @@ void zSurfaceSetup(xSurface* s)
             xASSERT_L(610, pp->texanim[i].group_ptr->baseType == eBaseTypeGroup);
 
             CacheTextureRefs(&pp->texanim[i]);
+#endif
         }
 
+#if !IN_JUL19
         if (pp->asset->matfx.dualmapID) {
             void* memptr = xSTFindAsset(pp->asset->matfx.dualmapID);
             pp->txtr_matFXDualMap = (RwTexture*)memptr;
         }
+#endif
     }
 }
 
@@ -448,7 +454,9 @@ static void zSurfaceEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, 
         }
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zSurfaceResetSurface(t);
         t->state = 0;
         break;
