@@ -3,6 +3,9 @@
 #include "iWater.h"
 #include "water/fxembm.h"
 #include "water/textures.h"
+#if IN_SEP12 || IN_SEP13 || IN_JUL19
+#include "water/texcache.h"
+#endif
 
 #include <rwcore.h>
 #include <rpworld.h>
@@ -71,6 +74,10 @@ S32 FxOpen()
     if (!TexturesOpen()) {
         return 0;
     }
+
+#if IN_SEP12 || IN_SEP13 || IN_JUL19
+    TexCacheInit();
+#endif
 
     for (U32 i = 0; i < NUM_EFFECTS; i++) {
         Effects[i] =EffectOpenFunctions[i]();
