@@ -24,7 +24,9 @@ public:
     virtual void DoAddTweaks(const char* baseName);
 #endif
 
+#if !IN_JUL19
     void setup_textbox(xtextbox& tb, const zUITextAsset* asset) const;
+#endif
     void SetText(const char* text) { this->text = text; }
 #if RAT || ROTU
     void SetCached(bool value) { cached = value; }

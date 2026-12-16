@@ -353,6 +353,10 @@ public:
     size_t jots_size() const { return _jots_size; }
 #if RAT || ROTU
     bool has_data() { return first_jot_block != NULL || first_line_block != NULL || first_context_buffer != NULL; }
+#else
+    const jot* jots() const { return _jots; }
+    const jot_line* lines() const { return _lines; }
+    size_t lines_size() const { return _lines_size; }
 #endif
 };
 
