@@ -15,6 +15,8 @@
 #include "iMath.h"
 #if ROTU
 #include "xSpacePartitionTree.h"
+#elif INCREDIBLES
+#include "zMain.h"
 #endif
 
 #include <stdio.h>
@@ -339,11 +341,15 @@ namespace {
                 loc.y *= uvmap_yscale;
 
                 F32 s;
+#if IN_JUL19
+                s = warp->life * warp->iduration;
+#else
                 if (warp->flags & FLAG_8) {
                     s = 0.5f;
                 } else {
                     s = warp->life * warp->iduration;
                 }
+#endif
                 animate_cb(uvmap, *warp, loc, radius, intensity, iz, s);
             }
         }
@@ -404,7 +410,11 @@ namespace {
     void test_emit()
     {
         xVec3 center;
+#if RAT || ROTU
         center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+        center = xEntGetFrame(ZPLAYER)->pos;
+#endif
         center.y += tweak::test::emit_height;
         xVec3 offset;
         random_sphere_offset(offset, tweak::test::emit_random_offset);
@@ -425,7 +435,11 @@ namespace {
     {
         if (tweak::test_infinite::on) {
             xVec3 center;
+#if RAT || ROTU
             center = xEntGetFrame(CURPLAYERS[0])->pos;
+#else
+            center = xEntGetFrame(ZPLAYER)->pos;
+#endif
             center.y += tweak::test::emit_height;
             if (debug_warp == NULL) {
                 debug_warp = emit(center, tweak::test_infinite::radius, tweak::test_infinite::duration, (type_enum)tweak::test_infinite::type, tweak::test_infinite::intensity, tweak::test_infinite::freq, FLAG_INFINITE);
@@ -536,8 +550,10 @@ void xScreenWarp::render(RwCamera* cam)
         return;
 
     uvmap_buffer = (xVec2*)xMEMPUSHTEMP_L((17 * 17 + 1) * sizeof(xVec2), 0, 647);
+#if !IN_JUL19
     if (uvmap_buffer == NULL)
         return;
+#endif
 
     render_this_frame = animate_uvmap(uvmap_buffer, cam);
 
@@ -898,13 +914,18 @@ namespace {
 
     void render_uvmap(RwCamera*)
     {
+#if !IN_JUL19
+#if !IN_SEP12 && !IN_SEP13 && !IN_SEP16
         void* junk_buffer = xMEMPUSHTEMP_L((FB_XRES * FB_YRES * 2 + 31) / 4, 0, 1347);
+#endif
         void* frame_buffer_raw = xMEMPUSHTEMP_L(FB_XRES * FB_YRES * 2 + 31, 0, 1348);
         if (frame_buffer_raw == NULL) return;
 
         void* frame_buffer = (void*)(((U32)frame_buffer_raw + 31) & ~31);
 
+#if RAT || ROTU
         GXDrawDone();
+#endif
         GXSetTexCopySrc(0, 0, FB_XRES, FB_YRES);
         GXSetTexCopyDst(FB_XRES, FB_YRES, GX_TF_RGB565, GX_FALSE);
         GXCopyTex(frame_buffer, GX_FALSE);
@@ -948,8 +969,10 @@ namespace {
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
+#if RAT || ROTU
         RwBlendFunction oldSrcBlend, oldDestBlend;
         xRenderStateBlendModesGet(&oldSrcBlend, &oldDestBlend);
+#endif
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_SET);
 
         S32 dx = (S32)FB_XRES / 16, dy = (S32)FB_YRES / 16;
@@ -972,9 +995,14 @@ namespace {
 
         GXDrawDone();
         xMEMPOPTEMP(frame_buffer_raw);
+#if !IN_SEP12 && !IN_SEP13 && !IN_SEP16
         xMEMPOPTEMP(junk_buffer);
+#endif
 
+#if RAT || ROTU
         xRenderStateBlendModesSet(oldSrcBlend, oldDestBlend);
+#endif
+#endif
     }
 
 }
