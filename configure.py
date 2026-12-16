@@ -1280,7 +1280,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/zTransientModel.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zTurretSmoke.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUberLaser.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUI.cpp"),
+            GameObject(Matching, "Engine/Game/zUI.cpp"),
             GameObject(Matching, "Engine/Game/zUIBox.cpp"),
             GameObject(Matching, "Engine/Game/zUIController.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zUICustom.cpp", sym="on"),
