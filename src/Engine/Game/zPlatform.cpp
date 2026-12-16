@@ -37,6 +37,9 @@
 #include "zNPCProjectileGrub.h"
 #include "zNPCProjectileTrackingGrub.h"
 #endif
+#if !RAT && !ROTU
+#include "zMain.h"
+#endif
 
 #include "decomp.h"
 
@@ -46,6 +49,7 @@
 #define ZPLAT_PRINT // GUESSED NAME
 #endif
 
+#if RAT || ROTU
 struct zPlatFMEventsTable
 {
     U32 sourceEvent;
@@ -54,6 +58,7 @@ struct zPlatFMEventsTable
 
 static zParEmitter* sEmitTremble;
 static zParEmitter* sEmitBreakaway;
+#endif
 static xRumble::effect* sRumbleBreakaway;
 
 static void zPlatform_Tremble(zPlatform* plat, F32 ampl, F32 freq, F32 dur);
@@ -65,10 +70,12 @@ void genericPlatRender(xEnt* ent)
     if (!ent->model || !xEntIsVisible(ent)) {
         return;
     }
+#if RAT || ROTU
     static U32 entToCheck = 0x837A675C;
     if (ent->id == entToCheck) {
         S32 assdf = 1234;
     }
+#endif
     xModelRender(ent->model);
 
 #if DEBUG || RELEASE
@@ -123,6 +130,7 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
     plat->plat_flags = 0;
     plat->fmrt = NULL;
 
+#if RAT || ROTU
     if (plat->plat_asset->flags & 0x20) {
         plat->plat_flags |= 0x10;
     }
@@ -135,6 +143,7 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
     if (plat->plat_asset->flags & 0x40) {
         plat->plat_flags |= 0x20;
     }
+#endif
 
     plat->elapsedTime = 0.0f;
     if (plat->subType == ePlatformTypeBreakaway) {
@@ -201,6 +210,7 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
         zDestructibleAsset_Init(newid, plat->destructible, plat, plat->asset->modelInfoID);
     }
     if (plat->destructible) {
+#if RAT || ROTU
         plat->destructible->owner = 1;
         plat->destructible->base_model = plat->model;
         plat->destructible->base_collision = plat->collModel;
@@ -209,34 +219,47 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
         if (plat->destructible->dstates->animList) {
             plat->anim = *plat->destructible->dstates->animList->animData;
         }
+#else
+        plat->destructible->base_model = plat->model;
+        plat->destructible->base_collision = plat->collModel;
+        plat->destructible->has_animation = false;
+#endif
 
 #if DEBUG || RELEASE
         zDestructibleValidate(*plat);
 #endif
     }
 
+#if !IN_JUL19
     xEntReset(plat);
+#endif
 
+#if RAT || ROTU
     plat->soundGroupTeeterCreak = xSndMgrGetSoundGroup(plat->plat_asset->teet.soundGroupCreak);
     plat->soundGroupTeeterEnd = xSndMgrGetSoundGroup(plat->plat_asset->teet.soundGroupEnd);
     plat->soundTeeterCreak = (xSndHandle)-1;
     plat->soundTeeterEnd = (xSndHandle)-1;
     plat->hasStoppedRotating = true;
     plat->hasReachedEnd = false;
+#endif
 }
 
 void zPlatform_Setup(zPlatform* plat, xScene* sc)
 {
     zEntSetup(plat);
 
+#if !IN_JUL19
     if (plat->destructible) {
         plat->destructible->base_collision = plat->collModel;
     }
+#endif
 
     xEntMotionSetup(&plat->motion, sc);
 
+#if RAT || ROTU
     sEmitTremble = zParEmitterFind("PAREMIT_PLAT_TREMBLE");
     sEmitBreakaway = zParEmitterFind("PAREMIT_PLAT_BREAKAWAY");
+#endif
     sRumbleBreakaway = (xRumble::effect*)zSceneFindObject(
         xStrHash("RUMBLE_COLLAPSE_PLATFORM_WARN"));
 
@@ -277,18 +300,23 @@ void zPlatform_ReReset(zPlatform* plat, xScene*)
 
 void zPlatform_Reset(zPlatform* plat, xScene* sc)
 {
+#if RAT || ROTU
     xBaseEnable(plat);
+#endif
 
     U32 size = 0;
 
     if (plat->destructible) {
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(plat->destructible->base_modelID);
         if (imodel) {
+#if !IN_JUL19
             xSurface* surf = NULL;
             if (plat && plat->model) {
                 surf = plat->model->Surf;
             }
+#endif
 
+#if RAT || ROTU
             xAnimPlay* tempAnim = NULL;
             xAnimTable* temptbl = NULL;
             U16 tempFlags = 0;
@@ -311,16 +339,35 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
                 plat->model->Flags = tempFlags;
                 plat->model->Object = tempObject;
             }
+#else
+            if (plat->model) {
+                xModelInstanceFree(plat->model, true);
+                plat->model = NULL;
+            }
 
+            xASSERT_L(399, plat->destructible->base_model != NULL);
+
+            plat->model = xEntLoadModel(NULL, imodel, plat->destructible->base_model);
+#endif
+
+#if !IN_JUL19
             if (surf && plat && plat->model) {
                 plat->model->Surf = surf;
             }
+#endif
 
             xASSERT_L(419, plat->model);
             plat->model->Flags &= (U16)~ModelInstance_NoRender;
+#if !RAT && !ROTU
+            plat->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
+#endif
             plat->model->modelID = plat->destructible->base_modelID;
 
+#if IN_JUL19
+            xBoxForModelLocal(plat->bound.box.box, plat->model, false);
+#else
             xBoxForModelLocal(plat->bound.box.box, plat->model, true);
+#endif
             plat->bound.mat = (xMat4x3*)plat->model->Mat;
             xQuickCullForBound(&plat->bound.qcd, &plat->bound);
             xBoundUpdate(&plat->bound);
@@ -331,11 +378,15 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
             zDestructibleAsset_Reset(plat->destructible, plat);
             plat->destructible->base_model = plat->model;
             plat->destructible->base_collision = plat->collModel;
+#if RAT || ROTU
             plat->destructible->has_animation = true;
 
             if (plat->destructible->dstates->animList) {
                 plat->anim = *plat->destructible->dstates->animList->animData;
             }
+#else
+            plat->destructible->has_animation = false;
+#endif
         }
     }
 
@@ -386,6 +437,7 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
             plat->fmrt->dss[i] = 0.0f;
         }
 
+#if RAT || ROTU
         xMat4x3* pmat = (xMat4x3*)plat->model->Mat;
         xMat3x3 normMat;
 
@@ -395,6 +447,7 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
         xQuatNormalize(&plat->fmrt->startQuat, &plat->fmrt->startQuat);
         xQuatFromMat(&plat->fmrt->destQuat, &normMat);
         xQuatNormalize(&plat->fmrt->destQuat, &plat->fmrt->destQuat);
+#endif
         break;
     }
 
@@ -415,8 +468,15 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
 
     plat->moving = FALSE;
 
+#if !RAT && !ROTU
+    if (plat->asset->modelInfoID == HASH_teeter_totter_pat || plat->asset->modelInfoID == HASH_teeter_totter_pat_bind) {
+        plat->plat_flags |= 0x2;
+    }
+#endif
+
     xEntOpacityInit(&plat->opacity, plat);
 
+#if RAT || ROTU
     if (plat->plat_asset->flags & 0x20) {
         plat->plat_flags |= 0x10;
     }
@@ -437,6 +497,7 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
         xLightKit* objLightKit = (xLightKit*)xSTFindAsset(easset->objectLightKit);
         xModelSetLightKit(plat->model, objLightKit, 0.0f);
     }
+#endif
 }
 
 static S32 zMechIsStartingForth(zPlatform* plat, U16 state); // UNUSED
@@ -596,6 +657,7 @@ DECOMP_FORCEACTIVE("plat->baseType == eBaseTypePlatform", "plat->subType == ePla
 
 static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
 {
+#if RAT || ROTU
     zPlatFMEventsTable eventsTable[ZPLATFM_NUMEVENTS] = {
         { eEventTranslLocalX, eEventTranslLocalXDone },
         { eEventTranslLocalY, eEventTranslLocalYDone },
@@ -620,13 +682,19 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
     xMat4x3* pmat = (xMat4x3*)plat->model->Mat;
     xMat3x3 platformRot;
     xVec3 platformScale, platformLoc;
+#endif
     S32 i;
 
+#if RAT || ROTU
     xMat3x3GetScale(pmat, &platformScale);
     xMat3x3Normalize(&platformRot, pmat);
     platformLoc = pmat->pos;
+#endif
 
     for (i = 0; i < ZPLATFM_NUMEVENTS; i++) {
+#if !RAT && !ROTU
+        zPlatFMRunTime* fmrt = plat->fmrt;
+#endif
         F32 tm = fmrt->tmrs[i];
         xASSERT_L(947, tm >= 0);
         if (tm > 0.0f) {
@@ -726,6 +794,7 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
             xMat4x3* pmat = (xMat4x3*)plat->model->Mat;
             xVec3 undoScale;
 
+#if RAT || ROTU
             switch (i) {
             case 0:
                 undoScale.Scale(pmat->right, 1.0f / pmat->right.length());
@@ -812,9 +881,101 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
                 break;
             }
             }
+#else
+            if (i == 0) {
+                undoScale = pmat->right / pmat->right.length();
+                pmat->pos += undoScale * ds;
+            } else if (i == 1) {
+                undoScale = pmat->up / pmat->up.length();
+                pmat->pos += undoScale * ds;
+            } else if (i == 2) {
+                undoScale = pmat->at / pmat->at.length();
+                pmat->pos += undoScale * ds;
+            } else if (i == 3) {
+                pmat->pos.x += ds;
+            } else if (i == 4) {
+                pmat->pos.y += ds;
+            } else if (i == 5) {
+                pmat->pos.z += ds;
+            } else if (i == 6) {
+                xMat3x3 preR;
+                xMat3x3RotX(&preR, ds);
+                xMat3x3Mul(pmat, &preR, pmat);
+            } else if (i == 7) {
+                xMat3x3 preR;
+                xMat3x3RotY(&preR, ds);
+                xMat3x3Mul(pmat, &preR, pmat);
+            } else if (i == 8) {
+                xMat3x3 preR;
+                xMat3x3RotZ(&preR, ds);
+                xMat3x3Mul(pmat, &preR, pmat);
+            } else if (i == 9) {
+                xMat3x3 postR;
+                xMat3x3RotX(&postR, ds);
+                xMat3x3Mul(pmat, pmat, &postR);
+            } else if (i == 10) {
+                xMat3x3 postR;
+                xMat3x3RotY(&postR, ds);
+                xMat3x3Mul(pmat, pmat, &postR);
+            } else if (i == 11) {
+                xMat3x3 postR;
+                xMat3x3RotZ(&postR, ds);
+                xMat3x3Mul(pmat, pmat, &postR);
+            } else if (i == 12) {
+                F32 scale_adjust = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) /
+                                   (1.0f + fmrt->total_change[i] - fmrt->dss[i] - ds);
+                xVec3SMul((xVec3*)&plat->model->Mat->right, (xVec3*)&plat->model->Mat->right, scale_adjust);
+                xVec3SMul((xVec3*)&plat->model->Mat->up, (xVec3*)&plat->model->Mat->up, scale_adjust);
+                xVec3SMul((xVec3*)&plat->model->Mat->at, (xVec3*)&plat->model->Mat->at, scale_adjust);
+                xVec3SMul(&plat->frame->mat.right, &plat->frame->mat.right, scale_adjust);
+                xVec3SMul(&plat->frame->mat.up, &plat->frame->mat.up, scale_adjust);
+                xVec3SMul(&plat->frame->mat.at, &plat->frame->mat.at, scale_adjust);
+            }
+
+            fmrt->tmrs[i] -= dt;
+            if (fmrt->tmrs[i] < 0.0f) {
+                F32 rts = xsqrt(v3dot(pmat->right., pmat->right.));
+                F32 ups = xsqrt(v3dot(pmat->up., pmat->up.));
+                F32 ats = xsqrt(v3dot(pmat->at., pmat->at.));
+
+                v3quantize(pmat->pos., pmat->pos., 0.01f);
+                v3quantize(pmat->right., pmat->right., 0.01f);
+
+                F32 len;
+                xVec3NormalizeMacro(&pmat->right, &pmat->right, &len);
+
+                v3quantize(pmat->up., pmat->up., 0.01f);
+
+                xVec3NormalizeMacro(&pmat->up, &pmat->up, &len);
+
+                F32 rdotu = -v3dot(pmat->right., pmat->up.);
+                v3maddto(pmat->up., pmat->right., rdotu);
+                xVec3NormalizeMacro(&pmat->up, &pmat->up, &len);
+                xASSERT_L(1321, xabs(v3dot(pmat->right.,pmat->up.)) <= 1e-4f);
+
+                v3cross(pmat->at., pmat->right., pmat->up.);
+
+                xVec3SMulByMacro(&pmat->right, rts);
+                xVec3SMulByMacro(&pmat->up, ups);
+                xVec3SMulByMacro(&pmat->at, ats);
+
+                fmrt->tmrs[i] = 0.0f;
+                xASSERT_L(1289, fmrt->flags & (1 << i));
+                fmrt->flags &= ~(1 << i);
+
+                fmrt->ttms[i] = 0.0f;
+                fmrt->atms[i] = 0.0f;
+                fmrt->dtms[i] = 0.0f;
+                fmrt->vms[i] = 0.0f;
+                fmrt->dss[i] = 0.0f;
+
+                zEntEvent(plat, plat, eEventTranslLocalXDone + i);
+            }
+#endif
         }
     }
 
+#if RAT || ROTU
     xMat4x3Scale(pmat, &platformScale);
     xMat3x3Mul(pmat, pmat, &platformRot);
     pmat->pos = platformLoc;
@@ -866,6 +1027,7 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
         xVec3SMulByMacro(&pmat->up, ups);
         xVec3SMulByMacro(&pmat->at, ats);
     }
+#endif
 }
 
 void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
@@ -877,17 +1039,28 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
 
     switch (plat->state) {
     case 1:
+#if RAT || ROTU
         if (!((zCommonPlayer*)CURPLAYERS[0])->IsSneaking()) {
             plat->state = 2;
             if (plat->plat_asset->ba.warningTime) {
                 zPlatform_Tremble(plat, 0.06f, 8.0f * M_PI, 1.0f + plat->plat_asset->ba.warningTime);
             }
         }
+#else
+        if (!((zCommonPlayer*)ZPLAYER)->IsSneaking()) {
+            plat->state = 2;
+            if (plat->plat_asset->ba.warningTime) {
+                zPlatform_Tremble(plat, 0.06f, 8.0f * M_PI, 1.0f + plat->plat_asset->ba.warningTime);
+            }
+        }
+#endif
         break;
     case 2:
         plat->tmr -= dt;
         if (plat->tmr <= 0.0f) {
+#if !IN_JUL19
             xSndMgrPlay(xSndMgrGetSoundGroup("Collapse"), 0, &((xMat4x3*)plat->model->Mat)->pos);
+#endif
             zPlatform_BreakawayFallFX(plat, dt);
             plat->state = 3;
 
@@ -1040,6 +1213,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
 
     xEntUpdate(plat, sc, dt);
 
+#if RAT || ROTU
     // BUG: reads xEnt::flags, not plat_flags
     bool use_world_up = plat->flags & 0x20 ? true : false;
     if (plat->plat_flags & 0x4) {
@@ -1048,6 +1222,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
     if (plat->plat_flags & 0x8) {
         zEntSetOrientation(CURPLAYERS[0]->frame->mat, plat->model->Mat, use_world_up);
     }
+#endif
 
     if (plat->destructible) {
         zDestructibleAsset_Update(plat, plat->destructible, sc, dt);
@@ -1055,6 +1230,9 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
 
     U16 state;
     S32 i;
+#if !RAT && !ROTU
+    xEntDrive* drv = ZPLAYER->GetDrive();
+#endif
     switch (plat->subType) {
     case ePlatformTypeER:
         state = plat->motion.er.state;
@@ -1069,12 +1247,18 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         if (state != plat->state) {
             xEntMotionMechData* mkasst = &plat->motion.asset->mech;
 
+#if RAT || ROTU
             if (state == k_XENTMECHSTATE_WAIT_RETURN) {
                 zEntEvent(plat, eEventArriveHalfway);
             }
+#endif
 
             if (plat->state == k_XENTMECHSTATE_WAIT_RETURN) {
+#if RAT || ROTU
                 zEntEvent(plat, eEventStartMovingHalfway);
+#else
+                zEntEvent(plat, eEventArriveHalfway);
+#endif
             }
             else if (state == k_XENTMECHSTATE_DONE || state == k_XENTMECHSTATE_UNDONE ||
                      (!(mkasst->flags & k_XENTMOTIONMECH_ONCE) &&
@@ -1085,6 +1269,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
             plat->state = state;
         }
 
+#if RAT || ROTU
         if (plat->anim) {
             if (plat->model && !(plat->model->Flags & ModelInstance_NoRender)) {
                 F32 duration = iAnimDuration(plat->anim);
@@ -1098,11 +1283,13 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
                 iModelAnimMatrices(plat->model->Data, q0, t0, plat->model->Mat + 1);
             }
         }
+#endif
         break;
     case ePlatformTypeSpringboard:
         plat->tmr -= dt;
         break;
     case ePlatformTypeConvBelt:
+#if RAT || ROTU
         for (i = 0; i < CURPLAYERS.size(); i++) {
             xEntDrive* drv = CURPLAYERS[i]->GetDrive();
 
@@ -1117,8 +1304,20 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
                 xVec3AddTo(*(xVec3*)&p->model->Mat->pos, p->frame->getDpos());
             }
         }
+#else
+        if (plat == drv->oldDriver || plat == drv->driver) {
+            xVALIDATE_L(1651, !(plat == drv->driver && plat == drv->oldDriver));
+            F32 s = plat == drv->driver ? drv->influenceOfDriver : drv->influenceOfOldDriver;
+            xEnt* p = drv->driven;
+            xVec3SMul(p->frame->setDpos(), xModelGetFrame(plat->model)->right, dt * (s * plat->plat_asset->cb.speed));
+            ZPLAT_PRINT(DBML_VDBG, "convbelt dpos: <%8.3f %8.3f %8.3f>\n",
+                        p->frame->getDpos().x, p->frame->getDpos().y, p->frame->getDpos().z);
+            xVec3AddTo(*(xVec3*)&p->model->Mat->pos, p->frame->getDpos());
+        }
+#endif
         break;
     case ePlatformTypeTeeter:
+#if RAT || ROTU
         for (i = 0; i < CURPLAYERS.size(); i++) {
             xEntDrive* drv = CURPLAYERS[i]->GetDrive();
 
@@ -1193,6 +1392,62 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
                 xVec3SMulBy((xVec3*)&plat->model->Mat->at, scale->z);
             }
         }
+#else
+        if (plat != drv->oldDriver && plat != drv->driver) {
+            F32 ctilt = plat->frame->rot.axis.z;
+            F32 itilt = plat->asset->ang.z;
+            F32 dtilt = xabs(DEG2RAD(plat->plat_asset->teet.invmass) * dt);
+
+            if (ctilt != itilt) {
+                if (ctilt < itilt) {
+                    dtilt = MIN(dtilt, itilt - ctilt);
+                }
+                else if (ctilt > itilt) {
+                    dtilt = MAX(-dtilt, itilt - ctilt);
+                }
+
+                plat->frame->rot.axis.z += dtilt;
+                xMat3x3Euler((xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x,
+                             plat->frame->rot.axis.y, plat->frame->rot.axis.z);
+
+                xVec3* scale = &plat->asset->scale;
+                xVec3SMulBy((xVec3*)&plat->model->Mat->right, scale->x);
+                xVec3SMulBy((xVec3*)&plat->model->Mat->up, scale->y);
+                xVec3SMulBy((xVec3*)&plat->model->Mat->at, scale->z);
+            }
+        } else {
+            xVALIDATE_L(1739, !(plat == drv->driver && plat == drv->oldDriver));
+            F32 s = plat == drv->driver ? drv->influenceOfDriver : drv->influenceOfOldDriver;
+            xEnt* p = drv->driven;
+
+            xVec3 lpos;
+            xMat4x3ToLocal(&lpos, xModelGetFrame(plat->model), &p->frame->mat.pos);
+
+            F32 cangle = plat->frame->rot.axis.z;
+            F32 dangle = dt * (lpos.x * (-s * DEG2RAD(plat->plat_asset->teet.invmass)));
+            F32 mangle = xabs(plat->plat_asset->teet.maxtilt);
+            F32 eangle = dangle + cangle;
+            F32 tangle = xabs(eangle) - mangle;
+
+            if (tangle > 0.0f) {
+                if (dangle < 0.0f) {
+                    dangle += tangle;
+                }
+                else if (dangle > 0.0f) {
+                    dangle -= tangle;
+                }
+            }
+
+            plat->frame->rot.axis.z += dangle;
+            xMat3x3Euler((xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x,
+                         plat->frame->rot.axis.y, plat->frame->rot.axis.z);
+
+            xVec3* scale = &plat->asset->scale;
+            xVec3SMulBy((xVec3*)&plat->model->Mat->right, scale->x);
+            xVec3SMulBy((xVec3*)&plat->model->Mat->up, scale->y);
+            xVec3SMulBy((xVec3*)&plat->model->Mat->at, scale->z);
+        }
+#endif
         break;
     case ePlatformTypePaddle:
         if (plat->tmr) {
@@ -1216,9 +1471,15 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         }
         break;
     case ePlatformTypeFM:
+#if RAT || ROTU
         if (!(plat->plat_flags & 0x2)) {
             zPlatFM_Update(plat, sc, dt);
         }
+#else
+        if (!(plat->plat_flags & 0x4)) {
+            zPlatFM_Update(plat, sc, dt);
+        }
+#endif
         break;
     }
 
@@ -1236,6 +1497,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         }
     }
 
+#if !IN_JUL19
     if (plat->driveInfo && (plat->driveInfo->flags & 0x8)) {
         F32 vecLen = xVec3Length((xVec3*)&plat->model->Mat->right);
         if (vecLen > EPSILON) {
@@ -1250,6 +1512,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
     if (plat->model && plat->frame) {
         xMat4x3Copy(&plat->frame->mat, (xMat4x3*)plat->model->Mat);
     }
+#endif
 
     S32 moving;
     xVec3* opos = &plat->frame->oldmat.pos;
@@ -1353,6 +1616,7 @@ static void zPlatform_Tremble(zPlatform* plat, F32 ampl, F32 freq, F32 dur)
         xFFXAddEffect(plat, sfkt);
     }
 
+#if RAT || ROTU
     if (sEmitTremble) {
         xParEmitterCustomSettings info;
         S32 i;
@@ -1364,10 +1628,12 @@ static void zPlatform_Tremble(zPlatform* plat, F32 ampl, F32 freq, F32 dur)
             xParEmitterEmitCustom(sEmitTremble, 1.0f / 30.0f, &info);
         }
     }
+#endif
 }
 
 static void zPlatform_BreakawayFallFX(zPlatform* plat, F32)
 {
+#if RAT || ROTU
     if (sEmitBreakaway) {
         xParEmitterCustomSettings info;
         S32 i;
@@ -1380,12 +1646,14 @@ static void zPlatform_BreakawayFallFX(zPlatform* plat, F32)
             xParEmitterEmitCustom(sEmitBreakaway, 1.0f / 30.0f, &info);
         }
     }
+#endif
 }
 
 void zPlatform_Mount(zPlatform* plat)
 {
     if (plat->subType == ePlatformTypeBreakaway) {
         if (plat->state == 0) {
+#if RAT || ROTU
             if ((plat->plat_asset->ba.breakflags & 0x1) && ((zCommonPlayer*)CURPLAYERS[0])->IsSneaking()) {
                 plat->state = 1;
             } else {
@@ -1394,6 +1662,16 @@ void zPlatform_Mount(zPlatform* plat)
                     zPlatform_Tremble(plat, 0.06f, 8.0f * M_PI, 1.0f + plat->plat_asset->ba.warningTime);
                 }
             }
+#else
+            if ((plat->plat_asset->ba.breakflags & 0x1) && ((zCommonPlayer*)ZPLAYER)->IsSneaking()) {
+                plat->state = 1;
+            } else {
+                plat->state = 2;
+                if (plat->plat_asset->ba.warningTime) {
+                    zPlatform_Tremble(plat, 0.06f, 8.0f * M_PI, 1.0f + plat->plat_asset->ba.warningTime);
+                }
+            }
+#endif
         }
     }
 }
@@ -1405,8 +1683,12 @@ void zPlatform_Dismount(zPlatform* plat)
             plat->state = 0;
         }
         if (sRumbleBreakaway) {
+#if RAT || ROTU
             S32 i = -1; xTRCPadGetPadPort(i, TRC_PadActive);
             zEntEvent(sRumbleBreakaway, eEventStopRumbleEffect, (S8)i);
+#else
+            zEntEvent(sRumbleBreakaway, eEventStopRumbleEffect, globals.currentActivePad);
+#endif
         }
     }
 }
@@ -1426,6 +1708,7 @@ static void zPlatFM_EventSetup(zPlatform* plat, const F32* toParam, S32 idx, U32
     zPlatFMRunTime* fmrt = plat->fmrt;
     F32 ds, ttm, atm, dtm;
 
+#if RAT || ROTU
     if (idx == 12) {
         ds = 1.0f;
         ttm = toParam[0];
@@ -1437,6 +1720,12 @@ static void zPlatFM_EventSetup(zPlatform* plat, const F32* toParam, S32 idx, U32
         atm = toParam[2];
         dtm = toParam[3];
     }
+#else
+    ds = toParam[0];
+    ttm = toParam[1];
+    atm = toParam[2];
+    dtm = toParam[3];
+#endif
 
     if (ttm <= 0.0f) {
         xFAIL_L(2188);
@@ -1457,6 +1746,7 @@ static void zPlatFM_EventSetup(zPlatform* plat, const F32* toParam, S32 idx, U32
     fmrt->total_change[idx] = ds;
     fmrt->flags |= mask;
 
+#if RAT || ROTU
     if (idx == 12) {
         xMat4x3* pmat = (xMat4x3*)plat->model->Mat;
         xMat3x3 normMat;
@@ -1464,6 +1754,7 @@ static void zPlatFM_EventSetup(zPlatform* plat, const F32* toParam, S32 idx, U32
         xQuatFromMat(&fmrt->startQuat, &normMat);
         xQuatNormalize(&fmrt->startQuat, &fmrt->startQuat);
     }
+#endif
 }
 
 void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
@@ -1479,7 +1770,9 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     if (plat->destructible && from != to) {
         zDestructibleAsset_EventCB(to, from, plat->destructible, toEvent, toParam, toParamWidget,
                                    toParamWidgetID);
+#if RAT || ROTU
         xBaseEnable(plat);
+#endif
     }
 
     switch (toEvent) {
@@ -1503,12 +1796,21 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
+#if RAT || ROTU
     case eEventKill:
         break;
+#else
+    case UNUSED_eEventBreak:
+        break;
+#endif
 
     case eEventRun:
         if (plat->subType == ePlatformTypeFM) {
+#if RAT || ROTU
             plat->plat_flags &= (U16)~0x2;
+#else
+            plat->plat_flags &= (U16)~0x4;
+#endif
             break;
         }
         if (plat->subType == ePlatformTypePaddle) {
@@ -1539,7 +1841,11 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventStop:
         if (plat->subType == ePlatformTypeFM) {
+#if RAT || ROTU
             plat->plat_flags |= 0x2;
+#else
+            plat->plat_flags |= 0x4;
+#endif
             break;
         }
         xEntMotionStop(&plat->motion);
@@ -1583,7 +1889,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.x;
@@ -1596,7 +1902,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteY:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.y;
@@ -1609,7 +1915,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventTransToAbsoluteZ:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - plat->model->Mat->pos.z;
@@ -1622,7 +1928,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalX:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1635,7 +1941,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalY:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1648,7 +1954,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotLocalZ:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1661,7 +1967,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldX:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1674,7 +1980,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldY:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1687,7 +1993,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventRotWorldZ:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = DEG2RAD(toParam[0]);
@@ -1698,6 +2004,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
+#if RAT || ROTU
     case eEventRotSetOrientation:
         if (plat->subType == ePlatformTypeFM) {
             zPlatFMRunTime* fmrt;
@@ -1716,6 +2023,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             zPlatFM_EventSetup(plat, toParam, 12, 0x1000);
         }
         break;
+#endif
 
     case eEventRotToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
@@ -1730,7 +2038,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1749,7 +2057,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1768,7 +2076,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (delta_angle > M_PI) {
                 delta_angle -= 2.0f * M_PI;
             }
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = delta_angle;
@@ -1781,17 +2089,22 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
     case eEventScale:
         if (plat->subType == ePlatformTypeFM) {
-#if ROTU
+#if !RAT
             F32 tp[4];
 #endif
             tp[0] = toParam[0] - 1.0f;
             tp[1] = toParam[1];
             tp[2] = toParam[2];
             tp[3] = toParam[3];
+#if RAT || ROTU
             zPlatFM_EventSetup(plat, tp, 13, 0x2000);
+#else
+            zPlatFM_EventSetup(plat, tp, 12, 0x1000);
+#endif
         }
         break;
 
+#if RAT || ROTU
     case eEventScaleX:
         if (plat->subType == ePlatformTypeFM) {
 #if ROTU
@@ -1830,6 +2143,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             zPlatFM_EventSetup(plat, tp, 16, 0x10000);
         }
         break;
+#endif
 
     case eEventForward:
         xVALIDATE_L(2639, plat->subType == ePlatformTypeMech);
@@ -1843,7 +2157,9 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zPlatform_Reset(plat, globals.sceneCur);
         break;
 
@@ -1910,7 +2226,11 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventAccelerate:
+#if RAT || ROTU
         xEntMotionAccelerate(&plat->motion, toParam[0], toParam[1]);
+#else
+        xEntMPAccelerate(&plat->motion, toParam[0], toParam[1]);
+#endif
         break;
 
     case eEventSetSkyDome:
@@ -1965,7 +2285,11 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             xVec3 currVel;
             xVec3Sub(&currVel, &plat->frame->mat.pos, &plat->frame->oldmat.pos);
             xVec3SMulBy(&currVel, 1.0f / globals.update_dt);
+#if RAT || ROTU
             shrap->initCB(shrap, plat->model, NULL, &currVel, NULL);
+#else
+            shrap->initCB(shrap, plat->model, &currVel, NULL);
+#endif
         }
         break;
     }
@@ -1975,6 +2299,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventSetOpacity:
+#if RAT || ROTU
         if (toParam[0] < 0.0f || toParam[0] > 1.0f)
             break;
         if (toParam[1] <= 0.0f)
@@ -1987,8 +2312,23 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         plat->opacity.oldPipeFlags |= plat->model->Pipe.Flags & ePIPEZBUFFER_ZFIRST;
         plat->model->Pipe.Flags |= ePIPEZBUFFER_DISABLE;
         plat->model->Pipe.Flags &= ~ePIPEZBUFFER_ZFIRST;
+#else
+#if IN_JUL19
+        if (toParam[0] > 0.0f && plat->model) {
+            plat->model->Alpha = toParam[0];
+        }
+#else
+        if (toParam[0] >= 0.0f && plat->model) {
+            plat->model->Alpha = toParam[0];
+        }
+#endif
+
+        plat->opacity.delta_opacity = toParam[1];
+        plat->opacity.delta_opacity_2 = toParam[2];
+#endif
         break;
 
+#if !IN_JUL19
     case eEventDrivenbyOn:
         if (plat->driveInfo) {
             plat->driveInfo->flags |= 0x1;
@@ -1999,7 +2339,9 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             plat->driveInfo->flags &= ~0x1;
         }
         break;
+#endif
 
+#if RAT || ROTU
     case eEventLaunchGrub: {
         xVec3* offset = (xVec3*)toParam;
 #if ROTU
@@ -2038,5 +2380,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
     }
+#endif
     }
 }

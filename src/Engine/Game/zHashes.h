@@ -670,6 +670,8 @@
 #define HASH_tank_sheet_explode_shrapnel        0xB33FC4C0 // xStrHash("tank_sheet_explode_shrapnel")
 #define HASH_TANK_SHEET_SOUND_GROUP             0xF8AE5E83 // xStrHash("TANK SHEET SOUND GROUP")
 #define HASH_target_reticle                     0x830D6516 // xStrHash("target_reticle")
+#define HASH_teeter_totter_pat                  0x8A55676E // xStrHash("teeter_totter_pat")
+#define HASH_teeter_totter_pat_bind             0xE4E4A02E // xStrHash("teeter_totter_pat_bind")
 #define HASH_THIS_CAM_TARGET                    0xB3BB6012 // xStrHash("THIS_CAM_TARGET")
 #define HASH_THIS_PLYR                          0x6F7EC01E // xStrHash("THIS_PLYR")
 #define HASH_THROW_SMALLCOUCH_SIMP_01           0xAFFA95B4 // xStrHash("THROW_SMALLCOUCH_SIMP_01")
