@@ -141,7 +141,9 @@ void zPendulumEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*
         break;
 
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         zPendulum_Reset(pend, globals.sceneCur);
         break;
 
@@ -202,7 +204,11 @@ void zPendulumEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*
     {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
         if (shrap && shrap->initCB) {
+#if RAT || ROTU
             shrap->initCB(shrap, pend->model, NULL, NULL, NULL);
+#else
+            shrap->initCB(shrap, pend->model, NULL, NULL);
+#endif
         }
         break;
     }
