@@ -32,6 +32,7 @@
 #include "zGlobals.h"
 #include "zGoo.h"
 #include "zGrid.h"
+#include "zMain.h"
 #include "zPlatform.h"
 #include "zPlayer.h"
 #include "zRenderState.h"
@@ -59,10 +60,19 @@ namespace
 
     namespace tweak
     {
+#if RAT || ROTU
         xTWEAKABLE bool skip_backface = false;
         xTWEAKABLE bool skip_facing_away = true;
+#else
+        xTWEAKABLE bool skip_backface = true;
+        xTWEAKABLE bool skip_facing_away = false;
+#endif
         xTWEAKABLE F32 skip_facing_cos = 0.3f;
+#if RAT || ROTU
         xTWEAKABLE F32 zbias = 1.9f;
+#else
+        xTWEAKABLE F32 zbias = 1.0f;
+#endif
         xTWEAKABLE F32 conv_fade_time = 0.5f;
 
         namespace debug
@@ -187,6 +197,7 @@ namespace
         return -normal.z / xsqrt(length2) < tweak::skip_facing_cos;
     }
 
+#if !IN_JUL19
     struct owner_group_type
     {
         U32 owner;
@@ -195,6 +206,7 @@ namespace
         struct decal_instance* head;
         struct decal_instance* tail;
     };
+#endif
 
     enum decal_type
     {
@@ -214,31 +226,41 @@ namespace
         U16 index[MAX_IMMEDIATE_TRIS * 3];
         S32 vert_size;
         S32 index_size;
+#if RAT || ROTU
         F32 x_min;
         F32 x_max;
+#endif
         immediate_mode_data* next;
     };
 
     struct decal_instance
     {
+#if !IN_JUL19
         owner_group_type* owner_group;
         decal_instance* group_prev;
         decal_instance* group_next;
+#endif
         emit_context ec;
         decal_type type;
         F32 age;
+#if !IN_JUL19
         F32 age_rate;
         xEnt* driver_ent;
         RpAtomic* driver_atomic;
+#endif
         const xMat4x3* driver;
+#if RAT || ROTU
         S32 order;
+#endif
         RwTexture* texture;
         F32 time_start;
         F32 time_scale;
         animix ani;
         xColor color;
         xMat3x2 uvmat;
+#if RAT || ROTU
         F32 conv_translation;
+#endif
         union
         {
             U16 blend_mode[2];
@@ -252,10 +274,14 @@ namespace
         } data;
     };
 
+#if !IN_JUL19
     typedef pool_list<owner_group_type> owner_group_list; // GUESSED NAME
+#endif
 
     decal_instance* decals;
+#if !IN_JUL19
     decal_instance** render_list;
+#endif
     immediate_mode_data* immediate_buffer;
     immediate_mode_data* immediate_free;
     S32 order_current_place;
@@ -263,7 +289,12 @@ namespace
     bool decals_sorted;
     S32 immediate_indices_used;
     S32 immediate_verts_used;
+#if IN_JUL19
+    F32 old_zbias;
+#else
     owner_group_list owner_groups;
+    SDRenderState old_zRenderState;
+#endif
     const xMat4x3* debug_mat;
 
     void debug_transform(xVec3* ov, const xVec3* iv, S32 size)
@@ -589,8 +620,16 @@ namespace
 
 #define MAX_ENV_VERTS 1200 // GUESSED NAME
 
+#if RAT || ROTU
 #define CLIP_ADD_EXTRA_TRIANGLES 100
 #define CLIP_ADD_EXTRA_VERTICES 110
+#elif IN_JUL19
+#define CLIP_ADD_EXTRA_TRIANGLES 20
+#define CLIP_ADD_EXTRA_VERTICES 20
+#else
+#define CLIP_ADD_EXTRA_TRIANGLES 100
+#define CLIP_ADD_EXTRA_VERTICES 100
+#endif
 
     struct clip_decal_indexed_params
     {
@@ -677,6 +716,7 @@ namespace
         memset(used, 0xff, arg.in.vert_size * sizeof(U16));
 
         F32 su = arg.in.uv[0].x, sv = arg.in.uv[0].y;
+#if RAT || ROTU || IN_RETAIL
         F32 du = 0.0f;
         if (arg.in.size.x != 0.0f) {
             du = (arg.in.uv[1].x - su) / arg.in.size.x;
@@ -685,6 +725,10 @@ namespace
         if (arg.in.size.y != 0.0f) {
             dv = (arg.in.uv[1].y - sv) / arg.in.size.y;
         }
+#else
+        F32 du = (arg.in.uv[1].x - su) / arg.in.size.x;
+        F32 dv = (arg.in.uv[1].y - sv) / arg.in.size.y;
+#endif
         F32 ux = arg.in.box.upper.x, uy = arg.in.box.upper.y;
 
         for (; it != end_it; it++) {
@@ -724,12 +768,16 @@ namespace
                 xDrawArrow(&norm_loc, &norm, false, 1.0f);
             }
 
+#if RAT || ROTU
             if (tweak::skip_facing_away) {
                 if (facing_away(iv[vi0], iv[vi1], iv[vi2])) {
                     continue;
                 }
             }
             else if (tweak::skip_backface) {
+#else
+            if (tweak::skip_backface) {
+#endif
                 F32 c1 = (iv[vi1].x - iv[vi0].x) * (iv[vi2].y - iv[vi1].y);
                 F32 c2 = (iv[vi1].y - iv[vi0].y) * (iv[vi2].x - iv[vi1].x);
                 if (tweak::debug::invert_normals) {
@@ -880,13 +928,16 @@ namespace
 
     void destroy_atomic(RpAtomic* atomic)
     {
+#if RAT || ROTU
         _rwFrameSyncDirty();
+#endif
 
         RwFrame* frame = RpAtomicGetFrame(atomic);
         RpAtomicSetFrame(atomic, NULL);
         if (frame) {
             RwFrameDestroy(frame);
         }
+#if !IN_JUL19
         RpGeometry* geom = RpAtomicGetGeometry(atomic); xASSERT_L(1245, geom != 0);
         RpSkin* skin = RpSkinGeometryGetSkin(geom);
         if (geom->repEntry) {
@@ -896,6 +947,7 @@ namespace
             RpSkinGeometrySetSkin(geom, NULL);
             RpSkinDestroy(skin);
         }
+#endif
         RpAtomicDestroy(atomic);
     }
 
@@ -926,7 +978,9 @@ namespace
         RpAtomic* atomic = RpAtomicCreate();
         RwFrame* frame = RwFrameCreate();
         if (!material || !geom || !atomic || !frame) {
+#if RAT || ROTU
             _rwFrameSyncDirty();
+#endif
             if (material) {
                 RpMaterialDestroy(material);
             }
@@ -1094,16 +1148,20 @@ namespace
                     weight_buffer[highest_index] = 0.0f;
                     *bone_index |= highest_index << (i * 8);
                     ((F32*)bone_weight)[i] = highest;
+#if RAT || ROTU
                     sum += highest;
                     if (sum > 1.0f) {
                         ((F32*)bone_weight)[i] -= sum - 1.0f;
                         break;
                     }
+#endif
                 }
 
+#if RAT || ROTU
                 if (sum < 1.0f) {
                     bone_weight->w0 += 1.0f - sum;
                 }
+#endif
 
                 weight_buffer[bi0 & 0xff] = 0.0f;
                 weight_buffer[(bi0 >> 8) & 0xff] = 0.0f;
@@ -1171,16 +1229,20 @@ namespace
                     weight_buffer[highest_index] = 0.0f;
                     *bone_index |= highest_index << (i * 8);
                     ((F32*)bone_weight)[i] = highest;
+#if RAT || ROTU
                     sum += highest;
                     if (sum > 1.0f) {
                         ((F32*)bone_weight)[i] -= sum - 1.0f;
                         break;
                     }
+#endif
                 }
 
+#if RAT || ROTU
                 if (sum < 1.0f) {
                     bone_weight->w0 += 1.0f - sum;
                 }
+#endif
 
                 weight_buffer[bi0 & 0xff] = 0.0f;
                 weight_buffer[(bi0 >> 8) & 0xff] = 0.0f;
@@ -1199,6 +1261,11 @@ namespace
 
         const RwMatrix* isbmat = RpSkinGetSkinToBoneMatrices(iskin);
         RpSkin* skin = RpSkinCreate(vert_size, bone_size, weights, indices, (RwMatrix*)isbmat);
+#if IN_JUL19
+        RpSkinGetSkinToBoneMatrices(skin);
+        RpSkinGetVertexBoneIndices(skin);
+        RpSkinGetVertexBoneWeights(skin);
+#endif
         xMEMPOPTEMP(indices);
         xMEMPOPTEMP(weights);
 
@@ -1295,6 +1362,7 @@ namespace
         immediate_free = im;
     }
 
+#if !IN_JUL19
     owner_group_type* find_owner_group(U32 owner)
     {
         owner_group_list::node_type* it = owner_groups.begin();
@@ -1418,6 +1486,7 @@ namespace
         else
             decal.group_next->group_prev = &decal;
     }
+#endif
 
 #define MAX_DECALS 128 // GUESSED NAME
 
@@ -1437,7 +1506,9 @@ namespace
         decal_instance* move_decal = &decals[decals_used];
         if (decal != move_decal) {
             *decal = *move_decal;
+#if !IN_JUL19
             relink_in_owner_group(*decal);
+#endif
         }
         decals_sorted = false;
     }
@@ -1498,32 +1569,44 @@ namespace
         }
     }
 
+#if IN_JUL19
+    decal_instance* create_decal(const emit_context& ec, const xMat4x3* driver)
+#else
     decal_instance* create_decal(const emit_context& ec, const xMat4x3* driver, owner_group_type* owner_group)
+#endif
     {
         decal_instance* decal = alloc_decal();
         if (!decal) return NULL;
         decal->ec = ec;
+#if RAT || ROTU
         if (++order_current_place >= MAX_DECALS) {
             order_current_place = 0;
         }
         decal->order = order_current_place;
+#endif
         decal->driver = driver;
         decal->texture = ec.texture;
         decal->color = g_WHITE;
         decal->age = 0.0f;
+#if !IN_JUL19
         decal->age_rate = 1.0f;
         decal->driver_ent = NULL;
         decal->driver_atomic = NULL;
+#endif
+#if RAT || ROTU
         decal->conv_translation = 0.0f;
+#endif
         decal->uvmat.right.assign(1.0f, 0.0f);
         decal->uvmat.up.assign(0.0f, 1.0f);
         decal->uvmat.pos.assign(0.0f, 0.0f);
+#if !IN_JUL19
         if (!ec.owner) {
             decal->owner_group = NULL;
             decal->group_prev = decal->group_next = NULL;
         } else {
             add_to_owner_group(*decal, owner_group);
         }
+#endif
 
         RwTextureSetAddressing(ec.texture, rwTEXTUREADDRESSCLAMP);
 
@@ -1555,13 +1638,19 @@ namespace
     {
         xMEMMGR_PUSH_TAG(eMemMgrTag_DecalRWMalloc);
 
+#if !IN_JUL19
         remove_from_owner_group(decal);
+#endif
         switch (decal.type) {
         case DECAL_TYPE_CARD:
             break;
         case DECAL_TYPE_ATOMIC:
             if (decal.ec.destAtomicCB) {
+#if RAT || ROTU
                 decal.ec.destAtomicCB(decal.data.atomic, decal.ec.context);
+#else
+                decal.ec.destAtomicCB(decal.data.atomic);
+#endif
             }
             destroy_atomic(decal.data.atomic);
             break;
@@ -1573,6 +1662,7 @@ namespace
         xMEMMGR_POP_TAG();
     }
 
+#if !IN_JUL19
     bool check_skip_emit(const emit_context& ec, owner_group_type* owner_group)
     {
         if (ec.hard_max_owned > 0 && owner_group && owner_group->size >= ec.hard_max_owned) {
@@ -1581,6 +1671,7 @@ namespace
         }
         return false;
     }
+#endif
 
     void set_immediate_indices(U16* index, const RpTriangle* tri, S32 tri_size)
     {
@@ -1596,8 +1687,13 @@ namespace
 
     S32 compare_decals(const void* e1, const void* e2)
     {
+#if IN_JUL19
+        const decal_instance* d1 = (const decal_instance*)e1;
+        const decal_instance* d2 = (const decal_instance*)e2;
+#else
         const decal_instance* d1 = *(const decal_instance**)e1;
         const decal_instance* d2 = *(const decal_instance**)e2;
+#endif
 
         if (d1->type != d2->type) return d1->type - d2->type;
         if (d1->texture != d2->texture) {
@@ -1606,21 +1702,53 @@ namespace
         if (d1->blend_mode_id != d2->blend_mode_id) {
             return d1->blend_mode_id - d2->blend_mode_id;
         }
+#if RAT || ROTU
         if (d1->driver != d2->driver) {
             return d1->driver - d2->driver;
         }
         return d1->order - d2->order;
+#elif IN_JUL19
+        if (d1->driver != d2->driver) {
+            return d1->driver - d2->driver;
+        }
+        return 0;
+#else
+        return d1->driver - d2->driver;
+#endif
     }
 
     void begin_render()
     {
+#if IN_JUL19
+        old_zbias = xRenderStateGetZBias();
+        xRenderStateSetZBias(old_zbias + tweak::zbias);
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+#else
         xRenderStateSetZBias(tweak::zbias);
+#if !RAT && !ROTU
+        old_zRenderState = zRenderStateCurrent();
+        zRenderState(SDRS_Decal);
+#endif
+#endif
         iCameraSetFogRenderStates();
     }
 
     void end_render(const xMat4x3*)
     {
+#if IN_JUL19
+        xRenderStateSetZBias(old_zbias);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+#else
         xRenderStateResetZBias();
+#if !RAT && !ROTU
+        zRenderState(old_zRenderState);
+#endif
+#endif
         xFXHighDynamicRangeBrighten(false);
     }
 
@@ -1629,12 +1757,20 @@ namespace
         if (immediate_indices_used > 0) {
             RwIm3DVertex* verts = gRenderBuffer.m_vertex;
             U16* indices = gRenderBuffer.m_index;
+#if IN_JUL19
+            RwIm3DTransform(verts, immediate_verts_used, (RwMatrix*)mat,
+                            rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, indices, immediate_indices_used);
+            RwIm3DEnd();
+#else
             xIMRenderIndexedLegacy(verts, immediate_verts_used, (const RwMatrix*)mat,
                                    rwPRIMTYPETRILIST, indices, immediate_indices_used);
+#endif
             immediate_verts_used = immediate_indices_used = 0;
         }
     }
 
+#if RAT || ROTU
     void flush_render_immediate(const decal_instance* instance)
     {
         if (!instance) {
@@ -1652,18 +1788,24 @@ namespace
 
         flush_render_immediate(decal_mat);
     }
+#endif
 
     void begin_render_immediate()
     {
         immediate_verts_used = immediate_indices_used = 0;
     }
 
-    void end_render_immediate(const xMat4x3* mat); // UNUSED
+    void end_render_immediate(const xMat4x3* mat)
+    {
+        flush_render_immediate(mat);
+    }
 
+#if RAT || ROTU
     void end_render_immediate(const decal_instance* instance)
     {
         flush_render_immediate(instance);
     }
+#endif
 
     inline void render_decal_atomic(const decal_instance& decal)
     {
@@ -1694,10 +1836,12 @@ namespace
 
             RwFrame* frame = RpAtomicGetFrame(decal.data.atomic);
             frame->ltm = *(const RwMatrix*)decal.driver;
+#if RAT || ROTU
             if (!xfeq0(decal.conv_translation)) {
                 xASSERT_L(2261, decal.driver_ent);
                 xVec3AddScaled((xVec3*)&frame->ltm.pos, &xModelGetFrame(decal.driver_ent->model)->right, decal.conv_translation);
             }
+#endif
             RwMatrixUpdate(&frame->ltm);
             RpAtomicRender(decal.data.atomic);
 
@@ -1718,7 +1862,11 @@ namespace
 
         if (immediate_verts_used + im.vert_size > IRENDER_NUM_VERTEX ||
             immediate_indices_used + im.index_size > IRENDER_NUM_INDEX) {
+#if RAT || ROTU
             flush_render_immediate(&decal);
+#else
+            flush_render_immediate(decal.driver);
+#endif
         }
         const U16* iindex = im.index;
         const U16* end_iindex = iindex + im.index_size;
@@ -1830,6 +1978,7 @@ namespace
         }
     }
 
+#if !IN_JUL19
     inline bool check_destructible(xEnt& ent)
     {
         switch (ent.baseType) {
@@ -1842,6 +1991,7 @@ namespace
         }
         return false;
     }
+#endif
 
     struct cb_decal_hits_ent
     {
@@ -1850,11 +2000,18 @@ namespace
         const xSphere& o;
         const emit_context& ec;
         S32 check;
+#if !IN_JUL19
         bool skip_destructible;
+#endif
 
+#if IN_JUL19
+        cb_decal_hits_ent(const xBox& box, const xMat4x3& mat, const xSphere& o, const emit_context& ec, S32 check)
+            : box(box), mat(mat), o(o), ec(ec), check(check) {}
+#else
         cb_decal_hits_ent(const xBox& box, const xMat4x3& mat, const xSphere& o, const emit_context& ec, S32 check,
                           bool skip_destructible)
             : box(box), mat(mat), o(o), ec(ec), check(check), skip_destructible(skip_destructible) {}
+#endif
 
         bool operator()(xEnt& ent)
         {
@@ -1867,9 +2024,12 @@ namespace
             if (!ent.model) {
                 return true;
             }
+#if !IN_JUL19
             if (skip_destructible && check_destructible(ent)) {
                 return true;
             }
+#endif
+#if RAT || ROTU
             if (ent.baseType == eBaseTypeFrozenProjectile) {
                 return true;
             }
@@ -1900,6 +2060,7 @@ namespace
                     return true;
                 }
             }
+#endif
 
             if (tweak::debug::render_hit_tests) {
                 xDrawSetColor(g_BLUE);
@@ -1909,9 +2070,15 @@ namespace
                 return true;
             }
 
+#if RAT || ROTU
             if (!xModelIsPreinstanced(ent.model)) {
                 xDecal::emit(ec, mat, *ent.model, xEntMoves(ent), &ent);
             }
+#elif IN_JUL19
+            xDecal::emit(ec, mat, *ent.model, xEntMoves(ent));
+#else
+            xDecal::emit(ec, mat, *ent.model, xEntMoves(ent), &ent);
+#endif
             return true;
         }
     };
@@ -1922,10 +2089,17 @@ namespace
         const xSphere& o;
         const emit_context& ec;
         S32 check;
+#if !IN_JUL19
         bool skip_destructible;
+#endif
 
+#if IN_JUL19
+        cb_decal_sphere_hits_ent(xMat4x3& mat, const xSphere& o, const emit_context& ec, S32 check)
+            : mat(mat), o(o), ec(ec), check(check) {}
+#else
         cb_decal_sphere_hits_ent(xMat4x3& mat, const xSphere& o, const emit_context& ec, S32 check, bool skip_destructible)
             : mat(mat), o(o), ec(ec), check(check), skip_destructible(skip_destructible) {}
+#endif
         bool operator()(xEnt& ent)
         {
             if (!(ent.collType & check)) {
@@ -1937,9 +2111,11 @@ namespace
             if (!ent.model) {
                 return true;
             }
+#if !IN_JUL19
             if (skip_destructible && check_destructible(ent)) {
                 return true;
             }
+#endif
             xCollis coll;
             coll.dist = HUGE;
             coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
@@ -1953,11 +2129,16 @@ namespace
             }
 
             xMat3x3LookVec(&mat, &coll.hdng.negate());
+#if IN_JUL19
+            xDecal::emit(ec, mat, *ent.model, xEntMoves(ent));
+#else
             xDecal::emit(ec, mat, *ent.model, xEntMoves(ent), &ent);
+#endif
             return true;
         }
     };
 
+#if !IN_JUL19
     inline bool check_driver_hidden(const decal_instance& decal)
     {
         if (!decal.driver_ent) {
@@ -1971,6 +2152,7 @@ namespace
         }
         return false;
     }
+#endif
 
 #if DEBUG || RELEASE
     S32 debug_volumes_start;
@@ -2002,12 +2184,14 @@ namespace
 #if DEBUG || RELEASE
     void render_subset(U32 owner); // UNUSED
 
+#if !IN_JUL19
     DECOMP_FORCEBLOCK((const decal_instance& decal) {
         check_driver_hidden(decal);
         render_decal_atomic(decal);
         xFXHighDynamicRangeIsBright();
         render_decal_immediate(decal);
     })
+#endif
 #endif
 
 #if DEBUG || RELEASE
@@ -2053,7 +2237,11 @@ namespace
         ec.curve = NULL;
         xDecal::emit(ec, mat, 0x5E);
 
+#if RAT || ROTU
         zRenderState(eRenderStateAlphaModels);
+#else
+        zRenderState(SDRS_AlphaModels);
+#endif
     }
 
     void debug_emit_from_camera()
@@ -2148,16 +2336,22 @@ namespace
 
 namespace xDecal
 {
+#if !IN_JUL19
     char* blend_mode_labels[] = { "Average", "Additive", "Bright (Sun-Shiny)" };
+#endif
     char* animix_labels[] = { "color \001red", "color \002green", "color \003blue", "color alpha", "scale u", "scale v" };
 }
 
 void xDecal::scene_enter()
 {
     decals = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance[MAX_DECALS];
+#if !IN_JUL19
     render_list = xMEMNEW(eMemMgrTag_Decal, 0) decal_instance*[MAX_DECALS];
+#endif
     immediate_buffer = xMEMNEW(eMemMgrTag_Decal, 0) immediate_mode_data[MAX_IMMEDIATE];
+#if !IN_JUL19
     owner_groups.create(MAX_OWNER_GROUPS, xMEMTAG(eMemMgrTag_Decal,) NULL);
+#endif
     debug_init();
     decals_used = 0;
     reset();
@@ -2190,11 +2384,14 @@ void xDecal::reset()
     idata->next = NULL;
     immediate_free = immediate_buffer;
 
+#if !IN_JUL19
     owner_groups.reset();
+#endif
     decals_used = 0;
     decals_sorted = true;
 }
 
+#if RAT || ROTU
 namespace xDecal
 {
     void update_conveyed_decal(decal_instance* decal, F32 dt)
@@ -2240,13 +2437,17 @@ namespace xDecal
         }
     }
 }
+#endif
+
 void xDecal::update(F32 dt)
 {
+#if RAT || ROTU
 #if DEBUG
     F32 dt_mult = 1.0f;
 #else
     S32 mem_free = iMemMgrGetMinFreeSpace();
     F32 dt_mult = mem_free < 300 * 1024 ? 1.0f + 4.0f * (1.0f - (mem_free - 100 * 1024) / (200.0f * 1024.0f)) : 1.0f;
+#endif
 #endif
 
     debug_update(dt);
@@ -2254,16 +2455,28 @@ void xDecal::update(F32 dt)
     decal_instance* decal = decals;
     decal_instance* end_decal = decal + decals_used;
     for (; decal != end_decal; decal++) {
+#if RAT || ROTU
         if (is_conveyor_belt(decal->driver_ent)) {
             update_conveyed_decal(decal, dt);
         }
+#endif
 
+#if IN_JUL19
+        if (!(decal->ec.flags & emit_context::FLAG_PERMANENT)) {
+            decal->age += dt;
+            if (decal->age >= decal->ec.life) {
+#else
         if (!(decal->ec.flags & emit_context::FLAG_PERMANENT) && !((decal->ec.flags & emit_context::FLAG_PAUSE) && decal->age >= decal->ec.pause_time)) {
+#if RAT || ROTU
             decal->age += dt_mult * (dt * decal->age_rate);
+#else
+            decal->age += dt * decal->age_rate;
+#endif
             if ((decal->ec.flags & emit_context::FLAG_PAUSE) && decal->age > decal->ec.pause_time) {
                 decal->age = decal->ec.pause_time;
             }
             if (decal->age > decal->ec.life) {
+#endif
                 if (decal->ec.flags & emit_context::FLAG_CYCLE)
                     decal->age -= decal->ec.life;
                 else {
@@ -2287,26 +2500,48 @@ void xDecal::render_all()
 
     if (!decals_sorted) {
         decals_sorted = true;
+#if IN_JUL19
+        qsort(decals, decals_used, sizeof(decal_instance), compare_decals);
+#else
         for (S32 i = 0; i < decals_used; i++) {
             render_list[i] = &decals[i];
         }
         qsort(render_list, decals_used, sizeof(decal_instance*), compare_decals);
+#endif
     }
 
     begin_render();
     decal_instance* decal;
+#if IN_JUL19
+    decal_instance* it = decals;
+    decal_instance* const end = it + decals_used;
+#else
     decal_instance** it = render_list;
     decal_instance** const end = it + decals_used;
+#endif
     U32 blend_mode = (U32)-1;
     while (it != end) {
+#if IN_JUL19
+        decal = it;
+#else
         decal = *it;
+#endif
         if (decal->type != DECAL_TYPE_ATOMIC) {
             break;
         }
+#if IN_JUL19
+        if (!(decal->ec.flags & emit_context::FLAG_HIDDEN)) {
+#else
         if (!(decal->ec.flags & emit_context::FLAG_HIDDEN) && !check_driver_hidden(*decal)) {
+#endif
             if (blend_mode != decal->blend_mode_id) {
                 blend_mode = decal->blend_mode_id;
+#if RAT || ROTU
                 xRenderStateBlendAndZModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1], FALSE, TRUE);
+#else
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)decal->blend_mode[0]);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)decal->blend_mode[1]);
+#endif
                 xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
             }
             render_decal_atomic(*decal);
@@ -2319,11 +2554,21 @@ void xDecal::render_all()
     const xMat4x3* driver = NULL;
     const decal_instance* prev_rendered = NULL;
     for (; it != end; it++) {
+#if IN_JUL19
+        decal = it;
+        if (!(decal->ec.flags & emit_context::FLAG_HIDDEN)) {
+#else
         decal = *it;
         if (!(decal->ec.flags & emit_context::FLAG_HIDDEN) && !check_driver_hidden(*decal)) {
+#endif
+#if RAT || ROTU
             if (texture != decal->texture || blend_mode != decal->blend_mode_id || driver != decal->driver ||
                 (prev_rendered && !xfeq0(prev_rendered->conv_translation - decal->conv_translation))) {
                 flush_render_immediate(prev_rendered);
+#else
+            if (texture != decal->texture || blend_mode != decal->blend_mode_id || driver != decal->driver) {
+                flush_render_immediate(driver);
+#endif
                 driver = decal->driver;
                 if (texture != decal->texture) {
                     texture = decal->texture;
@@ -2332,7 +2577,12 @@ void xDecal::render_all()
                 }
                 if (blend_mode != decal->blend_mode_id) {
                     blend_mode = decal->blend_mode_id;
+#if RAT || ROTU
                     xRenderStateBlendModesSet((RwBlendFunction)decal->blend_mode[0], (RwBlendFunction)decal->blend_mode[1]);
+#else
+                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)decal->blend_mode[0]);
+                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)decal->blend_mode[1]);
+#endif
                     xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
                 }
             }
@@ -2340,14 +2590,20 @@ void xDecal::render_all()
             prev_rendered = decal;
         }
     }
+#if RAT || ROTU
     end_render_immediate(prev_rendered);
+#else
+    end_render_immediate(driver);
+#endif
     end_render(NULL);
 }
 
+#if !IN_JUL19
 void xDecal::set_default_emit_context(emit_context& context)
 {
     memset(&context, 0, sizeof(emit_context));
 }
+#endif
 
 void xDecal::emit(const emit_context& ec, const xMat4x3& mat, S32 check_flags)
 {
@@ -2367,17 +2623,31 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, S32 check_flags)
         emit_env(ec, mat);
     }
     if (check_flags & k_XENT_COLLTYPE_PC) {
+#if RAT || ROTU
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             if (xSphereHitsOBB(CURPLAYERS[i]->bound.sph.center, CURPLAYERS[i]->bound.sph.r, box, mat)) {
                 emit(ec, mat, *CURPLAYERS[i]->model, true, CURPLAYERS[i]);
             }
         }
+#else
+        if (xSphereHitsOBB(ZPLAYER->bound.sph.center, ZPLAYER->bound.sph.r, box, mat)) {
+#if IN_JUL19
+            emit(ec, mat, *ZPLAYER->model, true);
+#else
+            emit(ec, mat, *ZPLAYER->model, true, ZPLAYER);
+#endif
+        }
+#endif
     }
 
     if (check_flags & (k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC)) {
         xSphere o;
         iSphereInitBoundOBB(&o, &box, &mat);
+#if IN_JUL19
+        cb_decal_hits_ent cb(box, mat, o, ec, check_flags);
+#else
         cb_decal_hits_ent cb(box, mat, o, ec, check_flags, (ec.flags & emit_context::FLAG_SKIP_DESTRUCTIBLE) != 0);
+#endif
 
         xBound bound;
         bound.type = k_XBOUNDTYPE_BOX;
@@ -2409,6 +2679,7 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     xVec3 best_dir = { 0.0f, -1.0f, 0.0f };
 
     if (check_flags & k_XENT_COLLTYPE_PC) {
+#if RAT || ROTU
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             coll.dist = HUGE;
             coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
@@ -2428,6 +2699,19 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
                 emit(ec, mat, *CURPLAYERS[i]->model, true, CURPLAYERS[i]);
             }
         }
+#else
+        coll.dist = HUGE;
+        coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
+        xSphereHitsBound(&o, &ZPLAYER->bound, &coll);
+        if ((coll.flags & k_HIT_IT) && coll.dist > 0.0f) {
+            xMat3x3LookVec(&mat, &coll.hdng.negate());
+#if IN_JUL19
+            emit(ec, mat, *ZPLAYER->model, true);
+#else
+            emit(ec, mat, *ZPLAYER->model, true, ZPLAYER);
+#endif
+        }
+#endif
     }
 
     if (check_flags & k_XENT_COLLTYPE_ENV) {
@@ -2440,7 +2724,11 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     }
 
     if (check_flags & (k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC)) {
+#if IN_JUL19
+        cb_decal_sphere_hits_ent cb(mat, o, ec, check_flags);
+#else
         cb_decal_sphere_hits_ent cb(mat, o, ec, check_flags, (ec.flags & emit_context::FLAG_SKIP_DESTRUCTIBLE) != 0);
+#endif
         xBound bound;
         xBoundFromSphere(bound, center, radius);
         if (check_flags & (k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN)) {
@@ -2453,25 +2741,39 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     }
 }
 
+#if IN_JUL19
+void xDecal::emit(const emit_context& ec, const xMat4x3& mat, const xModelInstance& model, bool moving_model)
+#else
 void xDecal::emit(const emit_context& ec, const xMat4x3& mat, const xModelInstance& model, bool moving_model, xEnt* driver_ent)
+#endif
 {
     for (const xModelInstance* m = &model; m; m = m->Next) {
         if (!(m->Flags & ModelInstance_NoRender) && (m->Flags & ModelInstance_Render)) {
+#if IN_JUL19
+            emit(ec, mat, m->Data, (const xMat4x3*)m->Mat, moving_model);
+#else
             emit(ec, mat, m->Data, (const xMat4x3*)m->Mat, moving_model, driver_ent);
+#endif
         }
     }
 }
 
+#if IN_JUL19
+void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, const xMat4x3* model_mat, bool moving_model)
+#else
 void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, const xMat4x3* model_mat, bool moving_model,
                   xEnt* driver_ent)
+#endif
 {
     if (decals_used >= MAX_DECALS) {
         return;
     }
+#if !IN_JUL19
     owner_group_type* owner_group = !ec.owner ? NULL : find_owner_group(ec.owner);
     if (check_skip_emit(ec, owner_group)) {
         return;
     }
+#endif
 
     RpGeometry* geom = RpAtomicGetGeometry(model);
     RpTriangle* tri = RpGeometryGetTriangles(geom);
@@ -2546,10 +2848,14 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
     bool skinned = mountable && RpSkinGeometryGetSkin(RpAtomicGetGeometry(model));
     const xMat4x3* driver = (skinned || moving_model) ? model_mat : NULL;
 
+#if IN_JUL19
+    decal_instance* decal = create_decal(ec, driver);
+#else
     decal_instance* decal = create_decal(ec, driver, owner_group);
     xASSERT_L(3333, decal != 0);
     decal->driver_ent = driver_ent;
     decal->driver_atomic = driver_ent->model->Data;
+#endif
 
     if (!skinned && arg->out.vert_size <= MAX_IMMEDIATE_VERTS && arg->out.tri_size <= MAX_IMMEDIATE_TRIS && immediate_free) {
         decal->type = DECAL_TYPE_IMMEDIATE;
@@ -2564,6 +2870,7 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
 
         if (decal->driver) {
             transform_combo_vertices(im->vert, arg->out.vert, arg->out.vert_size, vert);
+#if RAT || ROTU
             if (is_conveyor_belt(decal->driver_ent)) {
                 im->x_min = im->x_max = im->vert[0].x;
                 for (S32 i = 1; i < im->vert_size; i++) {
@@ -2575,6 +2882,7 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
                     }
                 }
             }
+#endif
         } else {
             transform_combo_vertices(im->vert, arg->out.vert, arg->out.vert_size, decal_vert);
             transform_points(im->vert, im->vert, arg->out.vert_size, mat);
@@ -2583,10 +2891,13 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
             S32 asdf = 1234;
         }
 
+#if RAT || ROTU
         if (ec.emitVertListCB) {
             ec.emitVertListCB(im->vert, im->index, im->index_size, decal->driver, decal->driver_ent, ec.context);
         }
+#endif
     } else {
+#if RAT || ROTU
 #if !DEBUG
         if (iMemMgrGetMinFreeSpace() <= 100 * 1024) {
             decal->type = DECAL_TYPE_CARD;
@@ -2594,6 +2905,7 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
             free_decal(decal);
             goto cleanup;
         }
+#endif
 #endif
 
         decal->type = DECAL_TYPE_ATOMIC;
@@ -2618,13 +2930,21 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
 
         copy_atomic_tris(decal->data.atomic, arg->out.tri);
 
+#if RAT || ROTU
         RwSphere* o = (!driver || is_conveyor_belt(driver_ent)) ? NULL : &model->boundingSphere;
+#else
+        RwSphere* o = !driver ? NULL : &model->boundingSphere;
+#endif
         complete_decal_atomic(decal->data.atomic, arg->out.uv, o);
 
         xASSERT_L(3438, RpAtomicGetFrame(decal->data.atomic) != 0);
 
         if (ec.emitAtomicCB) {
+#if RAT || ROTU
             ec.emitAtomicCB(decal->data.atomic, decal->driver, decal->driver_ent, ec.context);
+#else
+            ec.emitAtomicCB(decal->data.atomic, decal->driver);
+#endif
         }
     }
 
@@ -2644,10 +2964,12 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
     if (decals_used >= MAX_DECALS) {
         return;
     }
+#if !IN_JUL19
     owner_group_type* owner_group = !ec.owner ? NULL : find_owner_group(ec.owner);
     if (check_skip_emit(ec, owner_group)) {
         return;
     }
+#endif
 
     xMEMMGR_PUSH_TAG(eMemMgrTag_DecalRWMalloc);
 
@@ -2705,7 +3027,11 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
         goto cleanup;
     }
 
+#if IN_JUL19
+    decal_instance* decal = create_decal(ec, NULL);
+#else
     decal_instance* decal = create_decal(ec, NULL, owner_group);
+#endif
     xASSERT_L(3534, decal != 0);
 
     if (carg->out.vert_size <= MAX_IMMEDIATE_VERTS && immediate_free) {
@@ -2725,10 +3051,13 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
 
         transform_points(im->vert, carg->out.vert, im->vert_size, mat);
 
+#if RAT || ROTU
         if (ec.emitVertListCB) {
             ec.emitVertListCB(im->vert, im->index, im->index_size, decal->driver, decal->driver_ent, ec.context);
         }
+#endif
     } else {
+#if RAT || ROTU
 #if !DEBUG
         S32 free_space = iMemMgrGetMinFreeSpace();
         if (free_space <= 100 * 1024) {
@@ -2737,6 +3066,7 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
             free_decal(decal);
             goto cleanup;
         }
+#endif
 #endif
 
         decal->type = DECAL_TYPE_ATOMIC;
@@ -2766,9 +3096,11 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
         complete_decal_atomic(decal->data.atomic, carg->out.uv, NULL);
         xASSERT_L(3612, RpAtomicGetFrame(decal->data.atomic) != 0);
 
+#if RAT || ROTU
         if (ec.emitAtomicCB) {
             ec.emitAtomicCB(decal->data.atomic, decal->driver, decal->driver_ent, ec.context);
         }
+#endif
     }
 
 cleanup:
@@ -2862,7 +3194,7 @@ void xDecalEmitter::init(S32 max_size, const char* debug_name)
 {
     xASSERT_L(3778, max_size > 0);
     register_emitter(this);
-    units.init(max_size, eMemMgrTag_Decal);
+    units.init(max_size xMEMTAG(, eMemMgrTag_Decal));
     debug_init(debug_name);
 }
 
@@ -3275,7 +3607,11 @@ void xDecalEmitter::create_test_curve(size_t size)
 
 void xDecalEmitter::move_spiral_to_player()
 {
+#if RAT || ROTU
     const xMat4x3& mat = *(xMat4x3*)CURPLAYERS[0]->model->Mat;
+#else
+    const xMat4x3& mat = *(xMat4x3*)ZPLAYER->model->Mat;
+#endif
     debug->spiral.center = mat.pos;
 }
 
@@ -3353,6 +3689,7 @@ void xDecalSimple::Setup(U32 textureID)
     numFrameSkipCount = MAX_FRAMES_TO_SKIP;
 }
 
+#if RAT || ROTU
 void xDecalSimple::CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJSP, bool castOnEnts)
 {
     xVec3 center;
@@ -3398,6 +3735,7 @@ void xDecalSimple::CastDecal(xMat4x3* Mat, F32 intensity, F32 size, bool castOnJ
         }
     }
 }
+#endif
 
 void xDecalSimple::Reset()
 {

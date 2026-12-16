@@ -49,7 +49,11 @@ struct zPlatFMRunTime
     xQuat destQuat;
 };
 
+#if RAT || ROTU
 struct zPlatform : zEnt, zEntAnimData
+#else
+struct zPlatform : zEnt
+#endif
 {
     xPlatformAsset* plat_asset;
     xEntMotion motion;
