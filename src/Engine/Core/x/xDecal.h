@@ -205,8 +205,8 @@ struct xDecalEmitter
     void debug_update(F32 dt);
     void debug_update_curve();
     bool debug_need_update() const;
-    void add_tweaks(const char* prefix);
 #if DEBUG || RELEASE
+    void add_tweaks(const char* prefix);
     void add_spiral_tweaks();
     void update_curve_tweaks();
     void create_test_curve(size_t size);
@@ -216,6 +216,8 @@ struct xDecalEmitter
     static void on_change_node_time(const tweak_info& info);
     static void on_change_texture(const tweak_info& info);
     static void on_change_ztest(const tweak_info&);
+#else
+    void add_tweaks(const char*) {}
 #endif
 };
 
@@ -255,8 +257,6 @@ inline void xDecalEmitter::debug_init(const char*) {}
 inline void xDecalEmitter::debug_update(F32) {}
 
 inline void xDecalEmitter::debug_update_curve() {}
-
-inline void xDecalEmitter::add_tweaks(const char*) {}
 #endif
 
 class xDecalSimple
