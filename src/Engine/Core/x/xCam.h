@@ -128,16 +128,23 @@ struct xCamTransitionParams : xCamConfigCommon
 struct xCam
 {
     xMat4x3 mat;
+#if RAT || ROTU
     xMat4x3 coll_mat;
+#endif
     F32 fov;
     S32 flags;
     U32 owner;
     xCamGroup* group;
     xPad::analog_data analog;
+#if !RAT && !ROTU
+    F32 motion_factor;
+#endif
     xCamCoordType coord_type;
     xCamOrientType orient_type;
     xCamSpatialInfo spatial;
+#if RAT || ROTU
     xCamSpatialInfo coll_spatial;
+#endif
     xCamConfigCommon cfg_common;
 
     bool started() const { return flags & 0x1; }
@@ -147,32 +154,42 @@ struct xCam
     bool blendingTo() const; // UNUSED
     bool blendingFrom() const; // UNUSED
 
+#if RAT || ROTU
     virtual xCam* get_final_dest() { return this; }
     virtual zCamSplineCommonMix* get_common_mix() { return NULL; }
+#endif
     virtual void create();
     virtual void destroy() {}
     virtual void start();
     virtual void stop();
     virtual void update(xScene& scene, F32 dt) = 0;
+#if RAT || ROTU
     virtual void pre_update(xScene&) {}
     virtual void post_update(xScene&) {}
     virtual xCam* get_next() { return flags & 0x1 ? this : NULL; }
     virtual xCam* find_camera(U32 ownerID) { return owner == ownerID ? this : NULL; }
     virtual zCam2Player* get_zCam2Player() const { return NULL; }
     virtual F32 getCameraPlayerAudioBias() const { return 0.0f; }
+#else
+    virtual xCam* get_next() { return NULL; }
+#endif
     virtual xCamConfigFollow* config_follow() { return NULL; }
 
+#if RAT || ROTU
     void do_update(xScene& scene, F32 dt)
     {
         pre_update(scene);
         update(scene, dt);
         post_update(scene);
     }
+#endif
 
     static void scene_enter();
     static void scene_exit();
 
+#if RAT || ROTU
     void refresh_mat(xMat4x3& mat, const xCamSpatialInfo& spatial);
+#endif
     void refresh_mat();
 #if DEBUG || RELEASE
     void debug_init();
@@ -222,6 +239,9 @@ private:
     friend struct xCamBlend;
     friend class zCamPoolBase;
 
+#if !RAT && !ROTU
+    S32 group_index;
+#endif
     S32 group_flags;
     xCamBlend* blender;
 
@@ -246,6 +266,9 @@ public:
 };
 
 #define MAX_BLEND_CAMS 4 // GUESSED NAME
+#if !RAT && !ROTU
+#define MAX_OWNED_CAMS 32 // GUESSED NAME
+#endif
 
 struct xCamGroup
 {
@@ -253,7 +276,9 @@ struct xCamGroup
     void destroy();
     void reset();
     void update(xScene& scene, F32 dt);
+#if RAT || ROTU
     void transition_to(xCam& cam, const xCamTransitionParams* params, bool force_cut, bool force_restart);
+#endif
     void add(xCam& cam, bool force_cut);
     void remove(xCam& cam, bool);
     void get_view_window(xVec2& vw); // UNUSED
@@ -265,6 +290,32 @@ struct xCamGroup
         }
         cam.group = NULL;
     }
+
+#if !RAT && !ROTU
+    S32 insert(xCam& cam)
+    {
+        cam.group = this;
+        cam.group_index = size;
+        owned[size] = &cam;
+        size++;
+        return size - 1;
+    }
+
+    void erase(xCam& cam)
+    {
+        erase(cam.group_index);
+    }
+
+    void erase(S32 index)
+    {
+        size--;
+        xCam& c = *owned[index];
+        c.group = NULL;
+        c.group_index = -1;
+        owned[index] = owned[size];
+        owned[index]->group_index = index;
+    }
+#endif
 
     void notify_released(xCam& cam);
     void set_child_flags(S32 add, S32 remove);
@@ -285,22 +336,40 @@ struct xCamGroup
 #endif
 
     xMat4x3 mat;
+#if RAT || ROTU
     xMat4x3 coll_mat;
     xVec3 coll_atXZ;
     F32 cameraPlayerAudioBias;
+#endif
     xVec3 vel;
     F32 fov;
     F32 fov_default;
     S32 flags;
     xCam* primary;
+#if IN_JUL19
+    xPad::analog_data* analog;
+#else
     xPad::analog_data analog;
+#endif
 
 private:
     xCamBlend* grab_blend_cam();
+#if RAT || ROTU
     void set_primary(xCam* toCamera, bool force_restart);
     xCam* get_blend(xCamTransition* transition, xCam& to);
+#else
+    S32 get_next() const;
+    S32 get_blend(S32 to_index);
+    void set_primary(S32 index);
+    void flush_dead();
+#endif
     xCamBlend* create_blend();
 
+#if !RAT && !ROTU
+    xCam* owned[MAX_OWNED_CAMS];
+    S32 size;
+    S32 primary_index;
+#endif
     S32 child_flags;
     S32 child_flags_mask;
     xCamBlend* blend_cam[MAX_BLEND_CAMS];
@@ -363,19 +432,25 @@ private:
 
 struct xCamBlend : xCam
 {
+#if RAT || ROTU
     virtual zCam2Player* get_zCam2Player() const { return src->get_zCam2Player(); }
     virtual xCam* get_final_dest() { return dst->get_final_dest(); }
+#endif
 
     virtual void create();
     virtual void destroy();
     virtual void start();
     virtual void stop();
+#if RAT || ROTU
     virtual void pre_update(xScene& scene);
     virtual void post_update(xScene& scene);
+#endif
     virtual void update(xScene& scene, F32 dt);
     virtual xCam* get_next();
+#if RAT || ROTU
     virtual F32 getCameraPlayerAudioBias() const;
     virtual xCam* find_camera(U32 ownerID);
+#endif
 
     void attach(xCam& src, xCam& dst);
     void reverse();
@@ -387,11 +462,13 @@ struct xCamBlend : xCam
     xCamCoordSphere& convert(const xCam& cam, xCamCoordSphere& c) const;
     xQuat& convert(const xCam& cam, xQuat& c) const;
     xCamOrientEuler& convert(const xCam& cam, xCamOrientEuler& c) const;
+#if RAT || ROTU
     xVec3& coll_convert(const xCam& cam, xVec3& c) const;
     xCamCoordCylinder& coll_convert(const xCam& cam, xCamCoordCylinder& c) const;
     xCamCoordSphere& coll_convert(const xCam& cam, xCamCoordSphere& c) const;
     xQuat& coll_convert(const xCam& cam, xQuat& c) const;
     xCamOrientEuler& coll_convert(const xCam& cam, xCamOrientEuler& c) const;
+#endif
 
 #if DEBUG || RELEASE
     virtual void debug_render();
@@ -400,9 +477,13 @@ struct xCamBlend : xCam
 
     xCam* src;
     xCam* dst;
+#if RAT || ROTU
     xCamBias* bias;
     xCamTimeBias timeBias;
     xCamTransition* transition;
+#else
+    F32 time;
+#endif
 };
 
 struct xCamDebug : xCam
@@ -627,6 +708,14 @@ inline void xCam::spring_interp(xVec3& s, F32& v, const xVec3& s0, const xVec3& 
     s.z = u * dz + s1.z;
 }
 
+// UNUSED (code from Incredibles GC)
+inline void xCam::spring_interp(xVec3& s, xVec3& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e)
+{
+    spring_interp(s.x, v.x, s0.x, s1.x, dt, speed, e);
+    spring_interp(s.y, v.y, s0.y, s1.y, dt, speed, e);
+    spring_interp(s.z, v.z, s0.z, s1.z, dt, speed, e);
+}
+
 inline void xCam::spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e)
 {
     F32 dx = s0.x - s1.x, dz = s0.z - s1.z;
@@ -728,6 +817,7 @@ inline xCamOrientEuler& xCamBlend::convert(const xCam& cam, xCamOrientEuler& c) 
     }
 }
 
+#if RAT || ROTU
 inline xVec3& xCamBlend::coll_convert(const xCam& cam, xVec3& c) const
 {
     switch (cam.coord_type) {
@@ -785,5 +875,6 @@ inline xCamOrientEuler& xCamBlend::coll_convert(const xCam& cam, xCamOrientEuler
         xFAIL_RETURN_VALUE_L(1113, c);
     }
 }
+#endif
 
 #endif

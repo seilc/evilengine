@@ -34,6 +34,9 @@ struct xVec3
 #if !RAT && !ROTU
     xVec3 operator+(const xVec3& v) const { xVec3 r = *this; r += v; return r; }
     xVec3 operator-(const xVec3& v) const { xVec3 r = *this; r -= v; return r; }
+    xVec3 operator*(F32 s) const { xVec3 r = *this; r *= s; return r; }
+    xVec3 operator/(F32 f) const { xVec3 r = *this; r /= f; return r; }
+    xVec3 operator-() const { xVec3 r = *this; r.x = -r.x; r.y = -r.y; r.z = -r.z; return r; }
 #endif
     xVec3& operator+=(const xVec3& v) { x += v.x; y += v.y; z += v.z; return *this; }
     xVec3& operator-=(const xVec3& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
@@ -71,6 +74,7 @@ struct xVec3
 
     F32 normalize()
     {
+#if RAT || ROTU
         F32 len2 = length2();
         xASSERT_L(86, len2 > 0.f);
 
@@ -78,6 +82,11 @@ struct xVec3
         *this *= 1.0f / len;
 
         return len;
+#else
+        F32 f = xinvsqrt(length2());
+        *this *= f;
+        return 1.0f / f;
+#endif
     }
     xVec3& set_abs() { x = xabs(x); y = xabs(y); z = xabs(z); return *this; }
 
