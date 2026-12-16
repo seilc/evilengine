@@ -19,7 +19,9 @@ struct xEntBoulder : xEnt
     F32 angVel;
     F32 timeToLive;
     S32 hitpoints;
+#if RAT || ROTU
     F32 initNonCollideTime;
+#endif
     F32 fOOSphRadius;
     xSndHandle currSndFX;
     U32 lastRolling;
@@ -49,8 +51,12 @@ void xEntBoulder_FitToModel(xEntBoulder* ent);
 void xEntBoulder_Render(xEnt* ent);
 void xEntBoulder_Init(void* ent, void* asset);
 void xEntBoulder_Init(xEntBoulder* ent, xEntAsset* asset);
+#if RAT || ROTU
 void xEntBoulder_InitNoEntInit(xEntBoulder* ent, xEntAsset* asset);
 void xEntBoulder_ApplyForces(zPlayer* player, xEntCollis* collis);
+#else
+void xEntBoulder_ApplyForces(xEntCollis* collis);
+#endif
 void xEntBoulder_AddInstantForce(xEntBoulder* ent, xVec3* force);
 void xEntBoulder_AddForce(xEntBoulder* ent, xVec3* force);
 void xEntBoulder_BUpdate(xEnt*, xVec3*);

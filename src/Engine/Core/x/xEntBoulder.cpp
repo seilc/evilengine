@@ -18,12 +18,17 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
-#include "zNPCCommon.h"
 #include "zPad.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#include "zShrapnel.h"
 #include "zSurface.h"
+#include "zNPCCommon.h"
+#if RAT || ROTU
+#include "zShrapnel.h"
+#else
+#include "zMain.h"
+#include "zShrapnelAsset.h"
+#endif
 
 #include "decomp.h"
 
@@ -35,13 +40,17 @@ void xEntBoulder_FitToModel(xEntBoulder* ent)
 {
     xASSERT_FMT_L(82, ent->model, "Boulder 0x%X doesn't have a model. This will crash the engine!",
                   ent->asset->id);
+#if RAT || ROTU
     if (ent->model) {
+#endif
         xVec3Copy(&ent->bound.sph.center, (xVec3*)&ent->model->Data->boundingSphere.center);
         ent->bound.sph.r = ent->model->Data->boundingSphere.radius;
+#if RAT || ROTU
     } else {
         xVec3Copy(&ent->bound.sph.center, &xVec3::m_Null);
         ent->bound.sph.r = 0.5f;
     }
+#endif
     ent->fOOSphRadius = 1.0f / ent->bound.sph.r;
     if (ent->basset->flags & 0x400) {
         if (ent->basset->fSphereRadius > 0.0f) {
@@ -88,6 +97,7 @@ void xEntBoulder_Init(void* ent, void* asset)
     xEntBoulder_Init((xEntBoulder*)ent, (xEntAsset*)asset);
 }
 
+#if RAT || ROTU
 void xEntBoulder_Init(xEntBoulder* ent, xEntAsset* asset)
 {
     xEntInit(ent, asset);
@@ -95,7 +105,13 @@ void xEntBoulder_Init(xEntBoulder* ent, xEntAsset* asset)
 }
 
 void xEntBoulder_InitNoEntInit(xEntBoulder* ent, xEntAsset* asset)
+#else
+void xEntBoulder_Init(xEntBoulder* ent, xEntAsset* asset)
+#endif
 {
+#if !RAT && !ROTU
+    xEntInit(ent, asset);
+#endif
     ent->collType = k_XENT_COLLTYPE_DYN;
     ent->collLev = k_XENT_COLLLEV_BOUND;
     ent->bound.type = k_XBOUNDTYPE_SPHERE;
@@ -128,7 +144,10 @@ void xEntBoulder_InitNoEntInit(xEntBoulder* ent, xEntAsset* asset)
     else
         ent->link = NULL;
 
-    if (ent->model) {
+#if RAT || ROTU
+    if (ent->model)
+#endif
+    {
         xEntBoulder_FitToModel(ent);
     }
 
@@ -151,7 +170,11 @@ void xEntBoulder_InitNoEntInit(xEntBoulder* ent, xEntAsset* asset)
     if (basset->uSoundGroupHash)
         basset->soundID = xSndMgrGetSoundGroup(basset->uSoundGroupHash);
 }
+#if RAT || ROTU
 void xEntBoulder_ApplyForces(zPlayer* player, xEntCollis* collis)
+#else
+void xEntBoulder_ApplyForces(xEntCollis* collis)
+#endif
 {
     S32 i;
     xVec3 f;
@@ -160,14 +183,22 @@ void xEntBoulder_ApplyForces(zPlayer* player, xEntCollis* collis)
             if (((xBase*)collis->colls[i].optr)->baseType == eBaseTypeBoulder) {
                 xEntBoulder* boul = (xEntBoulder*)collis->colls[i].optr;
                 xVec3SMul(&f, &collis->colls[i].norm, -5.0f);
+#if RAT || ROTU
                 xEntDrive* drv = player->GetDrive();
+#else
+                xEntDrive* drv = ZPLAYER->GetDrive();
+#endif
                 if ((boul == drv->oldDriver || boul == drv->driver) && collis->colls[i].norm.y > 0.5f) {
                     f.x = -f.x;
                     f.z = -f.z;
                 }
                 xEntBoulder_AddForce(boul, &f);
                 if (boul->basset->flags & 0x2)
+#if RAT || ROTU
                     player->Damage(zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, f, xVec3::m_Null, xVec3::m_Null));
+#else
+                    ZPLAYER->Damage(zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, f, xVec3::m_Null, xVec3::m_Null));
+#endif
             }
     }
 }
@@ -212,12 +243,14 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
         }
     }
 
+#if RAT || ROTU
     if (ent->initNonCollideTime > 0.0f) {
         ent->initNonCollideTime -= dt;
         if (ent->initNonCollideTime <= 0.0f) {
             ent->collis_chk = 0x4e;
         }
     }
+#endif
 
     if (!ent->collis) {
         ent->collis = &sBoulderCollis;
@@ -233,13 +266,23 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
     xVec3Copy(&oldPos, &ent->bound.sph.center);
 
     ent->vel.y -= ent->basset->gravity * dt;
+#if RAT || ROTU
     ent->vel.AddScale(ent->instForce, 1.0f / ent->basset->mass);
     xVec3Init(&ent->instForce, 0.0f, 0.0f, 0.0f);
     ent->vel.AddScale(ent->force, dt / ent->basset->mass);
+#else
+    xVec3AddScaled(&ent->vel, &ent->instForce, 1.0f / ent->basset->mass);
+    xVec3Init(&ent->instForce, 0.0f, 0.0f, 0.0f);
+    xVec3AddScaled(&ent->vel, &ent->force, dt / ent->basset->mass);
+#endif
     xVec3Init(&ent->force, 0.0f, 0.0f, 0.0f);
 
+#if !IN_JUL19
     xVec3SMul(&sweptDisp, &ent->vel, dt);
     xVec3AddTo(&ent->bound.sph.center, &sweptDisp);
+#else
+    xVec3AddScaled(&ent->bound.sph.center, &ent->vel, dt);
+#endif
 
     xQuickCullForBound(&ent->bound.qcd, &ent->bound);
     zGridUpdateEnt(ent);
@@ -248,24 +291,37 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
 
     ent->collType = k_XENT_COLLTYPE_PC;
 
+#if !IN_JUL19
     bool definitelyBounce = false;
     F32 sweptDistSqr = xVec3Length2(&sweptDisp);
     F32 penAllowed = 0.5f * ent->bound.sph.r;
+#if RAT || ROTU
     xSweptSphere sws;
     xSweptSpherePrepare(&sws, &oldPos, &ent->bound.sph.center, ent->bound.sph.r, 0);
+#endif
     if (sweptDistSqr > xsqr(penAllowed)) {
         definitelyBounce = true;
+#if !RAT && !ROTU
+        xSweptSphere sws;
+        xSweptSpherePrepare(&sws, &oldPos, &ent->bound.sph.center, ent->bound.sph.r);
+#endif
         if (xSweptSphereToScene(&sws, globals.sceneCur, ent, k_XENT_COLLTYPE_PC, 0)) {
             F32 pen = sws.dist - sws.curdist;
             if (pen > penAllowed) {
                 F32 scaleBack = (penAllowed + sws.curdist) / sws.dist - 1.0f;
+#if RAT || ROTU
                 ent->bound.sph.center.AddScale(sweptDisp, scaleBack);
                 oldPos.AddScale(sweptDisp, scaleBack);
+#else
+                xVec3AddScaled(&ent->bound.sph.center, &sweptDisp, scaleBack);
+                xVec3AddScaled(&oldPos, &sweptDisp, scaleBack);
+#endif
                 xQuickCullForBound(&ent->bound.qcd, &ent->bound);
                 zGridUpdateEnt(ent);
             }
         }
     }
+#endif
 
     xEntCollide(ent, sc, dt);
 
@@ -281,14 +337,23 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
     xEntBoulder* boulder = ent;
     S32 numDepens = 0;
     xVec3 depen;
+#if RAT || ROTU
     xVec3Init(&depen, 0.0f, 0.0f, 0.0f);
+#endif
     if (ent->collis->env_eidx > ent->collis->env_sidx || ent->collis->dyn_eidx > ent->collis->dyn_sidx || ent->collis->npc_eidx > ent->collis->npc_sidx || ent->collis->stat_eidx > ent->collis->stat_sidx) {
+#if !RAT && !ROTU
+        xVec3Init(&depen, 0.0f, 0.0f, 0.0f);
+#endif
         for (i = ent->collis->env_sidx; i < ent->collis->env_eidx; i++) {
             if (ent->basset->flags & 0x1) {
                 xVec3AddTo(&depen, &ent->collis->colls[i].depen);
             } else {
                 F32 penComp = xVec3Dot(&ent->collis->colls[i].norm, &ent->collis->colls[i].depen);
+#if RAT || ROTU
                 depen.AddScale(ent->collis->colls[i].norm, penComp);
+#else
+                xVec3AddScaled(&depen, &ent->collis->colls[i].norm, penComp);
+#endif
             }
             numDepens++;
         }
@@ -301,7 +366,11 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
                 xVec3AddTo(&depen, &ent->collis->colls[i].depen);
             } else {
                 F32 penComp = xVec3Dot(&ent->collis->colls[i].norm, &ent->collis->colls[i].depen);
+#if RAT || ROTU
                 depen.AddScale(ent->collis->colls[i].norm, penComp);
+#else
+                xVec3AddScaled(&depen, &ent->collis->colls[i].norm, penComp);
+#endif
             }
             xEnt* xb = (xEnt*)ent->collis->colls[i].optr;
             if (xb->baseType == eBaseTypeBoulder) {
@@ -334,13 +403,21 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
                 xVec3AddTo(&depen, &ent->collis->colls[i].depen);
             } else {
                 F32 penComp = xVec3Dot(&ent->collis->colls[i].norm, &ent->collis->colls[i].depen);
+#if RAT || ROTU
                 depen.AddScale(ent->collis->colls[i].norm, penComp);
+#else
+                xVec3AddScaled(&depen, &ent->collis->colls[i].norm, penComp);
+#endif
             }
             xEnt* xb = (xEnt*)ent->collis->colls[i].optr;
             if (!(ent->basset->flags & 0x4) || xb->baseType != eBaseTypeDestructObj)
                 if (xb->moreFlags & k_MORE_FLAGS_HITTABLE) {
                     if (xb->baseType != eBaseTypeBoulder || (((xEntBoulder*)xb)->basset->flags & 0x100)) {
+#if RAT || ROTU
                         F32 hitParams[6] = { 25.0f, 12.0f, 0.0f, ent->vel.x, ent->vel.y, ent->vel.z };
+#else
+                        F32 hitParams[6] = { 25.0f, 2.0f, 0.0f, ent->vel.x, ent->vel.y, ent->vel.z };
+#endif
                         zEntEvent(ent, xb, eEventHit, hitParams);
                     }
                 }
@@ -353,15 +430,24 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
                 xVec3AddTo(&depen, &ent->collis->colls[i].depen);
             } else {
                 F32 penComp = xVec3Dot(&ent->collis->colls[i].norm, &ent->collis->colls[i].depen);
+#if RAT || ROTU
                 depen.AddScale(ent->collis->colls[i].norm, penComp);
+#else
+                xVec3AddScaled(&depen, &ent->collis->colls[i].norm, penComp);
+#endif
             }
             if (ent->basset->flags & 0x8) {
+#if RAT || ROTU
                 ((zNPC::zNPCCommon*)ent->collis->colls[i].optr)->damage(zCombatDamageInfo(boulder, boulder->basset->hitpoints, zHS_PROJECTILE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
                 F32 hitParams[6] = { 25.0f, 12.0f, 0.0f, ent->vel.x, ent->vel.y, ent->vel.z };
+#else
+                F32 hitParams[6] = { 25.0f, 2.0f, 0.0f, ent->vel.x, ent->vel.y, ent->vel.z };
+#endif
                 zEntEvent(ent, npc, eEventHit, hitParams);
             }
             numDepens++;
         }
+#if RAT || ROTU
     }
 
     zPlayer* player;
@@ -387,6 +473,12 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
     if (numDepens) {
         ent->bound.sph.center.AddScale(depen, 1.0f / numDepens);
     }
+#else
+        if (numDepens) {
+            xVec3AddScaled(&ent->bound.sph.center, &depen, 1.0f / numDepens);
+        }
+    }
+#endif
 
     xVec3 newVel;
     xVec3Sub(&newVel, &ent->bound.sph.center, &oldPos);
@@ -410,18 +502,31 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
 
     if (!(ent->basset->flags & 0x1)) {
         if (numDepens) {
+#if !IN_JUL19
             if (ent->basset->bounce && (depenComp / oldMag < -1.0f + ent->basset->bounce || definitelyBounce)) {
+#else
+            if (ent->basset->bounce && depenComp / oldMag < -1.0f + ent->basset->bounce) {
+#endif
                 F32 afterBounce = xVec3Dot(&newVel, &depenNorm);
                 if (-depenComp > ent->basset->bounceDamp) {
+#if RAT || ROTU
                     newVel.AddScale(depenNorm, -ent->basset->bounce * depenComp - afterBounce);
+#else
+                    xVec3AddScaled(&newVel, &depenNorm, -ent->basset->bounce * depenComp - afterBounce);
+#endif
                 }
             }
 
             if (ent->basset->friction) {
                 xVec3 fricComp;
                 xVec3Copy(&fricComp, &ent->vel);
+#if RAT || ROTU
                 fricComp.AddScale(depenNorm, -depenComp);
                 newVel.AddScale(fricComp, -ent->basset->friction * dt);
+#else
+                xVec3AddScaled(&fricComp, &depenNorm, -depenComp);
+                xVec3AddScaled(&newVel, &fricComp, -ent->basset->friction * dt);
+#endif
             }
         }
     }
@@ -446,7 +551,11 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
                 vForcedRotationAxis = baseMatrix.at;
             }
             F32 fMagnitudeAgainstAxis = xVec3Dot(&ent->vel, &vForcedRotationAxis);
+#if RAT || ROTU
             ent->vel.AddScale(vForcedRotationAxis, -fMagnitudeAgainstAxis);
+#else
+            xVec3AddScaled(&ent->vel, &vForcedRotationAxis, -fMagnitudeAgainstAxis);
+#endif
         }
 
         xVec3 newRotVec;
@@ -458,7 +567,11 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
 
         xVec3Normalize(&newRotVec, &newRotVec);
         xVec3SMulBy(&ent->rotVec, 1.0f - ent->basset->stickiness);
+#if RAT || ROTU
         ent->rotVec.AddScale(newRotVec, ent->basset->stickiness);
+#else
+        xVec3AddScaled(&ent->rotVec, &newRotVec, ent->basset->stickiness);
+#endif
         if (xVec3Normalize(&ent->rotVec, &ent->rotVec) < EPSILON) {
             ent->angVel = 0.0f;
         } else {
@@ -599,6 +712,7 @@ void xEntBoulder_Setup(xEntBoulder* ent)
 
 void xEntBoulder_Reset(xEntBoulder* ent, xScene*)
 {
+#if RAT || ROTU
     ent->initNonCollideTime = ent->basset->fInitNonCollideTime;
     ent->chkby = k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
     ent->penby = k_XENT_COLLTYPE_PC;
@@ -608,6 +722,12 @@ void xEntBoulder_Reset(xEntBoulder* ent, xScene*)
     } else {
         ent->collis_chk = 0x48;
     }
+#else
+    ent->chkby = k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+    ent->penby = k_XENT_COLLTYPE_PC;
+    ent->collis_chk = 0x2e;
+    ent->collis_pen = 0;
+#endif
 
     xEntReset(ent);
     xVec3Init(&ent->force, 0.0f, 0.0f, 0.0f);
@@ -627,7 +747,11 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
     xASSERT_L(884, to);
 
     xEntBoulder* s = (xEntBoulder*)to;
+#if RAT || ROTU
     xASSERT_L(887, s->baseType == eBaseTypeBoulder || s->baseType == eBaseTypeFrozenProjectile);
+#else
+    xASSERT_L(887, s->baseType == eBaseTypeBoulder);
+#endif
 
     switch (toEvent) {
     case eEventVisible:
@@ -662,7 +786,9 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
         zCollGeom_CamDisable(s);
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         xEntBoulder_Reset(s, globals.sceneCur);
         if (xEntIsVisible(s)) {
             s->update = (xEntUpdateCallback)xEntBoulder_Update;
@@ -670,7 +796,11 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
         break;
     case eEventHit:
         if (s->update) {
+#if RAT || ROTU
             if (from->baseType == eBaseTypePlayer && !(s->basset->flags & 0x100)) {
+#else
+            if (from == ZPLAYER && !(s->basset->flags & 0x100)) {
+#endif
                 break;
             } else if (from && from->baseType == eBaseTypeNPC && !(s->basset->flags & 0x80)) {
                 break;
@@ -699,7 +829,11 @@ void xEntBoulderEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
     {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
         if (shrap && shrap->initCB) {
+#if RAT || ROTU
             shrap->initCB(shrap, s->model, NULL, &s->vel, NULL);
+#else
+            shrap->initCB(shrap, s->model, &s->vel, NULL);
+#endif
         }
         break;
     }
@@ -962,8 +1096,13 @@ void xBoulderGenerator_EventCB(xBase*, xBase* to, U32 toEvent, const F32* toPara
         xBoulderGenerator_Launch(bg, &pnt, toParam[3]);
         break;
     case eEventLaunchBoulderAtPlayer:
+#if RAT || ROTU
         xVec3Copy(&pnt, (xVec3*)&((xEnt*)toParamWidget)->model->Mat->pos);
         pnt.AddScale(((xEnt*)toParamWidget)->frame->getDpos(), toParam[0] * toParam[1] / globals.update_dt);
+#else
+        xVec3Copy(&pnt, (xVec3*)&ZPLAYER->model->Mat->pos);
+        xVec3AddScaled(pnt, ZPLAYER->frame->getDpos(), toParam[0] * toParam[1] / globals.update_dt);
+#endif
         if (toParam[2]) {
             pnt.x += toParam[2] * (2.0f * (xurand() - 0.5f));
             pnt.y += toParam[2] * (2.0f * (xurand() - 0.5f));
@@ -972,7 +1111,9 @@ void xBoulderGenerator_EventCB(xBase*, xBase* to, U32 toEvent, const F32* toPara
         xBoulderGenerator_Launch(bg, &pnt, toParam[0]);
         break;
     case eEventReset:
+#if RAT || ROTU
     case eEventDebugReset:
+#endif
         xBoulderGenerator_Reset(bg);
         break;
     default:
@@ -1038,13 +1179,21 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
 
         xVec3 perpRand;
         xVec3SMul(&perpRand, &bg->perp1, p1c);
+#if RAT || ROTU
         perpRand.AddScale(bg->perp2, p2c);
+#else
+        xVec3AddScaled(&perpRand, &bg->perp2, p2c);
+#endif
         F32 randAng = bg->bgasset->velAngleRand * (xurand() - 0.5f);
         randAng = DEG2RAD(randAng);
         p1c = icos(randAng);
         p2c = isin(randAng);
         xVec3SMul(&b->vel, &bg->bgasset->initvel, p1c);
+#if RAT || ROTU
         b->vel.AddScale(perpRand, p2c);
+#else
+        xVec3AddScaled(&b->vel, &perpRand, p2c);
+#endif
     } else {
         xVec3Copy(&b->vel, &bg->bgasset->initvel);
     }
