@@ -868,7 +868,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xMovePoint.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xOneLiner.cpp", sym="on"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/SEP13", "INCREDIBLES/SEP12"), "Engine/Core/x/xordarray.cpp"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/x/xordarray.cpp"),
             GameObject(Matching, "Engine/Core/x/xOutputMgr.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPad.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/x/xPar.cpp"),

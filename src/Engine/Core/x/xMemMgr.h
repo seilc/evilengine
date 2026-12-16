@@ -263,6 +263,8 @@ extern U32 scratch_mem_used;
 
 #if DEBUG
 #define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt), (assetID), __FILE__, __FUNCTION__, (line))
+#elif IN_JUL19
+#define xMEMPUSHTEMP_L(amt, assetID, line) iMemPushTemp((amt))
 #else
 #define xMEMPUSHTEMP_L(amt, assetID, line) xMemPushTemp((amt))
 #endif
