@@ -806,6 +806,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/containers.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/x/iCamera.cpp", sym="on" if GAME != "INCREDIBLES" else None),
             GameObject(Matching, "Engine/Core/x/xAnim.cpp"),
+            GameObject(Matching, "Engine/Core/x/xBallPhysics.cpp"),
             GameObject(Matching, "Engine/Core/x/xBase.cpp"),
             GameObject(Matching, "Engine/Core/x/xBehaveGoalSimple.cpp"),
             GameObject(Matching, "Engine/Core/x/xBehaveMgr.cpp"),
