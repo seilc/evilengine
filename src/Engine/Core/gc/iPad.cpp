@@ -261,8 +261,8 @@ void iPadUpdateDataAll()
 
         if (sPadData[i].err != PAD_ERR_NO_CONTROLLER)
             if (spew)
-                xprintf("sp %d stick %4d,%4d substick %4d,%4d\n", i, sPadData[i].stickX, sPadData[i].stickY,
-                        sPadData[i].substickX, sPadData[i].substickY);
+                xprintf("sp %d stick %4d,%4d substick %4d,%4d\n", i, sPadData[i].stickX,
+                        sPadData[i].stickY, sPadData[i].substickX, sPadData[i].substickY);
     }
 #else
     PADRead(sPadData);
@@ -365,12 +365,10 @@ read:
     mPad[pad->port].state = ePad_Enabled;
 
     xTRCPadInsert(pad->port);
-
 #if DEBUG || RELEASE
     if (pad && xDebugModeGet() == 15)
         xprintf("pad %d state %d:  %05X (% 4d,% 4d) (% 4d,% 4d)\n", pad->port, pad->state,
-                sPadData[pad->port].button, sPadData[pad->port].stickX, sPadData[pad->port].stickY,
-                sPadData[pad->port].substickX, sPadData[pad->port].substickY);
+                sPadData[pad->port].button, sPadData[pad->port].stickX, sPadData[pad->port].stickY, sPadData[pad->port].substickX, sPadData[pad->port].substickY);
 #endif
 
     iPadUpdateRumble(pad);
@@ -419,7 +417,6 @@ void iPadStartRumble(xPad* pad, F32 intensity)
             sPadDeltaLevel[pad->port] = 3600.0 * (0.05 + intensity);
             sPadMotor[pad->port] = PAD_MOTOR_RUMBLE;
         }
-
         iPadControlMotor(pad->port, sPadMotor[pad->port]);
     }
 }

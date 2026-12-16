@@ -30,7 +30,6 @@ void xGroupInit(xBase* b, xGroupAsset* asset)
         t->link = NULL;
 
     U32 count = xGroupGetCount(t);
-
     t->item = (count > 0) ? (xBase**)xMEMALLOC_L(sizeof(xBase*) * count, 0, eMemMgrTag_Scene, 0, 53) : NULL;
     t->last_index = 0;
     t->ptr_last_index = 0;
@@ -43,11 +42,9 @@ void xGroupSetup(xGroup* g)
 
     if (g->flg_group & 0x1)
         return;
-
     U32 count = xGroupGetCount(g);
     for (U32 i = 0; i < count; i++) {
         U32 itemID = xGroupGetItem(g, i);
-
         g->item[i] = zSceneFindObject(itemID);
         if (g->item[i]) {
             g->flg_group |= XGRP_FLG_HASWIDGET;
@@ -62,9 +59,9 @@ void xGroupSetup(xGroup* g)
     g->flg_group |= 0x1;
 
     xASSERT_FMT_L(99, ((XGRP_FLG_HASWIDGET|XGRP_FLG_HASASSET) & g->flg_group) != (
-                       XGRP_FLG_HASWIDGET|XGRP_FLG_HASASSET),
-                 "ERROR:  Group 0x%08x  \"%s\" has both widgets and assets!\n",
-                 g->id, xSTAssetName(g->id));
+                        XGRP_FLG_HASWIDGET|XGRP_FLG_HASASSET),
+                  "ERROR:  Group 0x%08x  \"%s\" has both widgets and assets!\n",
+                  g->id, xSTAssetName(g->id));
 }
 
 void xGroupSave(xGroup* ent, xSerial* s)

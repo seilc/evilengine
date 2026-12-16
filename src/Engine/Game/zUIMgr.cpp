@@ -93,14 +93,14 @@ void OnUpdateTweak(const tweak_info&)
         if (ti->cb == &uiCallbacks) {
             zUI* ui = (zUI*)ti->context;
             xDrawSetColor(0, 255, 0);
-            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH), ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT),
-                        (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT));
-            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH), ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT),
-                        ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
-            xDrawLine2D((ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT),
-                        (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
-            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT),
-                        (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
+            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH),
+                        ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT), (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT));
+            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH),
+                        ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT), ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
+            xDrawLine2D((ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH),
+                        ui->current.y * FB_YRES * (1.0f / SCREEN_HEIGHT), (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
+            xDrawLine2D(ui->current.x * FB_XRES * (1.0f / SCREEN_WIDTH),
+                        (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT), (ui->current.x + ui->current.width) * FB_XRES * (1.0f / SCREEN_WIDTH), (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT));
         }
 }
 #endif
@@ -153,7 +153,6 @@ void zUIMgrInit(zScene* s)
             zUIMotionAsset* asset = (zUIMotionAsset*)xSTFindAssetByType('UIM ', i++, NULL);
             if (!asset)
                 break;
-
             zUIMotionCmdAsset* cmd = (zUIMotionCmdAsset*)(asset + 1);
             for (U32 j = 0; j < asset->cmdCount; j++) {
                 switch (cmd->type) {
@@ -326,7 +325,6 @@ public:
 };
 
 } // namespace
-
 void zUIMgrUpdateOrder()
 {
     quicksort(uiElements, uiElementCount, sizeof(zUI*), ElementCompare());
@@ -412,7 +410,6 @@ void zUIMgrRenderElementHDR(zUIMgrHDRContext& context, zUI* ui)
         if (!blends)
             return;
     }
-
     ui->Render();
 }
 

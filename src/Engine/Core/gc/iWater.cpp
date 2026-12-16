@@ -101,7 +101,6 @@ static RpLight* CreateDirectionalLight()
 
             return light;
         }
-
         RpLightDestroy(light);
     }
 
@@ -168,11 +167,9 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
     if (saveCamera) {
         RwCameraEndUpdate(saveCamera);
     }
-
     if (bgColor) {
         RwCameraClear(bumpCamera, bgColor, rwCAMERACLEARIMAGE);
     }
-
     if (!RwCameraBeginUpdateWrapper(bumpCamera)) {
         return FALSE;
     }
@@ -181,9 +178,7 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
 
     return TRUE;
 }
-
 static S32 iWaterUpdateEMBM(F32, S32 check);
-
 static void iWaterBumpGenEnd()
 {
     GXSetDither(GX_TRUE);
@@ -196,7 +191,6 @@ static void iWaterBumpGenEnd()
     if (saveCamera) {
         RwCameraBeginUpdateWrapper(saveCamera);
     }
-
     iWaterUpdateEMBM(xglobals->update_dt, FALSE);
 }
 
@@ -220,17 +214,14 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
     if (!genNeeded) {
         return NULL;
     }
-
     if (!bump) {
         return NULL;
     }
-
 #if RAT
     if (!src) {
         return NULL;
     }
 #endif
-
     foo += sTimeElapsed * frameCountScale;
     foo = xfmod(foo, 1.0f);
 
@@ -240,7 +231,6 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
         clonedShadowCamera = RwCameraClone(ShadowCamera);
         RwCameraSetRaster(clonedShadowCamera, bumpRaster);
     }
-
     bumpCamera = clonedShadowCamera;
 
     if (iWaterBumpGenBegin(bumpCamera, &black)) {
@@ -250,7 +240,6 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
                 iWaterBumpGenRenderLayer(bumpCamera, src, bp->u + bp->us * foo, bp->v + bp->vs * foo, bp->alpha, bp->scale);
             }
         }
-
         iWaterBumpGenEnd();
     }
 
@@ -277,7 +266,6 @@ static void iWaterObjectRender(xEnt* ent)
     if (!ent->model || !xEntIsVisible(ent)) {
         return;
     }
-
     if (waterLightKit)
         xModelSetLightKit(ent->model, waterLightKit, 0.0f);
     ent->model->RedMultiplier = waterHackColor.red;
@@ -313,7 +301,6 @@ static void iWaterObjectSetup(xEnt* ent)
             if (tex != newtex) {
                 PKRAssetTOCInfo ainfo;
                 xSTRandMemToAsset(&ainfo, tex);
-
 #if DEBUG || RELEASE
                 OSReport("### water material %d texture:  %s => %s\n", i, xSTAssetName(ainfo.aid), xSTAssetName(waterTexID));
 #endif
@@ -346,7 +333,6 @@ void iWaterSceneEnter(RpWorld*)
             numWaterObjects++;
         }
     }
-
     if (numWaterObjects == 0) {
         gGCwaterDisable = TRUE;
         return;
@@ -475,7 +461,6 @@ void iWaterSceneExit()
         if (frame) {
             RwFrameDestroy(frame);
         }
-
         RpLightDestroy(iWaterDirectionalLight);
         iWaterDirectionalLight = NULL;
     }
@@ -495,7 +480,6 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
             bump_mode = 0;
         }
 #endif
-
         RwTexture* env = iWaterEnvTex;
         if (bump_mode == 0) {
             bump = iWaterBumpTex;
@@ -517,16 +501,13 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
             xAUTOTWEAK_VAR(prefix, uvscale, -1000000000.0f, 1000000000.0f, NULL, NULL, 0, true);
             xAUTOTWEAK_VAR(prefix, range_scale, 0.0f, 1.0f, NULL, NULL, 0, true);
         xTEMPTWEAKS_END
-
         if (render_texture) {
             xDrawCard(RwTextureGetRaster(bumpTex), 50.0f, 50.0f, 128.0f, 128.0f, TRUE);
         }
 #endif
-
         if (override_bump) {
             bump = (RwTexture*)xSTFindAsset(override_bump);
         }
-
         if (override_env) {
             env = (RwTexture*)xSTFindAsset(override_env);
         }
@@ -538,7 +519,6 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
                 TextureDiffBumpRGBA8(bump, bumpTex);
                 bump = bumpTex;
             }
-
             saveBump = bump;
         } else {
             bump = saveBump;
@@ -570,7 +550,6 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
 
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
         frame->ltm.flags = 0;
-
         xVec3 at;
         switch (water_frame) {
         case 0:
@@ -640,7 +619,6 @@ void iWaterEnable(RpAtomic* atomic)
     if (gGCwaterDisable) {
         return;
     }
-
     if (enableWater) {
         AtomicSetupEffect(atomic, iWaterEMBM->material);
     } else {
@@ -662,7 +640,6 @@ void iWaterUpdate(F32)
             F32 dist4 = xVec3Dist2(&playerPos, xEntGetPos(water4));
             F32 dist5 = xVec3Dist2(&playerPos, xEntGetPos(water5));
             F32 dist7 = xVec3Dist2(&playerPos, xEntGetPos(water7));
-
             S32 closestWater = 2;
             F32 closestDist = dist2;
 
@@ -670,17 +647,14 @@ void iWaterUpdate(F32)
                 closestWater = 3;
                 closestDist = dist3;
             }
-
             if (dist4 < closestDist) {
                 closestWater = 4;
                 closestDist = dist4;
             }
-
             if (dist5 < closestDist + 1600.0f) {
                 closestWater = 5;
                 closestDist = dist5;
             }
-
             if (dist7 < closestDist + 6400.0f) {
                 closestWater = 7;
             }
@@ -722,7 +696,6 @@ void iWaterReset()
     waterLightKit = (xLightKit*)xSTFindAsset(HASH_gc_water_lightkit);
     if (!waterLightKit)
         return;
-
     for (S32 i = 0; i < numWaterObjects; i++) {
         zEntSimpleObj* ent = (zEntSimpleObj*)waterObjects[i];
 

@@ -87,7 +87,6 @@ bool zUICustomSysMessageManager::IsSignalAllowed(U32 toEvent)
         }
         break;
     }
-
     return true;
 }
 
@@ -98,7 +97,6 @@ void zUICustomSysMessageManager::SetInvisible(zUI* uiElement)
     invisibleUICount++;
     invisibleUI[invisibleUICount] = uiElement;
 }
-
 bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                              U32 toParamWidgetID)
 {
@@ -125,7 +123,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
                 padPortInitiatedSystemMessage = lastPadPortInitiatedSystemMessage;
             }
         }
-
         fromUI = (zUI*)from;
         gSysMessageManager_active = true;
         enablePrevScreenHandler = true;
@@ -133,7 +130,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         if (toParamWidgetID) {
             itemMsg->SetText(xTextFindString(toParamWidgetID));
         }
-
         xPadClear();
         break;
     case eEventPadPressX:
@@ -148,7 +144,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
                 cb_function(from, toCBto, toCBEvent, toCBParams, toCBParamWidget, toCBParamWidgetID);
             }
         }
-
 #if RAT
         if (!(itemOk->focus || itemYes->focus || (itemOkExtra && itemOkExtra->focus) ||
               (itemYesExtra && itemYesExtra->focus))) {
@@ -193,7 +188,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         if (toEvent == eEventPadPressTriangle) {
             fromUI->HandleEvent(ui, eEventUISysMessageActionCanceled);
         }
-
         if (fromUI->IsRestoreFocus()) {
             fromUI->focus = true;
             fromUI->visible = true;
@@ -230,7 +224,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
     default:
         break;
     }
-
     return true;
 }
 
@@ -244,7 +237,6 @@ void zUICustomSysMessageManager::PreUpdate(F32 dt)
         }
     }
 }
-
 void zUICustomSysMessageManager::ShowSystemMessage(xBaseEventCallback cb, U32, U32 _toCBEvent,
                                                    const F32* _toCBParams, xBase* _toCBto, xBase* _toCBParamWidget,
                                                    U32 _toCBParamWidgetID, const char* sys_message)

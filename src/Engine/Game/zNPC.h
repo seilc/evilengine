@@ -115,7 +115,6 @@ public:
     {
         return npc_asset;
     }
-
     S32 get_npc_asset_size() const
     {
         return npc_asset_size;
@@ -128,7 +127,6 @@ public:
         xVec3Copy(&last_pos, &orientation.pos);
         xMat3x3GetEuler(&orientation, &last_orientation);
     }
-
     bool CanAttack() { return canAttack; }
     bool CanDetect() { return canDetect; }
     bool CanChase() { return canChase; }

@@ -28,7 +28,6 @@ void zCameraCurve::Follower::Init(const zCameraCurve& curveInfo, const xVec3& pl
     Reset();
     UpdatePosition(playerPos);
 }
-
 void zCameraCurve::Follower::Reset()
 {
     mInfo.mCurveU[eCamCurve_Player] = HUGE;
@@ -44,11 +43,9 @@ F32 zCameraCurve::Follower::InterpVal(F32 frac, F32 start, F32 end, F32 defaultV
         return start;
     return frac * (end - start) + start;
 }
-
 void zCameraCurve::Follower::UpdatePosition(F32 playerU)
 {
     xASSERT_L(45, mCurves != NULL);
-
     mInfo.mCurveU[eCamCurve_Player] = playerU;
     mInfo.mCurveU[eCamCurve_Camera] = CameraUFromPlayerU(playerU, mInfo.mBeadIndex, mInfo.mBeadIndexFrac);
     mCurves->Curve(eCamCurve_Camera)->evaluate(mInfo.mCurveU[eCamCurve_Camera], mInfo.mCurvePos[eCamCurve_Camera]);
@@ -77,11 +74,9 @@ void zCameraCurve::Follower::UpdatePosition(F32 playerU)
     }
 #endif
 }
-
 void zCameraCurve::Follower::UpdatePosition(const xVec3& playerPos)
 {
     xASSERT_L(82, mCurves != NULL);
-
     F32 newPlayerU;
     mCurves->Curve(eCamCurve_Player)->project_point(playerPos, &newPlayerU, NULL, mInfo.mCurveU[eCamCurve_Player]);
     UpdatePosition(newPlayerU);
@@ -141,7 +136,6 @@ static zCamPool<zCamSpline> sCamCurveRailPool;
 static S32 sForceBlendCompletion = 1;
 #endif
 xCam* zCameraCurve::sLastAddedCam;
-
 void zCameraCurve_Init(void* base, void* asset)
 {
     ((zCameraCurve*)base)->Init((zCameraCurveAsset*)asset);
@@ -154,7 +148,6 @@ void zCameraCurve::Init(zCameraCurveAsset* asset)
     if (linkCount)
         link = asset->Links();
     eventFunc = zCameraCurve_EventCB;
-
     mAsset = asset;
     InitOneCurve(eCamCurve_Player);
     InitOneCurve(eCamCurve_Camera);
@@ -181,7 +174,6 @@ void zCameraCurve::Init(zCameraCurveAsset* asset)
     default:
         xASSERT_FMT_L(211, 0, "Unknown CameraCurve Type %d", asset->mCameraType);
     }
-
 #if DEBUG || RELEASE
     mUsageLevel = 0;
 
@@ -258,7 +250,6 @@ S32 zCameraCurve::FindBeadPlayerU(F32 playerU) const
     playerU = CLAMP(playerU, 0.0f, 1.0f);
 
     const zCameraCurveBead* search = mAsset->Beads();
-
     S32 lo = 0;
     S32 hi = mAsset->mNumBeads - 1;
     S32 test = 0;
@@ -285,7 +276,6 @@ void zCameraCurve::Start(xCam&)
         iprintf("Start Curve:%s Camera (level %d): %x %s\n", mAsset->mCameraType == eCamCurveCam_POI ? "POI" : "RAIL", mUsageLevel, id, xSTAssetName(id));
 #endif
 }
-
 void zCameraCurve::Stop(xCam&)
 {
     mCamera = NULL;
@@ -406,12 +396,10 @@ void zCameraCurve::AddTweaks(const char* prefix)
 #if DEBUG || RELEASE
 zCameraCurve::BeadInfo zCameraCurve::Follower::sTweakedBead;
 bool zCameraCurve::Follower::sTweakedBeadActive;
-
 void zCameraCurve::Follower::bead_tweak_open(const tweak_info&)
 {
     sTweakedBeadActive = true;
 }
-
 void zCameraCurve::Follower::bead_tweak_close(const tweak_info&)
 {
     sTweakedBeadActive = false;

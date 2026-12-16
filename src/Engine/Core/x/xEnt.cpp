@@ -145,13 +145,13 @@ namespace
                 ent.anim_coll->flags = 0;
                 ent.anim_coll->verts = NULL;
             }
-
             ANIM_COLL_SETUP_L(250);
 
             if (!(ac.flags & 0x8)) {
                 switch (model.BoneCount) {
                 case 0:
-                    xFAIL_FMT_L(257, "Model with zero bones can't be animated. Asset: 0x%x", ent.asset->id);
+                    xFAIL_FMT_L(257, "Model with zero bones can't be animated. Asset: 0x%x",
+                                ent.asset->id);
                     break;
                 case 1:
                     ac.flags |= 0x1;
@@ -212,7 +212,6 @@ void xEntSceneInit()
 #if DEBUG || RELEASE
     xEntDebugInit();
 #endif
-
     all_ents_box_init = TRUE;
 }
 
@@ -318,7 +317,6 @@ static void xEntAddShadowRecFlag(xEnt* ent)
     default:
         ent->baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
     }
-
     hack_receive_shadow(ent);
 }
 
@@ -464,7 +462,6 @@ namespace
     {
         F32 lower_bound_extent = get_lower_extent(ent.bound);
         xVec3& center = *xBoundCenter(&ent.bound);
-
         xRay3 ray;
         ray.origin = center;
         ray.dir.assign(0.0f, -1.0f, 0.0f);
@@ -495,7 +492,6 @@ namespace
             hit = (xEnt*)coll.optr;
             return true;
         }
-
         xSphere* spheres[zPlayer::MAX_EXTRA_SPHERES];
         S32 count = CURPLAYERS[0]->GetCollisionSpheres((const xSphere**)spheres);
         S32 i;
@@ -507,16 +503,15 @@ namespace
                 break;
             }
         }
-
         if (i != count) {
-            xASSERT_FMT_L(979, zDestructibleGetFromEntity(&ent), "The stacked item \"%s\" fell and hit the player, but it is not destructible, so it will fall through the player. Please make it destructible", xSceneID2Name(xglobals->sceneCur, ent.id));
+            xASSERT_FMT_L(979, zDestructibleGetFromEntity(&ent),
+                          "The stacked item \"%s\" fell and hit the player, but it is not destructible, so it will fall through the player. Please make it destructible", xSceneID2Name(xglobals->sceneCur, ent.id));
             zEntEvent(&ent, eEventHit, 1000000.0f);
             loc = ((xMat4x3*)ent.model->Mat)->pos;
             loc.y -= coll.dist - lower_bound_extent;
             hit = CURPLAYERS[0];
             return true;
         }
-
         return false;
     }
 
@@ -577,7 +572,6 @@ namespace
         if (ent.driver->driving_count) {
             --ent.driver->driving_count;
         }
-
         ent.driver = NULL;
 
         drop_driven_stacked_entity(ent);
@@ -611,7 +605,6 @@ namespace
         if (dist <= 0.0f) {
             return;
         }
-
         xVec3 hitloc;
         xEnt* hitent;
         if (!collide_downward(hitloc, hitent, s, ent, dist)) {
@@ -722,7 +715,8 @@ void xEntSetup(xEnt* ent)
         }
 
         if ((xabs(ent->asset->scale.y - ent->asset->scale.x) > 0.001f || xabs(ent->asset->scale.z - ent->asset->scale.x) > 0.001f) && ent->chkby) {
-            xFAIL_FMT_L(1270, "Non-uniform scale on model with collision--FATAL ERROR\nEntity:  %s\n", xSTAssetNameOrID(ent->id));
+            xFAIL_FMT_L(1270, "Non-uniform scale on model with collision--FATAL ERROR\nEntity:  %s\n",
+                        xSTAssetNameOrID(ent->id));
         }
     }
 #endif
@@ -731,14 +725,14 @@ void xEntSetup(xEnt* ent)
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
-            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model,
+                              true);
         }
     }
 
     if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL) {
         anim_coll::reset(*ent);
     }
-
     HackHoldableTurret(ent);
 
     if (ent->flags & k_XENT_IS_STACKED) {
@@ -773,7 +767,6 @@ void xEntDrivenBySetup(xEnt* ent)
                 } else {
                     ent->driveInfo = NULL;
                 }
-
                 dent->driving_count++;
             }
         }
@@ -791,7 +784,6 @@ void xEntDrivenByReset(xEnt* ent)
                 if (!ent->driver) {
                     dent->driving_count++;
                 }
-
                 ent->driver = dent;
                 if (ent->driveInfo) {
                     ent->driveInfo->flags = 1;
@@ -883,7 +875,8 @@ void xEntReset(xEnt* ent, const xVec3& pos, const xVec3& ang)
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
-            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model,
+                              true);
         }
 
         if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL) {
@@ -968,7 +961,6 @@ xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel, xModelInstance* reuse
     if (reuseInstance) {
         nextModel = reuseInstance->Next;
     }
-
     xModelInstance* model = xModelInstanceAllocReuse(imodel, ent, 0, 0, NULL, reuseInstance);
 
     while (imodel = iModelFile_RWMultiAtomic(imodel)) {
@@ -977,14 +969,13 @@ xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel, xModelInstance* reuse
             nextModel = reuseInstance->Next;
             xModelInstanceAttach(xModelInstanceAllocReuse(imodel, ent, ModelInstance_ShareSkeleton, 0, NULL, reuseInstance), model);
         } else {
-            xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton), model);
+            xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton),
+                                 model);
         }
     }
-
     if (ent) {
         ent->model = model;
     }
-
     xASSERT_L(1726, model || xModelPoolStressTesting());
     return model;
 }
@@ -1004,13 +995,11 @@ inline RwTexture* LocateSurfTexture_TexAnim(zSurfaceProps* surfProp, S32 idx_pas
 {
     RwTexture* txtr = NULL;
     U32 idx_grpItem = surfProp->texanim[idx_pass].group_idx;
-
 #if DEBUG || RELEASE
     static S32 useGroups = FALSE;
 #else
     static S32 useGroups;
 #endif
-
 #if DEBUG || RELEASE
     if (useGroups) {
         xGroup* grp = (xGroup*)surfProp->texanim[idx_pass].group_ptr;
@@ -1027,7 +1016,6 @@ inline RwTexture* LocateSurfTexture_TexAnim(zSurfaceProps* surfProp, S32 idx_pas
             txtr = surfProp->texanim[idx_pass].txtr_animList[idx_grpItem];
         }
     }
-
     return txtr;
 }
 
@@ -1047,7 +1035,6 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
     if (!surf->moprops) {
         return;
     }
-
     zSurfaceProps* pp = (zSurfaceProps*)surf->moprops;
 
     if (pp->texanim_flags & SURF_TEXANIM_ON) {
@@ -1094,7 +1081,8 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
             if (ReportUVProb) {
                 char err[1024];
                 if (surf->ent) {
-                    sprintf(err, "The surface (%s) is using a model (%s) that isn't specified in the default.pipespec or has incorrect flags for UV animation.\nThis will be only reported once.", xSTAssetName(surf->id), xSTAssetName(surf->ent->model->modelID));
+                    sprintf(err,
+                            "The surface (%s) is using a model (%s) that isn't specified in the default.pipespec or has incorrect flags for UV animation.\nThis will be only reported once.", xSTAssetName(surf->id), xSTAssetName(surf->ent->model->modelID));
                 } else {
                     sprintf(err, "The surface (%s) doesn't have a model ", xSTAssetName(surf->id));
                 }
@@ -1138,11 +1126,9 @@ void xEntRender(xEnt* ent)
         return;
     if (!xEntIsVisible(ent))
         return;
-
     if (ent->model->Flags & ModelInstance_NoRender) {
         return;
     }
-
     ent->isCulled = 0;
 
 #if RAT
@@ -1176,7 +1162,6 @@ void xEntRender(xEnt* ent)
         xModelRender(ent->collModel);
     }
 #endif
-
     xModelRender(ent->model);
 
 #if DEBUG || RELEASE
@@ -1231,9 +1216,9 @@ static void xEntRender_DebugInfo(xEnt* ent)
                 xDrawLine(&gEnt_ShowBoneLoc, &((xMat4x3*)CURPLAYERS[0]->model->Mat)->pos);
             } else
                 gEnt_ShowBoneLoc = 0.0f;
-
             if (gEnt_ShowVertex >= 0 && gEnt_ShowVertex < (S16)iModelVertCount(active_model->Data)) {
-                iModelVertEval(active_model->Data, gEnt_ShowVertex, 1, active_model->Mat, NULL, &gEnt_ShowVertexLoc);
+                iModelVertEval(active_model->Data, gEnt_ShowVertex, 1, active_model->Mat, NULL,
+                               &gEnt_ShowVertexLoc);
                 xDrawSetColor(g_RED);
                 xDrawSphere2(&gEnt_ShowVertexLoc, 0.5f, 12);
                 xDrawSetColor(g_YELLOW);
@@ -1277,7 +1262,6 @@ void xEntUpdate(xEnt* ent, xScene* sc, F32 dt)
     if ((ent->flags & k_XENT_IS_STACKED) && (ent->pflags & k_XENT_HAS_GRAVITY)) {
         update_stacked_entity(*sc, *ent, dt);
     }
-
     xEntEndUpdate(ent, sc, dt);
 
     xSTATS_END(t1, ent_update);
@@ -1307,7 +1291,6 @@ void xEntEndUpdate(xEnt* ent, xScene* sc, F32 dt)
         if (!(ent->frame->mode & 0x20000)) {
             xMat3x3Copy((xMat3x3*)ent->model->Mat, &ent->frame->mat);
         }
-
         if (!(ent->frame->mode & 0x10000)) {
             xVec3* mpos = &((xMat4x3*)ent->model->Mat)->pos;
             xVec3* upos = &ent->frame->mat.pos;
@@ -1363,11 +1346,9 @@ void xEntDefaultTranslate(xEnt* ent, xVec3* dpos, xMat4x3* dmat)
         if (ent->model) {
             xMat4x3Mul((xMat4x3*)ent->model->Mat, (xMat4x3*)ent->model->Mat, dmat);
         }
-
         if (ent->frame) {
             xMat4x3Mul(&ent->frame->mat, &ent->frame->mat, dmat);
         }
-
         xMat4x3ToWorld(xEntGetCenter(ent), dmat, xEntGetCenter(ent));
     } else {
         xASSERT_L(2647, dpos);
@@ -1375,11 +1356,9 @@ void xEntDefaultTranslate(xEnt* ent, xVec3* dpos, xMat4x3* dmat)
         if (ent->model) {
             xVec3AddTo(xEntGetPos(ent), dpos);
         }
-
         if (ent->frame) {
             xVec3AddTo(&ent->frame->mat.pos, dpos);
         }
-
         xVec3AddTo(xEntGetCenter(ent), dpos);
     }
 }
@@ -1418,7 +1397,6 @@ void xEntMotionToMatrix(xEnt* ent, xEntFrame* frame)
         if (frame->mode & k_XENT_LOCAL_DPOS) {
             xMat3x3RMulVec(&frame->setDpos(), &frame->mat, &frame->getDpos());
         }
-
         xEntAddToPos(ent, &frame->getDpos());
         ent->frame->setDpos().assign(0.0f);
     }
@@ -1427,7 +1405,6 @@ void xEntMotionToMatrix(xEnt* ent, xEntFrame* frame)
         if (frame->mode & k_XENT_LOCAL_DPOS) {
             xMat3x3RMulVec(&frame->dvel, &frame->mat, &frame->dvel);
         }
-
         xVec3AddTo(&frame->vel, &frame->dvel);
         ent->frame->dvel.assign(0.0f);
     }
@@ -1468,7 +1445,6 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
                         xMat4x3Copy((xMat4x3*)ent->model->Mat, &newMat);
                     }
                 }
-
                 if (ent->frame) {
                     if (ent->driveInfo->flags & 0x2) {
                         xVec3Copy(&ent->frame->mat.pos, &newMat.pos);
@@ -1476,7 +1452,6 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
                         xMat4x3Copy(&ent->frame->mat, &newMat);
                     }
                 }
-
                 xMat3x3RMulVec(xEntGetCenter(ent), &dframe->mat, &ent->driveInfo->centerOffset);
                 xVec3AddTo(xEntGetCenter(ent), &dframe->mat.pos);
             } else {
@@ -1501,7 +1476,6 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
                         ent->transl(ent, NULL, &deltaMat);
                     }
                 }
-
                 ent->driveInfo->flags &= ~0x4;
             }
         }
@@ -1549,7 +1523,6 @@ void xEntApplyPhysics(xEnt* ent, xScene* sc, F32 dt)
             dposvel.z *= scaleXZ;
             DBprintf(DBML_VDBG, "xEntApplyPhysics: clipping dposvel XZ (%f).\n", scaleXZ);
         }
-
         if (scaleY < 1.0f) {
             dposvel.y *= scaleY;
             DBprintf(DBML_VDBG, "xEntApplyPhysics: clipping dposvel Y (%f).\n", scaleY);
@@ -1606,7 +1579,6 @@ void xEntCollide(xEnt* ent, xScene* sc, F32 dt)
     if (ent->collis->chk & k_XENT_COLLTYPE_NPC) {
         xEntCollCheckNPCsByGrid(ent, sc, xEntCollCheckOneEntNoDepen);
     }
-
     if (ent->collis->chk & (k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN)) {
         xEntCollCheckByGrid(ent, sc, xEntCollCheckOneEntNoDepen);
     }
@@ -1632,7 +1604,6 @@ void xEntCollide(xEnt* ent, xScene* sc, F32 dt)
                     DBprintf(DBML_DBG, "xEntCollide: unexpected depen.length in NORM_DEPEN xform (%f) ... clamping.\n", depen_len);
                     depen_len = CLAMP(depen_len, 0.0f, sbr);
                 }
-
                 xVec3SMul(&coll->depen, &coll->norm, depen_len);
             }
         }
@@ -1650,7 +1621,6 @@ void xEntCollide(xEnt* ent, xScene* sc, F32 dt)
 
     xSTATS_END(t2, collision);
 }
-
 void xEntBeginCollide(xEnt* ent, xScene*, F32)
 {
     if (ent->bupdate) {
@@ -1679,7 +1649,8 @@ void xEntBeginCollide(xEnt* ent, xScene*, F32)
 
 void xEntEndCollide(xEnt* ent, xScene* sc, F32 dt)
 {
-    xASSERT_FMT_L(3104, ((U32*)(ent->collis->post) != (U32*)0xcccccccc), "uninitialized ptr on the stack !");
+    xASSERT_FMT_L(3104, ((U32*)(ent->collis->post) != (U32*)0xcccccccc),
+                  "uninitialized ptr on the stack !");
 
     if (ent->collis->post) {
         ent->collis->post(ent, sc, dt, ent->collis);
@@ -1725,11 +1696,11 @@ void xEntCollCheckEnv(xEnt* p, xScene* sc)
     xASSERT_L(3158, p->collis);
 
     p->collis->env_sidx = p->collis->idx;
-
     xCollis* coll = &p->collis->colls[p->collis->idx];
     coll->flags = k_HIT_CALC_ALL;
 
-    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, M_PI_4);
+    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx,
+                                M_PI_4);
 
     p->collis->idx = p->collis->idx + ncolls;
     p->collis->env_eidx = p->collis->idx;
@@ -1748,10 +1719,8 @@ static void xEntCollCheckOneGrid(xEnt* p, xScene* sc, xEntCollCheckCallback hitI
             ent = (xEnt*)cell->data;
             hitIt(ent, sc, p);
         }
-
         cell = xGridIterNextCell(it);
     }
-
     static S32 offs[4][3][2] = {
         { { -1, 0 }, { -1, -1 }, { 0, -1 } },
         { { 0, -1 }, { 1, -1 }, { 1, 0 } },
@@ -1759,14 +1728,12 @@ static void xEntCollCheckOneGrid(xEnt* p, xScene* sc, xEntCollCheckCallback hitI
         { { 0, 1 }, { -1, 1 }, { -1, 0 } },
     };
     static S32 k;
-
     xBox clbox;
     F32 clcenterx, clcenterz;
     clbox.lower.x = grid->csizex * px, clbox.lower.z = grid->csizez * pz;
     clbox.lower.x += grid->minx, clbox.lower.z += grid->minz;
     clcenterx = 0.5f * grid->csizex, clcenterz = 0.5f * grid->csizez;
     clcenterx += clbox.lower.x, clcenterz += clbox.lower.z;
-
     if (pcenter->x < clcenterx) {
         if (pcenter->z < clcenterz) {
             k = 0;
@@ -1791,7 +1758,6 @@ static void xEntCollCheckOneGrid(xEnt* p, xScene* sc, xEntCollCheckCallback hitI
                 ent = (xEnt*)cell->data;
                 hitIt(ent, sc, p);
             }
-
             cell = xGridIterNextCell(it);
         }
     }
@@ -1803,7 +1769,6 @@ static void xEntCollCheckOneGrid(xEnt* p, xScene* sc, xEntCollCheckCallback hitI
             ent = (xEnt*)cell->data;
             hitIt(ent, sc, p);
         }
-
         cell = xGridIterNextCell(it);
     }
 }
@@ -1848,7 +1813,6 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
         xent_entent = FALSE;
         return NULL;
     }
-
     if (!(ent->chkby & p->collType)) {
         xent_entent = FALSE;
         return ent;
@@ -1858,7 +1822,6 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
         xent_entent = FALSE;
         return ent;
     }
-
     if (ent->id == p->id) {
         if (ent == p && ent->collType == k_XENT_COLLTYPE_NPC) {
             DECOMP_FORCEVREGS(0);
@@ -1911,7 +1874,6 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
             } else {
                 xFAIL_MSG_L(3415, "Expecting bound to be sphere or box");
             }
-
 #if DEBUG || RELEASE
             S64 t1 = iTimeGet();
             xModCollAddSample(ent, t1 - t0);
@@ -1951,7 +1913,6 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
             }
         }
     }
-
     xent_entent = FALSE;
     return ent;
 }
@@ -1982,7 +1943,6 @@ void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt)
         if (!(mf->flags & k_HIT_IT)) {
             continue;
         }
-
         xEnt* fent = (xEnt*)mf->optr;
 
         if (fent) {
@@ -2097,12 +2057,10 @@ void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt)
                 if (0.0f != coll->depen.x || 0.0f != coll->depen.z) {
                     coll->depen.y = 0.0f;
                 }
-
                 xEntAddToPos(p, &coll->depen);
             }
         }
     }
-
     if (p->collis->pen & k_XENT_COLLTYPE_DYN) {
         sidx = p->collis->dyn_sidx;
         eidx = p->collis->dyn_eidx;
@@ -2116,7 +2074,6 @@ void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt)
             }
         }
     }
-
     if (p->collis->pen & k_XENT_COLLTYPE_STAT) {
         sidx = p->collis->stat_sidx;
         eidx = p->collis->stat_eidx;
@@ -2130,7 +2087,6 @@ void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt)
             }
         }
     }
-
     if (p->collis->pen & k_XENT_COLLTYPE_ENV) {
         sidx = p->collis->env_sidx;
         eidx = p->collis->env_eidx;
@@ -2184,7 +2140,6 @@ void xEntDebugAdd(xEnt* xent)
         DBprintf(DBML_DBG, "xEntDebugAdd: couldnt add ent %d.\n", dbg_num);
         return;
     }
-
     dbg_xents[dbg_num++] = xent;
 
     xModCollAdd(xent);
@@ -2201,7 +2156,6 @@ static void xEntDebugCB()
     if (dbg_num == 0) {
         return;
     }
-
     xASSERT_L(3947, dbg_idx >= 0);
     xASSERT_L(3948, dbg_idx < dbg_num);
 
@@ -2233,7 +2187,6 @@ static char* xEntCollTypeStrSingle(U8 type)
     case k_XENT_COLLTYPE_INHIBIT:
         return "inhibit";
     }
-
     return "???";
 }
 
@@ -2244,31 +2197,24 @@ static char* xEntCollTypeStrAll(char* str, U8 type)
     if (type & k_XENT_COLLTYPE_TRIG) {
         strcat(str, "trig ");
     }
-
     if (type & k_XENT_COLLTYPE_STAT) {
         strcat(str, "stat ");
     }
-
     if (type & k_XENT_COLLTYPE_DYN) {
         strcat(str, "dyn ");
     }
-
     if (type & k_XENT_COLLTYPE_NPC) {
         strcat(str, "npc ");
     }
-
     if (type & k_XENT_COLLTYPE_PC) {
         strcat(str, "pc ");
     }
-
     if (type & k_XENT_COLLTYPE_ENV) {
         strcat(str, "env ");
     }
-
     if (type & k_XENT_COLLTYPE_INHIBIT) {
         strcat(str, "inhibit ");
     }
-
     return str;
 }
 
@@ -2288,7 +2234,6 @@ static char* xEntCollLevStr(U8 lev)
     case k_XENT_COLLLEV_MODEL:
         return "model";
     }
-
     return "???";
 }
 
@@ -2306,12 +2251,9 @@ static char* xEntBoundTypeStr(U8 type)
     case k_XBOUNDTYPE_OBB:
         return "obb";
     }
-
     return "???";
 }
-
 #define DM_XENT_COLLB 3
-
 static char* xEntBoundValStr(char* str, const xBound* b)
 {
     xASSERT_L(4050, str);
@@ -2321,13 +2263,16 @@ static char* xEntBoundValStr(char* str, const xBound* b)
     case k_XBOUNDTYPE_NONE:
         break;
     case k_XBOUNDTYPE_SPHERE:
-        sprintf(str, "<%.3f %.3f %.3f> %.3f", b->sph.center.x, b->sph.center.y, b->sph.center.z, b->sph.r);
+        sprintf(str, "<%.3f %.3f %.3f> %.3f", b->sph.center.x, b->sph.center.y, b->sph.center.z,
+                b->sph.r);
         break;
     case k_XBOUNDTYPE_BOX:
-        sprintf(str, "<%.3f %.3f %.3f> <%.3f %.3f %.3f>", b->box.box.lower.x, b->box.box.lower.y, b->box.box.lower.z, b->box.box.upper.x, b->box.box.upper.y, b->box.box.upper.z);
+        sprintf(str, "<%.3f %.3f %.3f> <%.3f %.3f %.3f>", b->box.box.lower.x, b->box.box.lower.y,
+                b->box.box.lower.z, b->box.box.upper.x, b->box.box.upper.y, b->box.box.upper.z);
         break;
     case k_XBOUNDTYPE_OBB:
-        sprintf(str, "<%.3f %.3f %.3f> <%.3f %.3f %.3f>", b->box.box.lower.x, b->box.box.lower.y, b->box.box.lower.z, b->box.box.upper.x, b->box.box.upper.y, b->box.box.upper.z);
+        sprintf(str, "<%.3f %.3f %.3f> <%.3f %.3f %.3f>", b->box.box.lower.x, b->box.box.lower.y,
+                b->box.box.lower.z, b->box.box.upper.x, b->box.box.upper.y, b->box.box.upper.z);
         break;
     }
 
@@ -2335,9 +2280,7 @@ static char* xEntBoundValStr(char* str, const xBound* b)
 }
 
 #define NUM_SCOLL_NAMES 6
-
 static char scoll_name[NUM_SCOLL_NAMES][6] = { "floor", "ceil", "front", "left", "rear", "right" };
-
 static void xEntDebugWrite(const xEnt* xent)
 {
     char str[40];
@@ -2363,7 +2306,6 @@ static void xEntDebugWrite(const xEnt* xent)
                 xprintf("dpos:  <%8.3f %8.3f %8.3f>\n", dpos.x, dpos.y, dpos.z);
             }
         }
-
         if (xent->pflags & k_XENT_HAS_VELOCITY) {
             xASSERT_L(4110, xent->frame);
             xVec3* vel = &xent->frame->vel;
@@ -2373,7 +2315,6 @@ static void xEntDebugWrite(const xEnt* xent)
             xprintf("vel:   <%8.3f %8.3f %8.3f>\n", vel->x, vel->y, vel->z);
             xprintf("dvel:  <%8.3f %8.3f %8.3f>\n", dvel.x, dvel.y, dvel.z);
         }
-
         if (mat) {
             xVec3 scale;
             xMat3x3GetScale(mat, &scale);
@@ -2382,7 +2323,8 @@ static void xEntDebugWrite(const xEnt* xent)
             xMat3x3Normalize(&mat_norm, mat);
             xVec3 ang;
             xMat3x3GetEuler(&mat_norm, &ang);
-            xprintf("ang:   <%6.1f   %6.1f   %6.1f  >   Y P R\n", RAD2DEG(xDangleClamp(ang.x)), RAD2DEG(xDangleClamp(ang.y)), RAD2DEG(xDangleClamp(ang.z)));
+            xprintf("ang:   <%6.1f   %6.1f   %6.1f  >   Y P R\n", RAD2DEG(xDangleClamp(ang.x)),
+                    RAD2DEG(xDangleClamp(ang.y)), RAD2DEG(xDangleClamp(ang.z)));
         }
     }
 
@@ -2410,12 +2352,10 @@ static void xEntDebugWrite(const xEnt* xent)
                     } else {
                         xprintf("no %s", scoll_name[i]);
                     }
-
                     if (scoll->dist < HUGE) {
                         xprintf("   %.3f", scoll->dist);
                         xprintf(" <%.3f %.3f %.3f>\n", scoll->hdng.x, scoll->hdng.y, scoll->hdng.z);
                         xprintf("%s-oid:  %u", scoll_name[i], scoll->oid);
-
                         xVec3 lhdng;
                         xMat3x3LMulVec(&lhdng, &xent->frame->mat, &scoll->hdng);
                         xprintf("   lhdng: <%.3f %.3f %.3f>\n", lhdng.x, lhdng.y, lhdng.z);
@@ -2446,13 +2386,11 @@ static void xEntDebugDraw(const xEnt* xent)
     if (!xent->model) {
         return;
     }
-
     if (sBoneIndex) {
         xMat4x3Mul(&t, &((xMat4x3*)xent->model->Mat)[sBoneIndex], (xMat4x3*)xent->model->Mat);
     } else {
         xMat4x3Copy(&t, (xMat4x3*)xent->model->Mat);
     }
-
     xVec3Add(&v, &t.pos, &t.right);
     xDrawSetColor(255, 0, 0);
     xDrawLine(&t.pos, &v);
@@ -2544,7 +2482,6 @@ static void xEntDebugIPad(xEnt* xent)
 }
 
 static void xModCollCB();
-
 static void xModCollInit()
 {
     xDebugModeRegisterCallback(4, xModCollCB);
@@ -2576,7 +2513,6 @@ static void xModCollAdd(xEnt* xent)
         DBprintf(DBML_DBG, "xModCollAdd: couldnt add mcrec %d.\n", dbg_num);
         return;
     }
-
     xVALIDATE_L(4340, xent);
     xVALIDATE_L(4341, xent->model);
     xVALIDATE_L(4342, xent->model->Data);
@@ -2589,9 +2525,7 @@ static void xModCollAdd(xEnt* xent)
                 return;
             }
         }
-
         num_mcrecs++;
-
         mc->owner = xent;
         mc->ctime = 0;
         mc->ltime = 0;
@@ -2608,7 +2542,6 @@ void xModCollAddSample(xEnt* xent, S64 elapsed)
     if (!xent || !xent->model || !xent->model->Data) {
         return;
     }
-
     xModCollRec* end = &mcrecs[num_mcrecs];
     for (xModCollRec* mc = mcrecs; mc < end; mc++) {
         if (mc->owner->model) {
@@ -2618,7 +2551,6 @@ void xModCollAddSample(xEnt* xent, S64 elapsed)
             }
         }
     }
-
     mctime += elapsed;
 }
 #else
@@ -2626,7 +2558,6 @@ void xModCollAddSample(xEnt*, S64)
 {
 }
 #endif
-
 #if DEBUG || RELEASE
 static S32 CmpModCollCtime(const void* a, const void* b)
 {
@@ -2637,7 +2568,6 @@ static S32 CmpModCollCtime(const void* a, const void* b)
     } else if (mca->ctime > mcb->ctime) {
         return -1;
     }
-
     return 0;
 }
 
@@ -2654,7 +2584,6 @@ static S32 CmpModCollLtime(const void* a, const void* b)
     } else if (mca->ctime > mcb->ctime) {
         return -1;
     }
-
     return 0;
 }
 
@@ -2662,7 +2591,6 @@ static void xModCollCB()
 {
     xModCollRec* mc;
     S32 i;
-
     F32 poo = MAX(EPSILON, (F32)mctime);
     F32 scale = 1.0f / poo;
 
@@ -2679,10 +2607,9 @@ static void xModCollCB()
         xprintf("model-addr  no  ctime  ltime   frac   xent-name\n");
 
         for (i = 0, mc = smcrecs; i < MIN(10, num_mcrecs); i++, mc++) {
-            xprintf("0x%08x %3d %6dK %7d %6.4f %s\n", mc->owner->model->Data, mc->nusing, mc->ctime >> 10, mc->ltime, mc->frac,
-                    xSceneID2Name(globals.sceneCur, mc->owner->id));
+            xprintf("0x%08x %3d %6dK %7d %6.4f %s\n", mc->owner->model->Data, mc->nusing,
+                    mc->ctime >> 10, mc->ltime, mc->frac, xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
-
         if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_LTime;
     }
@@ -2692,10 +2619,9 @@ static void xModCollCB()
         xprintf("model-addr  no  ctime  ltime   frac   xent-name\n");
 
         for (i = 0, mc = smcrecs; i < MIN(10, num_mcrecs); i++, mc++) {
-            xprintf("0x%08x %3d %6dK %7d %6f %s\n", mc->owner->model->Data, mc->nusing, (S32)(mc->ctime >> 10), (S32)mc->ltime, mc->frac,
-                    xSceneID2Name(globals.sceneCur, mc->owner->id));
+            xprintf("0x%08x %3d %6dK %7d %6f %s\n", mc->owner->model->Data, mc->nusing,
+                    (S32)(mc->ctime >> 10), (S32)mc->ltime, mc->frac, xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
-
         if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_None;
     } else {
@@ -2703,7 +2629,6 @@ static void xModCollCB()
             mcmode = eModCollMode_CTime;
         }
     }
-
     for (i = 0, mc = mcrecs; i < num_mcrecs; i++, mc++) {
         mc->ltime = 0;
     }
@@ -2718,7 +2643,6 @@ void xEntAnimateCollision(xEnt& ent, bool on)
             ent.frame = (xEntFrame*)xMEMALLOC_L(sizeof(xEntFrame), 0, eMemMgrTag_Anim, 0, 4505);
             memset(ent.frame, 0, sizeof(xEntFrame));
         }
-
         anim_coll::reset(ent);
     }
     else if (!on && (ent.moreFlags & k_MORE_FLAGS_ANIM_COLL))
@@ -2756,18 +2680,15 @@ bool xEntTurnToFace(xEnt* ent, const xVec3* target, F32 speedLimit, F32 dt)
         if (angle > maxAngle) {
             angle = maxAngle;
         }
-
         if (xVec3Dot(&ent->frame->rot.axis, &axis) < 0.0f) {
             angle = -angle;
         }
-
         ent->frame->drot.axis.assign(0.0f, 0.0f, 0.0f);
         ent->frame->drot.angle = angle;
         ent->frame->mode |= k_XENT_SET_DROT;
 
         return false;
     }
-
     return true;
 }
 
@@ -2784,25 +2705,20 @@ void xEntOpacityInit(xEntOpacity* opacity, xEnt* ent)
         opacity->startAlpha = 0.0f;
         opacity->endAlpha = 0.0f;
     }
-
     opacity->deltaOpacity = 0.0f;
     opacity->oldPipeFlags = 0;
 }
-
 void xEntOpacityUpdate(xEntOpacity* opacity, xEnt* ent, F32 dt)
 {
     if (!ent->model) {
         return;
     }
-
     if (ent->model->Alpha == opacity->endAlpha) {
         return;
     }
-
     if (0.0f == opacity->deltaOpacity) {
         return;
     }
-
     ent->model->Alpha += opacity->deltaOpacity * dt;
 
     if (opacity->startAlpha < opacity->endAlpha)
@@ -2848,7 +2764,6 @@ void on_change_show_vertex(const tweak_info& info)
     xModelInstance* active_model = this_ent->model;
     for (S32 i = 0; active_model && i < gEnt_ActiveModel; i++)
         active_model = active_model->Next;
-
     if (!active_model) gEnt_ShowVertex = -1;
     else {
         S16 verts = iModelVertCount(active_model->Data);

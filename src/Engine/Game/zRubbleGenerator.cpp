@@ -72,8 +72,8 @@ static U32 CollideCB(F32& blastRadius, xEnt* thrown, xEnt* hit, const xVec3* poi
 {
     blastRadius = THROWN_DAMAGE_RADIUS * radiusMultiplier;
 #if RAT
-    sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f, zHS_EXPLOSION,
-                  zHT_GENERAL);
+    sphere_damage(CURPLAYERS[0], *point, blastRadius, THROWN_DAMAGE * damageMultiplier, 0.0f, 0.0f,
+                  zHS_EXPLOSION, zHT_GENERAL);
 #else
     zHitTarget hitTarget = (zHitTarget)zCombatGetHitTarget(thrown, hit);
     if (thrown->baseType == eBaseTypeRubbleChunk) {
@@ -156,19 +156,16 @@ bool zRubble::CalculateSimulationParameters(const xVec3* source, const xVec3* ta
     if (cosLaunchAngle * cosLaunchAngle <= EPSILON) {
         return false;
     }
-
     xASSERT_FMT_L(243, gravity>EPSILON, "Rubble Generator: gravity is too small");
     if (gravity <= EPSILON) {
         return false;
     }
-
     xASSERT_FMT_L(247, launchAngleCheck>EPSILON, "Rubble Generator: There is no sollution for this launch angle. tan of launch angle needs to be at least %f. Please increase the launch angle.", -simHeight / simDistance0);
     if (launchAngleCheck <= EPSILON) {
         return false;
     }
 
-    F32 initVelocity =
-        xsqrt(gravity * simDistance0 * simDistance0 / (launchAngleCheck * (2.0f * cosLaunchAngle * cosLaunchAngle)));
+    F32 initVelocity = xsqrt(gravity * simDistance0 * simDistance0 / (launchAngleCheck * (2.0f * cosLaunchAngle * cosLaunchAngle)));
     initVelY = initVelocity * sinLaunchAngle;
     initVelXZ *= initVelocity * cosLaunchAngle;
 
@@ -177,7 +174,6 @@ bool zRubble::CalculateSimulationParameters(const xVec3* source, const xVec3* ta
     if (hMax < 0.0f) {
         return false;
     }
-
     inFlightTime = initVelY / gravity + xsqrt(2.0f * hMax / gravity);
 
     F32 V0x = initVelocity * cosLaunchAngle;
@@ -205,7 +201,6 @@ bool zRubble::CalculateSimulationParameters(const xVec3* source, const xVec3* ta
         if (c < 0.0f) {
             return false;
         }
-
         bounceCoef = c / (1.0f + c);
         xASSERT_FMT_L(323, this->bounceCoef<0.8f, "Calculated bounce coefficient is too big. Please make Bounces distance ratio smaller");
         if (bounceCoef >= 0.8f) {
@@ -255,43 +250,37 @@ bool zRubble::CalculateSimulationParameters(const xVec3* source, const xVec3* ta
     currentBounceNum = 0;
     return true;
 }
-
 bool zRubble::TestSimulationParameters(const xVec3* source, const xVec3* target, F32 minLaunchAngle,
                                        F32 maxLaunchAngle, F32 gravity, F32 rotations, F32 minTotalBouncesDistRatio,
                                        F32 maxTotalBouncesDistRatio)
 {
     bound.sph.r = 1.0f;
 
-    bool valid =
-        CalculateSimulationParameters(source, target, minLaunchAngle, gravity, rotations, minTotalBouncesDistRatio);
+    bool valid = CalculateSimulationParameters(source, target, minLaunchAngle, gravity, rotations, minTotalBouncesDistRatio);
     if (!valid) {
-        xFAIL_FMT_L(414, "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f",
-                    source->x, source->y, source->z, target->x, target->y, target->z, minLaunchAngle,
-                    minTotalBouncesDistRatio);
+        xFAIL_FMT_L(414,
+                    "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f", source->x, source->y, source->z, target->x, target->y, target->z, minLaunchAngle, minTotalBouncesDistRatio);
         return false;
     }
 
     valid = CalculateSimulationParameters(source, target, minLaunchAngle, gravity, rotations, maxTotalBouncesDistRatio);
     if (!valid) {
-        xFAIL_FMT_L(423, "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f",
-                    source->x, source->y, source->z, target->x, target->y, target->z, minLaunchAngle,
-                    maxTotalBouncesDistRatio);
+        xFAIL_FMT_L(423,
+                    "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f", source->x, source->y, source->z, target->x, target->y, target->z, minLaunchAngle, maxTotalBouncesDistRatio);
         return false;
     }
 
     valid = CalculateSimulationParameters(source, target, maxLaunchAngle, gravity, rotations, minTotalBouncesDistRatio);
     if (!valid) {
-        xFAIL_FMT_L(432, "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f",
-                    source->x, source->y, source->z, target->x, target->y, target->z, maxLaunchAngle,
-                    minTotalBouncesDistRatio);
+        xFAIL_FMT_L(432,
+                    "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f", source->x, source->y, source->z, target->x, target->y, target->z, maxLaunchAngle, minTotalBouncesDistRatio);
         return false;
     }
 
     valid = CalculateSimulationParameters(source, target, maxLaunchAngle, gravity, rotations, maxTotalBouncesDistRatio);
     if (!valid) {
-        xFAIL_FMT_L(441, "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f",
-                    source->x, source->y, source->z, target->x, target->y, target->z, maxLaunchAngle,
-                    maxTotalBouncesDistRatio);
+        xFAIL_FMT_L(441,
+                    "Incorrect Rubble Generator! From:(%.4f, %.4f, %.4f), To:(%.4f, %.4f, %.4f), Angle:%.4f, BouncesRatio:%.4f", source->x, source->y, source->z, target->x, target->y, target->z, maxLaunchAngle, maxTotalBouncesDistRatio);
         return false;
     }
 
@@ -368,8 +357,8 @@ void zRubble::Init(U32 index, U32 randomModelID)
     penby = k_XENT_COLLTYPE_NONE;
 
     if (!zThrowableSystemModelAddedBeforeSort(randomModelID)) {
-        zThrowableSystemRegister(randomModelID, HASH_Small, 50.0f, 100.0f, 3.0f, 0.5f, 8.0f * M_PI, CollideCB, NULL,
-                                 DestroyCB, NULL, NULL, NULL, 0, NULL, NULL);
+        zThrowableSystemRegister(randomModelID, HASH_Small, 50.0f, 100.0f, 3.0f, 0.5f, 8.0f * M_PI,
+                                 CollideCB, NULL, DestroyCB, NULL, NULL, NULL, 0, NULL, NULL);
     }
 
     pickedup = false;
@@ -399,11 +388,9 @@ bool zRubble::DestructibleInit(xDestructibleAsset* d_asset)
     if (destructible) {
         DeallocateDestructible();
     }
-
 #if DEBUG || RELEASE
     add_tweaks_destructible("Destructible");
 #endif
-
     destructible = &destructData.destructible;
     destructible->asset = d_asset;
     xASSERT_L(570, d_asset);
@@ -418,18 +405,15 @@ bool zRubble::DestructibleInit(xDestructibleAsset* d_asset)
     for (i = 0; i < d_asset->nstates; i++) {
         xASSERT_MSG_L(581, d_states->fx_flags == 0, "Destructibles are not allowed to specify particle effects, especially not with rubble");
 
-        xDestructibleAssetAttachedAnimList* ds_state_anim_list =
-            (xDestructibleAssetAttachedAnimList*)&d_states->animlist;
+        xDestructibleAssetAttachedAnimList* ds_state_anim_list = (xDestructibleAssetAttachedAnimList*)&d_states->animlist;
         xASSERT_FMT_L(584, !ds_state_anim_list || !ds_state_anim_list->nanimations, "Sorry animations aren't supported for rubble destructibles.");
         destructible->dstates[i].animList = NULL;
-
         U32 modelID = d_states->modelID;
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(modelID);
         if (!imodel) {
             modelID = xStrHashCat(modelID, ".dff");
             imodel = (RpAtomic*)xSTFindAsset(modelID);
         }
-
         destructible->dstates[i].model = xEntLoadModel(NULL, imodel);
         if (!destructible->dstates[i].model) {
             modelAllocFailed = true;
@@ -439,7 +423,6 @@ bool zRubble::DestructibleInit(xDestructibleAsset* d_asset)
 
         xDestructibleAssetNextState(d_states, ds_state_anim_list);
     }
-
     xASSERT_FMT_L(608, !modelAllocFailed || xModelPoolStressTesting(), "Failed to allocate a Rubble model instance. Will fail gracefully... You Wascily Wabbit!");
     if (modelAllocFailed) {
         DeallocateDestructible();
@@ -499,8 +482,8 @@ bool zRubble::Activate(const xVec3& source, const xVec3& target, F32 launchAngle
     asset->modelInfoID = modelID;
     model->Bucket = data.bucket;
 
-    if (!CalculateSimulationParameters(&source, &target, launchAngle, 25.0f, rotations, totalBouncesDistRatio,
-                                       isSpherical)) {
+    if (!CalculateSimulationParameters(&source, &target, launchAngle, 25.0f, rotations,
+                                       totalBouncesDistRatio, isSpherical)) {
         active = false;
         return false;
     }
@@ -560,8 +543,8 @@ void zRubble::HandleGroundHit(F32 dt, U32 hitNum, bool lastHit)
         xVec3 hitPos;
         hitPos = *(xVec3*)&model->Mat->pos;
         hitPos.y = target.y - modelCenterOffset.y;
-        zFX::light_dust::emit(hitPos, xVec3::m_UnitAxisY, dustEffect.emitRemaining, xVec3::m_Null, dt,
-                              &landDustConfig, dustVelocity, dustSize * dustSizeMultiplier);
+        zFX::light_dust::emit(hitPos, xVec3::m_UnitAxisY, dustEffect.emitRemaining, xVec3::m_Null,
+                              dt, &landDustConfig, dustVelocity, dustSize * dustSizeMultiplier);
         break;
     default:
         xFAIL_MSG_L(755, "Unknown Land effect type for rubble. Possibly your engine isn't as up to date as your editor?");
@@ -637,7 +620,6 @@ void zRubble::ReleaseCircle()
     if (!circle) {
         return;
     }
-
     if (circle->mesh) {
         circle->mesh->RemoveCircle(circle);
     }
@@ -832,7 +814,6 @@ void zRubbleGeneratorSceneSetup(zScene* scene)
     numActiveRubble = 0;
 
     landDustConfig = zFX::light_dust::default_config;
-
     landDustConfig.emit_rate = 300.0f;
     landDustConfig.min_life = 0.5f;
     landDustConfig.size_delta = 0.5f;
@@ -885,7 +866,6 @@ void zRubbleGeneratorRender()
             }
         }
     }
-
 #if DEBUG || RELEASE
     if (numActiveGenerators > 0) {
         zRubbleGenerator* current = (zRubbleGenerator*)xglobals->sceneCur->baseList[eBaseTypeRubbleGenerator];
@@ -955,9 +935,8 @@ zRubbleGenerator::zRubbleGenerator(zRubbleGeneratorAsset* asset, U32) : asset(as
     bool valid = true;
     for (U32 i = 0; i < spawnFromCount && valid; i++) {
         for (U32 j = 0; j < spawnToCount && valid; j++) {
-            valid = TestRubble.TestSimulationParameters(&spawnFrom[i].pos, &spawnTo[j].pos, asset->minLaunchAngle,
-                                                        asset->maxLaunchAngle, 25.0f, asset->minRotations,
-                                                        asset->minBouncesDistRatio, asset->maxBouncesDistRatio);
+            valid = TestRubble.TestSimulationParameters(&spawnFrom[i].pos, &spawnTo[j].pos,
+                                                        asset->minLaunchAngle, asset->maxLaunchAngle, 25.0f, asset->minRotations, asset->minBouncesDistRatio, asset->maxBouncesDistRatio);
         }
     }
 
@@ -1081,8 +1060,7 @@ void zRubbleGenerator::Spawn(const zRubbleMarker& from)
         return;
     }
 
-    U32 modelIndex =
-        xrand_RandomChoice(modelUsedMask, modelUsedSetBits, asset->modelCount, (xRandomChoiceRule)asset->repeatType);
+    U32 modelIndex = xrand_RandomChoice(modelUsedMask, modelUsedSetBits, asset->modelCount, (xRandomChoiceRule)asset->repeatType);
     xASSERT_FMT_L(1481, modelIndex < asset->modelCount, "Random choice is screwed up. This is really bad");
 
     const ModelData& data = models[modelIndex];
@@ -1115,9 +1093,8 @@ void zRubbleGenerator::Spawn(const zRubbleMarker& from)
             F32 rotations = xrand_RandomFloatRange(asset->minRotations, asset->maxRotations);
             F32 totalBouncesDistRatio = xrand_RandomFloatRange(asset->minBouncesDistRatio, asset->maxBouncesDistRatio);
             bool isSphericalRubble = asset->flags & k_ZRUBBLEGENERATORASSET_SPHERICAL_RUBBLE;
-            if (rubblePool[i].Activate(from.pos, to.pos, launchAngle, rotations, totalBouncesDistRatio, data,
-                                       modelIDs[modelIndex], this, asset->landEffectType, asset->landSoundGroup,
-                                       isSphericalRubble)) {
+            if (rubblePool[i].Activate(from.pos, to.pos, launchAngle, rotations,
+                                       totalBouncesDistRatio, data, modelIDs[modelIndex], this, asset->landEffectType, asset->landSoundGroup, isSphericalRubble)) {
                 spawnToOccupied[spawnToIndex] = &rubblePool[i];
                 zEntEvent(this, this, eEventSpawned);
                 xSndMgrPlay(asset->launchSoundGroup, 0, NULL);
@@ -1209,12 +1186,10 @@ bool zRubbleGenerator::CheckSpawnStatus(RpAtomic* file, U32 which) const
     if (hit) {
         return false;
     }
-
     xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
     if (hit) {
         return false;
     }
-
     xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
     if (hit) {
         return false;

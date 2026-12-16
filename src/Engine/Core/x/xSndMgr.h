@@ -155,7 +155,6 @@ inline void xSndMgrSetDialogPlaying(bool bPlaying)
 {
     bPlaying ? (gSnd.m_uSndMgrFlags |= k_XSNDMGR_DIALOG_PLAYING) : (gSnd.m_uSndMgrFlags &= ~k_XSNDMGR_DIALOG_PLAYING);
 }
-
 inline bool xSndMgrIsDialogPlaying()
 {
     return gSnd.m_uSndMgrFlags & k_XSNDMGR_DIALOG_PLAYING;
@@ -205,18 +204,15 @@ public:
     void push(xSndHandle handle)
     {
         _playing[tail] = handle;
-
         S32 begin = head;
         S32 end = tail+1;
         if (end <= begin) end += SIZE+1;
-
         S32 len = end - begin;
         if (len > SIZE) {
             xSndMgrStop(_playing[begin]);
             begin++;
             head = begin % (SIZE+1);
         }
-
         tail = end % (SIZE+1);
     }
 

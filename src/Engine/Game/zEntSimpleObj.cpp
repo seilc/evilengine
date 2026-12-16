@@ -90,9 +90,7 @@ static S32 CmpSimpleMgr(const void* a, const void* b)
 {
     const zSimpleMgr* simpA = (const zSimpleMgr*)a;
     const zSimpleMgr* simpB = (const zSimpleMgr*)b;
-
     if (simpA->lodAtomic[0] > simpB->lodAtomic[0]) return 1;
-
     if (simpA->lodAtomic[0] < simpB->lodAtomic[0]) return -1;
 
     xLightKitBlendInfo blendInfoA, blendInfoB;
@@ -167,7 +165,8 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
         if (!zReactiveIsReactive(*entList[i])) {
             zEntSimpleObj* ent = entList[i];
             if (entList[i]->sasset->flags & 0x1) {
-                xASSERT_FMT_L(256, ent->anim, "Simple objects with fast animation must not use anim tables");
+                xASSERT_FMT_L(256, ent->anim,
+                              "Simple objects with fast animation must not use anim tables");
                 xASSERT_L(257, !zReactiveIsReactive(*entList[i]) && "Reactive objects cannot have fast animation.");
 
                 F32 dt = 1.0f / VBLANKS_PER_SEC;
@@ -181,7 +180,6 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                 RwMatrix* fastMatList = (RwMatrix*)xMEMALLOC_L(boneCount * frameCount * sizeof(RwMatrix), 16, eMemMgrTag_Anim, 0, 274);
 
                 S32 i;
-
                 for (i = 0, t = 0.0f; i < frameCount; fastMatList += boneCount, t += dt, ++i) {
                     iAnimEval(ent->anim, t, 0, t0, q0);
                     iModelAnimMatrices(ent->model->Data, q0, t0, fastMatList);
@@ -237,7 +235,6 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                     distscale = 1.0f;
                 }
             }
-
             smgr->lodDist0 = lod->lodDist[0] ? lod->lodDist[0] * distscale : HUGE;
             smgr->noRenderDist = lod->noRenderDist ? lod->noRenderDist * distscale : HUGE;
 
@@ -275,7 +272,6 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
         } else {
             smgr->fadeDist = HUGE;
         }
-
         smgr->lodAtomic[0] = (*smgr->lodBucket[0])->OriginalData;
         smgr->lodAtomic[1] = smgr->lodBucket[1] ? (*smgr->lodBucket[1])->OriginalData : NULL;
         smgr->model = entList[i]->model;
@@ -320,13 +316,11 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
 #if DEBUG || RELEASE
         if (!sRenderModels)
             continue;
-
         if ((smgr->flags & 0x1) && zReactiveIsReactive(*smgr->ent) &&
             smgr->lodAtomic[0] == ((RpAtomic**)smgr->ent->reactGenre)[2]) {
             S32 asdf = 1234;
         }
 #endif
-
 #if DEBUG
         static U32 check_ent_id = HASH_spotlight_hanging_ni01;
         if (smgr->ent->id == check_ent_id) {
@@ -382,7 +376,6 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
                     iCameraSetFog(true);
                 }
             }
-
             if (xorFlags & eCULL_MASK) {
                 if ((currPipeFlags & eCULL_MASK) == ePIPECULL_FRONTONLY) {
                     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
@@ -410,7 +403,6 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
             xModelRenderLogSetEntity(smgr->ent);
         }
 #endif
-
         xLightAddLocal(ent->model);
         if (smgr->model->Flags & ModelInstance_ExternalColor) {
             xModelMaterialMul(smgr->model, smgr->model->RedMultiplier, smgr->model->GreenMultiplier, smgr->model->BlueMultiplier);
@@ -425,7 +417,6 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
     if (currPipeFlags & eFOGDISABLE) {
         iCameraSetFog(true);
     }
-
     if ((currPipeFlags & eCULL_MASK) > ePIPECULL_DOUBLESIDED) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
     }
@@ -446,7 +437,6 @@ void zEntSimpleObj_MgrCustomUpdate(zScene* s, F32 dt)
         sSimpleCustomList[i]->update(sSimpleCustomList[i], s, dt);
     }
 }
-
 void zEntSimpleObj_MgrCustomRender()
 {
     for (U32 i = 0; i < sSimpleCustomCount; i++) {
@@ -489,14 +479,12 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
     }
 
     xASSERT_L(851, ent);
-
     xSimpleObjAsset* sasset;
     if (physparams) {
         sasset = (xSimpleObjAsset*)(asset + 1);
     } else {
         sasset = (xSimpleObjAsset*)(asset + 1);
     }
-
     ent->sasset = sasset;
     ent->sflags = 0;
     ent->smgr = NULL;
@@ -531,7 +519,6 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
     } else {
         ent->link = NULL;
     }
-
     ent->eventFunc = zEntSimpleObjEventCB;
 
     U32 tmpsize;
@@ -636,7 +623,6 @@ void zEntSimpleObj_Update(zEntSimpleObj* ent, xScene* sc, F32 dt)
             if (ent->animTime >= duration) {
                 ent->animTime -= duration;
             }
-
             xQuat* q0 = (xQuat*)g_iAnim_workBuffer;
             xVec3* t0 = (xVec3*)(q0 + IANIM_MAX_BONES + 1);
             iAnimEval(ent->anim, ent->animTime, 0, t0, q0);
@@ -713,10 +699,8 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
                 i = 0;
                 for (model = ent->model; model && i < MAX_ENT_SURFS; model = model->Next, i++) {
                     surfaces[i] = model->Surf;
-
                     xASSERT_FMT_L(1170, i < MAX_ENT_SURFS,
-                                  "The max number of surface that %s can have is %d.\nOnly the first %d will be saved and restored!",
-                                  xSTAssetName(ent->id), MAX_ENT_SURFS, MAX_ENT_SURFS);
+                                  "The max number of surface that %s can have is %d.\nOnly the first %d will be saved and restored!", xSTAssetName(ent->id), MAX_ENT_SURFS, MAX_ENT_SURFS);
                 }
             }
 
@@ -728,14 +712,14 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
 
             j = 0;
             for (model = ent->model; model && i < MAX_ENT_SURFS; model = model->Next, j++) {
-                xASSERT_FMT_L(1188, (i > 0), "No surface found for Model 0x%08x!\n This will crash the game ", ent->id);
+                xASSERT_FMT_L(1188, (i > 0),
+                              "No surface found for Model 0x%08x!\n This will crash the game ", ent->id);
                 S32 k = i - 1;
 
                 if (j > k) {
-                    iprintf("Number of surfaces found for Model 0x%08x \nis less than found in the base model( destructible stuff )!\n This will not crash the game but ask for programmer's help ",
-                            ent->id);
+                    iprintf(
+                        "Number of surfaces found for Model 0x%08x \nis less than found in the base model( destructible stuff )!\n This will not crash the game but ask for programmer's help ", ent->id);
                 }
-
                 if (j <= k)
                     model->Surf = surfaces[j];
                 else
@@ -789,14 +773,12 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
     if (ent->sasset->flags & 0x10) {
         ent->sflags |= 0x100;
     }
-
     CollisionReset(ent);
 
     ent->move = NULL;
     ent->update = (xEntUpdateCallback)zEntSimpleObj_Update;
     ent->eventFunc = zEntSimpleObjEventCB;
     ent->render = zEntSimpleObj_Render;
-
     if (!zReactiveIsReactive(*ent)) {
         ent->animTime = 0.0f;
     }
@@ -840,7 +822,6 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     if (s->destructible && from != to) {
         zDestructibleAsset_EventCB(to, from, s->destructible, toEvent, toParam, toParamWidget, toParamWidgetID);
     }
-
     switch (toEvent) {
     case eEventVisible:
     case eEventFastVisible:
@@ -899,7 +880,6 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     case eEventCameraCollideOn:
         zCollGeom_CamEnable(s);
         break;
-
     case eEventCameraCollideOff:
         zCollGeom_CamDisable(s);
         break;
@@ -915,7 +895,6 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
             s->bupdate(s, (xVec3*)&s->model->Mat->pos);
         }
         break;
-
     case eEventAnimPlay:
     case eEventAnimPlayLoop:
     case eEventAnimStop:
@@ -938,7 +917,6 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     case eEventSetGoo:
         zGooAdd(s, toParam[0], toParam[1]);
         break;
-
     case eEventGooSetWarb:
         zFXGooEventSetWarb(s, toParam);
         break;
@@ -972,10 +950,10 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         if (toParam[1] <= 0.0f)
             break;
         if (!s->model) {
-            xFAIL_FMT_L(1500, "Set Opacity Event Sent to %s but this entity has no model. This event will be ignored.", xSTAssetName(s->asset->id));
+            xFAIL_FMT_L(1500,
+                        "Set Opacity Event Sent to %s but this entity has no model. This event will be ignored.", xSTAssetName(s->asset->id));
             break;
         }
-
         s->opacity.startAlpha = s->model->Alpha;
         s->opacity.endAlpha = toParam[0];
         s->opacity.deltaOpacity = (toParam[0] - s->model->Alpha) / toParam[1];
@@ -1059,11 +1037,9 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         zContextObjectManager::AddEntFX(s);
         break;
 #endif
-
     case eEventHit:
     case eEventConnectToChild:
         break;
-
     default:
         DBprintf(DBML_VDBG, "zEntSimpleObj: Unknown event %d\n", toEvent);
         break;

@@ -195,7 +195,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
     drv->dLoc = 0.0f;
 
     xVec3 newq;
-
     if (drv->influenceOfOldDriver && drv->oldDriver) {
 #if IN_JUL19
         xMat4x3ToWorld(&newq, &drv->oldDriver->frame->mat, &drv->drivenPosInOldDriver);
@@ -207,7 +206,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
         xVec3AddTo(drv->driven->frame->mat.pos, drv->driven->frame->getDpos());
         drv->dLoc += drv->driven->frame->getDpos();
     }
-
     if (drv->influenceOfDriver) {
         if (drv->flags & 0x2) {
             xModelInstance& m = *drv->driver->model;
@@ -227,7 +225,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
                 || !xeq(drv->tri.d, drv->tri.coll->tri.d, 0.1f)) {
                 (xCollis::tri_data&)drv->tri = drv->tri.coll->tri;
             }
-
             xMat4x3 oldmat = *(xMat4x3*)m.Mat;
 #if IN_JUL19
             *(xMat4x3*)m.Mat = drv->driver->frame->mat;
@@ -261,7 +258,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
     }
 
     xVec3Copy(&drv->lastDrivenPos, &drv->driven->frame->mat.pos);
-
     if (drv->influenceOfOldDriver) {
 #if IN_JUL19
         xMat4x3ToLocal(&drv->drivenPosInOldDriver, &drv->oldDriver->frame->mat, &drv->lastDrivenPos);
@@ -269,13 +265,13 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
         xMat4x3ToLocal(&drv->drivenPosInOldDriver, (xMat4x3*)drv->oldDriver->model->Mat, &drv->lastDrivenPos);
 #endif
     }
-
     if (drv->influenceOfDriver) {
 #if IN_JUL19
         xMat4x3ToLocal(&drv->drivenPosInDriver, &drv->driver->frame->mat, &drv->lastDrivenPos);
         drv->tri.trioldmat = drv->driver->frame->mat;
 #else
-        xMat4x3ToLocal(&drv->drivenPosInDriver, (xMat4x3*)drv->driver->model->Mat, &drv->lastDrivenPos);
+        xMat4x3ToLocal(&drv->drivenPosInDriver, (xMat4x3*)drv->driver->model->Mat,
+                       &drv->lastDrivenPos);
         drv->tri.trioldmat = *(xMat4x3*)drv->driver->model->Mat;
 #endif
     }

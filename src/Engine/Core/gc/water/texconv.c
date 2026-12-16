@@ -67,7 +67,6 @@ static RwImage* ImageForwardDiff(RwImage* srcImage, F32 range_scale)
     dst = (RwRGBA*)RwImageGetPixels(dstImage);
     scale = range_scale * (peak ? 0x7F00 / peak : 0);
 #endif
-
     for (iv = 0; iv < width; iv++) {
         for (iu = 0; iu < height; iu++) {
             diff = (iu ? *(src - uStep) : src[uWrap]) - *src;

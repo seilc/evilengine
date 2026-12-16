@@ -173,7 +173,6 @@ void flush_vert_buffer()
             }
             vert_indices_set = index_size;
         }
-
 #if DEBUG || RELEASE
         static bool render_laser_outlines = false;
         xTEMPTWEAKS_BEGIN(prefix)
@@ -212,7 +211,6 @@ bool entity_moves(xEnt& ent)
     if (ent.baseType != eBaseTypeStatic) {
         return true;
     }
-
     zEntSimpleObj& simp = (zEntSimpleObj&)ent;
     if (simp.pflags & (k_XENT_IS_MOVING | k_XENT_HAS_VELOCITY | k_XENT_HAS_GRAVITY)) {
         return true;
@@ -223,13 +221,11 @@ bool entity_moves(xEnt& ent)
     if (simp.anim_coll) {
         return true;
     }
-
     if (simp.sflags & 0x1C)
         return true;
     if (simp.destructible) {
         return true;
     }
-
     return false;
 }
 
@@ -276,7 +272,6 @@ void zLaserBeam::update_all(F32 dt)
 #endif
 
     zScene& s = *globals.sceneCur;
-
     zLaserBeam* it = (zLaserBeam*)s.baseList[eBaseTypeLaserBeam];
     zLaserBeam* end = it + s.baseCount[eBaseTypeLaserBeam];
     for (; it != end; it++) {
@@ -291,7 +286,6 @@ void zLaserBeam::update_all(F32 dt)
         it->update_collision(dt);
         it->update_effects(dt);
     }
-
     for (it = additional_lasers; it; it = it->next) {
         if (!it->flag.active) continue;
 
@@ -327,7 +321,6 @@ void zLaserBeam::render_all()
     begin_render();
 
     zScene& s = *globals.sceneCur;
-
     zLaserBeam* it = (zLaserBeam*)s.baseList[eBaseTypeLaserBeam];
     zLaserBeam* end = it + s.baseCount[eBaseTypeLaserBeam];
     for (; it != end; it++) {
@@ -378,7 +371,6 @@ void zLaserBeam::update_motionless(F32)
     if (subdiv) {
         all_motion[0] = motion[subdiv - 1];
     }
-
     motion[0].start = get_start_loc();
     motion[0].end = path.target_loc;
 
@@ -480,7 +472,6 @@ void zLaserBeam::activate(F32 time)
             motion[0].heading.safe_normalize(xVec3::m_UnitAxisZ);
             path.loc = path.target_loc;
         }
-
         prev_ribbon_flags = 0;
         ribbon_flags = 1;
         flag.active = true;
@@ -509,7 +500,6 @@ void zLaserBeam::deactivate(F32 time)
     if (!flag.active) {
         return;
     }
-
     if (time == 0.0f) time = asset->fade_out_time;
     if (time <= 0.0f) {
         flag.active = false;
@@ -572,12 +562,10 @@ void zLaserBeam::reload_asset()
 void zLaserBeam::refresh_ribbon()
 {
     if (!ribbon) return;
-
     // BUG: resets every valid curve
     if (asset->ribbon.response_curve <= asset_type::MAX_RC)
         asset->ribbon.response_curve = asset_type::RC_DEFAULT;
     U8 rc = asset->ribbon.response_curve;
-
     ribbon_cfg.life_time = asset->ribbon.life_time;
     ribbon_cfg.blend_src = blend_modes[asset->ribbon.blend_mode][0];
     ribbon_cfg.blend_dst = blend_modes[asset->ribbon.blend_mode][1];
@@ -598,15 +586,13 @@ void zLaserBeam::load_attach_to(U32 id)
     if (!id) {
         return;
     }
-
     U32 size;
     location_asset* location = (location_asset*)xSTFindAsset(id, &size);
     if (location && location->valid()) { attach_loc = location->loc; return; }
 
     xBase* ent = zSceneFindObject(id);
     xASSERT_FMT_L(762, (ent != 0) && xEntValidType(ent->baseType),
-                  "Laser Beam %s - attach_to is not a valid entity type: %s", xSTAssetNameOrID(asset),
-                  xSTAssetNameOrID(id));
+                  "Laser Beam %s - attach_to is not a valid entity type: %s", xSTAssetNameOrID(asset), xSTAssetNameOrID(id));
     if (!ent || !xEntValidType(ent->baseType)) return;
     attach_ent = (xEnt*)ent;
 }
@@ -983,7 +969,6 @@ void zLaserBeam::update_ribbon()
         } else {
             ribbon->insert(motion[0].end, tan, asset->ribbon.scale, 1.0f, ribbon_flags);
         }
-
         prev_ribbon_flags = ribbon_flags;
         ribbon_flags = 0;
     } else {
@@ -1058,7 +1043,6 @@ struct cb_beam_hits_ent
 };
 
 } // namespace
-
 void zLaserBeam::store_motion(motion_data& m)
 {
     m.start = get_start_loc();
@@ -1133,7 +1117,6 @@ void zLaserBeam::collide(motion_data& m)
     if (asset->damage.other > 0.0f) {
         chkby |= k_XENT_COLLTYPE_DYN;
     }
-
     if (chkby) {
         cb_beam_hits_ent cb(ray, coll, asset->attach_to, chkby);
 
@@ -1200,14 +1183,12 @@ void zLaserBeam::apply_damage(const motion_data& m, xEnt* ent)
                         xVec3Inv(&knockback_perp, &knockback_perp);
                     }
                 }
-
                 if (xfeq0(knockback_perp.x) && xfeq0(knockback_perp.z)) {
                     knockback_perp.Sub(ent->frame->mat.pos, ent->frame->oldmat.pos);
                     knockback_perp.y = 0.0f;
                     knockback_perp.safe_normalize(xVec3::m_Null);
                     knockback_perp.Scale(-asset->knockback);
                 }
-
                 zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_perp, xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(ent, params);
             } else {
@@ -1344,15 +1325,14 @@ const tweak_callback cb_tweak_color_anim = { zLaserBeam::on_change_color_anim };
 void copy_color_anim(zLaserBeam::debug_info& debug, const zLaserBeamAsset& asset, S32 type)
 {
     xASSERT_L(1825, (type >= 0) && (type < asset.MAX_CA));
-    memcpy((U8*)&debug + color_anim_range[type].debug_offset, (const U8*)&asset + color_anim_range[type].asset_offset,
-           color_anim_range[type].size);
+    memcpy((U8*)&debug + color_anim_range[type].debug_offset,
+           (const U8*)&asset + color_anim_range[type].asset_offset, color_anim_range[type].size);
 }
-
 void copy_color_anim(zLaserBeamAsset& asset, const zLaserBeam::debug_info& debug, S32 type)
 {
     xASSERT_L(1832, (type >= 0) && (type < asset.MAX_CA));
-    memcpy((U8*)&asset + color_anim_range[type].asset_offset, (const U8*)&debug + color_anim_range[type].debug_offset,
-           color_anim_range[type].size);
+    memcpy((U8*)&asset + color_anim_range[type].asset_offset,
+           (const U8*)&debug + color_anim_range[type].debug_offset, color_anim_range[type].size);
 }
 
 } // namespace
@@ -1466,7 +1446,6 @@ void zLaserBeam::refresh_color_anim_tweaks()
     if (asset->color_anim_type == debug->color_anim_tweaking) {
         return;
     }
-
     char prefix[128];
     sprintf(prefix, "FX|Laser Beam|%s|color_anim_data|", debug->name);
 
@@ -1474,7 +1453,6 @@ void zLaserBeam::refresh_color_anim_tweaks()
         xDebugRemoveTweaks(prefix);
         copy_color_anim(*debug, *asset, debug->color_anim_tweaking);
     }
-
     copy_color_anim(*asset, *debug, asset->color_anim_type);
 
     switch (asset->color_anim_type) {

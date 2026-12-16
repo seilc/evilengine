@@ -483,14 +483,12 @@ static U32 count_dynamic_types(const char* name)
     U32 type = xStrHash(name);
     S32 dyn_size = xSTAssetCountByType('DYNA');
     U32 total = 0;
-
     for (S32 i = 0; i < dyn_size; i++) {
         U32 asset_size;
         const xDynAsset* a = (const xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
         if (a && a->type == type)
             total++;
     }
-
     return total;
 }
 
@@ -516,7 +514,6 @@ static U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
     S32 count = s.baseCount[d.type];
     if (count == 0)
         return index;
-
     if (d.size) {
         s.baseList[d.type] = (xBase*)xMEMALLOC_L(count * d.size, 0, eMemMgrTag_Scene, 0, 701);
         xASSERT_L(702, s.baseList[d.type]);
@@ -532,11 +529,9 @@ static U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
             iprintf("...WARNING Unable to find dynamic asset at object index %d\n", i);
             continue;
         }
-
         if (a->type != type) {
             continue;
         }
-
         a->baseType = d.type;
 
         xBase* b = NULL;
@@ -548,7 +543,6 @@ static U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
         if (d.load) {
             d.load(*b, *a, asset_size);
         }
-
         if (d.size) {
             if (d.is_ent) {
                 xSceneAddEnt(&s, (xEnt*)s.base[index]);
@@ -560,7 +554,6 @@ static U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
             cnt++;
         }
     }
-
     return index;
 }
 
@@ -600,7 +593,6 @@ static U32 zSceneInitFunc_DefaultEnt(zScene* s, zSceneObjectInstanceDesc* desc, 
         if (!asset) {
             iprintf("...WARNING zSceneInitFunc_DefaultEnt:;unable to find asset for object idx %d, base type %d\n", i, desc->baseType);
         }
-
         b = (xBase*)(block + i * offset);
 
         zSceneSet(b, base_idx);
@@ -637,7 +629,6 @@ static U32 zSceneInitFunc_Default(zScene* s, zSceneObjectInstanceDesc* desc, U32
 
         s->baseList[desc->baseType] = (xBase*)block;
     }
-
     for (S32 i = 0; i < count; i++) {
         xASSERT_L(842, block);
 
@@ -645,7 +636,6 @@ static U32 zSceneInitFunc_Default(zScene* s, zSceneObjectInstanceDesc* desc, U32
         if (!asset) {
             iprintf("...WARNING zSceneInitFunc_Default:;unable to find asset for object idx %d, base type %d\n", i, desc->baseType);
         }
-
         b = (xBase*)(block + i * offset);
         zSceneSet(b, base_idx);
 
@@ -686,7 +676,6 @@ static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U
             base_idx++;
         }
     }
-
     return base_idx;
 }
 
@@ -865,12 +854,12 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
     S32 numModels = xSTAssetCountByType('MODL');
     for (i = 0; i < numModels; i++) {
         RpAtomic* model = (RpAtomic*)xSTFindAssetByType('MODL', i, NULL);
-        xASSERT_FMT_L(1187, model, "The n'th model (%d) failed model conversion or was not loaded properly.\nThis index includes models in BOOT, FONT, MNU4 and current scene.", i);
+        xASSERT_FMT_L(1187, model,
+                      "The n'th model (%d) failed model conversion or was not loaded properly.\nThis index includes models in BOOT, FONT, MNU4 and current scene.", i);
         if (model) {
             PKRAssetTOCInfo ainfo;
             U32 numSubObjects, remainSubObjBits, currSubObjBits;
             RpAtomic* tempmodel;
-
             xSTGetAssetInfoByType('MODL', i, &ainfo);
             sPipeSceneAssetID = ainfo.aid;
 
@@ -881,7 +870,8 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
                 tempmodel = iModelFile_RWMultiAtomic(tempmodel);
             } while (tempmodel);
 
-            xASSERT_FMT_L(1212, (numSubObjects <= 31), "Model 0x%08X '%s' (size: %d [+>%4d])\nhas >31 sub-meshes (atomics)?!?\nDon't tell programmers, they'll remove _your_ atomics", ainfo.aid, xSTAssetName(ainfo.aid), ainfo.size, numSubObjects * sizeof(xModelInstance));
+            xASSERT_FMT_L(1212, (numSubObjects <= 31),
+                          "Model 0x%08X '%s' (size: %d [+>%4d])\nhas >31 sub-meshes (atomics)?!?\nDon't tell programmers, they'll remove _your_ atomics", ainfo.aid, xSTAssetName(ainfo.aid), ainfo.size, numSubObjects * sizeof(xModelInstance));
             remainSubObjBits = (1 << numSubObjects) - 1;
 
             for (j = 0; j < xModelPipeNumTables; j++) {
@@ -898,7 +888,8 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
 
                             if ((xModelPipeData[j][k].Pipe.Flags & ePIPELINE_MASK) == ePIPELINE_CLONE) {
                                 if (iModelNumBones(model)) {
-                                    xFAIL_FMT_L(1240, "The model '%s' has animation data and therefore should not use the CLONE pipeline. Change it to use the CLIP pipeline in default.pipespec. Forcing CLIP pipeline.", xSTAssetName(ainfo.aid));
+                                    xFAIL_FMT_L(1240,
+                                                "The model '%s' has animation data and therefore should not use the CLONE pipeline. Change it to use the CLIP pipeline in default.pipespec. Forcing CLIP pipeline.", xSTAssetName(ainfo.aid));
                                     xModelPipeData[j][k].Pipe.Flags &= ~(xModelPipeData[j][k].Pipe.Flags & ePIPELINE_CLONE);
                                     xModelPipeData[j][k].Pipe.Flags |= ePIPELINE_CLIP;
                                 }
@@ -970,7 +961,6 @@ static U32 BaseTypeNeedsUpdate(U8 baseType)
         baseType == eBaseTypeBoulderGenerator || baseType == eBaseTypeNPCSettings || baseType == eBaseTypeTurret) {
         return FALSE;
     }
-
     return TRUE;
 }
 
@@ -1036,7 +1026,6 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     if (xglobals->MemTrackingLvl >= 1) {
         xMemMgrUsageTrackerDumpLog("%s : Scene Init Begin\n", scenename);
     }
-
     xModelBucket_InitBadSetModelsCheck();
 #endif
 
@@ -1124,7 +1113,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     iTime time = iTimeGet();
-    xOutInfo(__FILE__, "zScene: PreLoading scene %s at %f (%ld)\n", xUtil_idtag2string(theSceneID), iTimeDiffSec(time), time);
+    xOutInfo(__FILE__, "zScene: PreLoading scene %s at %f (%ld)\n", xUtil_idtag2string(theSceneID),
+             iTimeDiffSec(time), time);
 
     zSceneLoadPackFile(theSceneID, 1, false);
 
@@ -1138,7 +1128,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         xDynAsset* asset = (xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
         if (asset->type == HASH_Property_Scene) {
             s->parameters = (zSceneParameters*)asset;
-            xDynAssetValidateMin_L(1650, *s->parameters, asset_size, zSceneParameters, zSceneParameters::type_name());
+            xDynAssetValidateMin_L(1650, *s->parameters, asset_size, zSceneParameters,
+                                   zSceneParameters::type_name());
             break;
         }
     }
@@ -1168,7 +1159,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     for (U32 j = 0; j < s->parameters->idle03ExtraCount; j++) {
         iAnimFile* raw = (iAnimFile*)xSTFindAsset((U32)s->parameters->idle03Extras[j]);
 
-        xASSERT_FMT_L(1687, raw != NULL, "Extra animation %08X not found", s->parameters->idle03Extras[j]);
+        xASSERT_FMT_L(1687, raw != NULL, "Extra animation %08X not found",
+                      s->parameters->idle03Extras[j]);
         if (raw)
             s->parameters->idle03Extras[idleWrite++] = xAnimFileNew(raw, "");
     }
@@ -1180,7 +1172,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     for (U32 j = 0; j < s->parameters->idle04ExtraCount; j++) {
         iAnimFile* raw = (iAnimFile*)xSTFindAsset((U32)s->parameters->idle04Extras[j]);
 
-        xASSERT_FMT_L(1703, raw != NULL, "Extra animation %08X not found", s->parameters->idle04Extras[j]);
+        xASSERT_FMT_L(1703, raw != NULL, "Extra animation %08X not found",
+                      s->parameters->idle04Extras[j]);
         if (raw)
             s->parameters->idle04Extras[idleWrite++] = xAnimFileNew(raw, "");
     }
@@ -1393,7 +1386,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     xEntSceneInit();
 
 #if DEBUG || RELEASE
-    xEntMotionDebugInit(s->baseCount[eBaseTypePlatform] + s->baseCount[eBaseTypePendulum] + s->baseCount[eBaseTypeButton]);
+    xEntMotionDebugInit(
+        s->baseCount[eBaseTypePlatform] + s->baseCount[eBaseTypePendulum] + s->baseCount[eBaseTypeButton]);
 #endif
 
     xPartitionReset();
@@ -1412,7 +1406,6 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         if (sInitTable[i].func) {
             base_idx = sInitTable[i].func(s, &sInitTable[i], base_idx);
         }
-
         i++;
     }
     iTRC_CHECK_L(2023);
@@ -1440,7 +1433,6 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
             s->num_update_base++;
         }
     }
-
     s->update_base = (xBase**)xMEMALLOC_L(s->num_update_base * sizeof(xBase*), 0, eMemMgrTag_Scene, 0, 2062);
     S32 curidx = 0;
     for (i = 0; i < s->num_base; i++) {
@@ -1577,7 +1569,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     globals.sceneCur->enableDrawing = true;
 
-    xTWEAK_BOOL("Debugging Options|Enable Scene Drawing", &globals.sceneCur->enableDrawing, NULL, NULL, 0);
+    xTWEAK_BOOL("Debugging Options|Enable Scene Drawing", &globals.sceneCur->enableDrawing, NULL,
+                NULL, 0);
     xTWEAK_BOOL("Debugging Options|Draw TV Safe Area", &DRAW_SAFE_AREA, NULL, NULL, 0);
 
     iSndSuspendCD(FALSE);
@@ -1822,7 +1815,6 @@ void zSceneExit(S32 beginReload)
 #if DEBUG || RELEASE
         xDebugTweak_StaticReset();
 #endif
-
         sMemDepthJustHIPStart = -1;
     } else {
         xSTUnLoadSceneMany(globals.sceneCur->sceneID, 7);
@@ -1834,7 +1826,6 @@ void zSceneExit(S32 beginReload)
 #if DEBUG || RELEASE
         xDebugTweak_StaticReset();
 #endif
-
         sMemDepthSceneStart = -1;
         sMemDepthJustHIPStart = -1;
     }
@@ -1856,13 +1847,13 @@ void zSceneExit(S32 beginReload)
 #endif
 
     ZSCENE_PRINT(DBML_DBG, "--------------------------------\n");
-    ZSCENE_PRINT(DBML_DBG, "-- EXIT --    %4s    -- EXIT --\n", xUtil_idtag2string(globals.sceneCur->sceneID));
+    ZSCENE_PRINT(DBML_DBG, "-- EXIT --    %4s    -- EXIT --\n",
+                 xUtil_idtag2string(globals.sceneCur->sceneID));
     ZSCENE_PRINT(DBML_DBG, "--------------------------------\n\n");
 
     globals.sceneCur = NULL;
 
     xSceneExit(s);
-
 #if DEBUG
     if (!beginReload) {
         debugMallocDiff();
@@ -1952,7 +1943,6 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                     xMat3x3Euler(&CURPLAYERS[playerNum]->frame->mat, frame->rot.angle, 0.0f, 0.0f);
                     xMat4x3Copy((xMat4x3*)CURPLAYERS[playerNum]->model->Mat, &frame->mat);
                 }
-
                 if (!sameScene) {
                     zCamReset();
                 }
@@ -1979,7 +1969,6 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene, bool sameScene, S32 playerNum)
                     xMat3x3Euler(&frame->mat, frame->rot.angle, 0.0f, 0.0f);
                     *(xMat3x3*)CURPLAYERS[playerNum]->model->Mat = frame->mat;
                 }
-
                 zCamReset();
             }
         }
@@ -2025,9 +2014,8 @@ namespace DBG_Persist
     {
         if (logSwitches) {
             if (bt != typ_lastBase) {
-                iprintf("Persist Type Switch: Tally Mark %d\n\tFrom %16s[%3d] (cnt: %d)\n\tTo   %16s[%3d] (cnt: %d)\n",
-                        xser->DBCurTally(), zBaseTypeName(typ_lastBase), typ_lastBase, cnt_saver[typ_lastBase],
-                        zBaseTypeName(bt), bt, cnt_saver[bt]);
+                iprintf(
+                    "Persist Type Switch: Tally Mark %d\n\tFrom %16s[%3d] (cnt: %d)\n\tTo   %16s[%3d] (cnt: %d)\n", xser->DBCurTally(), zBaseTypeName(typ_lastBase), typ_lastBase, cnt_saver[typ_lastBase], zBaseTypeName(bt), bt, cnt_saver[bt]);
                 typ_lastBase = bt;
             }
         }
@@ -2037,8 +2025,8 @@ namespace DBG_Persist
     {
         if (logEachItem) {
             S32 diff = xser->DBCurTally() - indyTallyLast;
-            iprintf("%-30s: Item Size %4d  Sum Total %4d\n", xSceneID2Name(xglobals->sceneCur, aid_item), diff,
-                    xser->DBCurTally());
+            iprintf("%-30s: Item Size %4d  Sum Total %4d\n",
+                    xSceneID2Name(xglobals->sceneCur, aid_item), diff, xser->DBCurTally());
             indyTallyLast = xser->DBCurTally();
         }
     }
@@ -2048,7 +2036,8 @@ namespace DBG_Persist
         if (logTally) {
             char nam_scn[16];
             sprintf(nam_scn, xUtil_idtag2string(serialSceneID));
-            iprintf(" -- %s: persistence data %s --\n", wasSaving ? "zSceneSave" : "zSceneLoad", nam_scn);
+            iprintf(" -- %s: persistence data %s --\n", wasSaving ? "zSceneSave" : "zSceneLoad",
+                    nam_scn);
 
             if (dumpBuffer) {
                 xser->DBBitDump(1);
@@ -2065,7 +2054,8 @@ namespace DBG_Persist
             }
 
             if (logTally) {
-                iprintf("%s %s consumed %d\n", nam_scn, wasSaving ? "save" : "load", xser->DBCurTally());
+                iprintf("%s %s consumed %d\n", nam_scn, wasSaving ? "save" : "load",
+                        xser->DBCurTally());
             }
         }
     }
@@ -2122,16 +2112,13 @@ void zSceneSave(zScene* ent)
     }
 
     zCutsceneMgrSave(NULL, s);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneSave: persistence data PLAYER --\n");
     }
-
     if (DBG_Persist::dumpBuffer) {
         s->DBBitDump(1);
     }
-
     if (DBG_Persist::logTally) {
         iprintf("PLAYER save consumed %d\n", s->DBCurTally());
     }
@@ -2139,13 +2126,11 @@ void zSceneSave(zScene* ent)
 
     s->setClient(IDTAG('C','N','T','R'));
     xASSERT_L(3034, s);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneSave: persistence data COUNTER --\n");
     }
 #endif
-
     s->Write_b1(1);
 
     zUIIncrediblesSave(s);
@@ -2154,7 +2139,6 @@ void zSceneSave(zScene* ent)
 
     s->Write(offsetx);
     s->Write(offsety);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf("COUNTER save consumed %d\n", s->DBCurTally());
@@ -2164,7 +2148,6 @@ void zSceneSave(zScene* ent)
     U32 serialSceneID = ent->sceneID;
     s->setClient(serialSceneID);
     xASSERT_L(3062, s);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneSave: persistence data %s --\n", xUtil_idtag2string(serialSceneID));
@@ -2297,7 +2280,8 @@ void zSceneSave(zScene* ent)
 #endif
                 default:
 #if DEBUG || RELEASE
-                    iprintf("unknown base type = %s (%d)\n", zBaseTypeName(b->baseType), b->baseType);
+                    iprintf("unknown base type = %s (%d)\n", zBaseTypeName(b->baseType),
+                            b->baseType);
                     iprintf("object: %08X (%s)\n", b->id, xSceneID2Name(xglobals->sceneCur, b->id));
 #endif
                     xFAIL_MSG_L(3261, "Unable to save() - unknown object type! -- see log for object\n");
@@ -2323,7 +2307,6 @@ void zSceneLoad(zScene* ent)
 
     DBG_Persist::AddTweaks();
     DBG_Persist::Reset();
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneLoad: persistence data PLAYER --\n");
@@ -2352,7 +2335,6 @@ void zSceneLoad(zScene* ent)
 
         zCutsceneMgrLoad(NULL, s);
     }
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf("PLAYER load consumed %d\n", s->DBCurTally());
@@ -2361,13 +2343,11 @@ void zSceneLoad(zScene* ent)
 
     s->setClient(IDTAG('C','N','T','R'));
     xASSERT_L(3334, s);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneLoad: persistence data COUNTER --\n");
     }
 #endif
-
     sceneExist = 0;
     s->Read_b1(&sceneExist);
 
@@ -2393,7 +2373,6 @@ void zSceneLoad(zScene* ent)
 
     U32 serialSceneID = ent->sceneID;
     s->setClient(serialSceneID);
-
 #if DEBUG || RELEASE
     if (DBG_Persist::logTally) {
         iprintf(" -- zSceneLoad: persistence data %s --\n", xUtil_idtag2string(serialSceneID));
@@ -2770,7 +2749,6 @@ void zSceneReset()
 
     xEntLoadCheckPoint();
     zCamPreset::apply_on_reset();
-
     gInSceneResetOrInit = false;
     globals.cameraAIFocus = 0;
     zCheckpoint::SceneReset(s);
@@ -2808,7 +2786,6 @@ static void ActivateCB(xBase* base)
         ((zNPC::zNPCCommon*)base)->culling_changed();
     }
 }
-
 static void DeactivateCB(xBase* base)
 {
     base->baseFlags |= k_XBASE_IS_UPDATE_CULLED;
@@ -2862,7 +2839,6 @@ void zSceneSetup()
     iFMVScenePostInit();
 
     xCutscene_InitBegin();
-
     U32 dontcaresize;
     S32 CutsceneTocCount = xSTAssetCountByType('CTOC');
     for (S32 i = 0; i < CutsceneTocCount; i++) {
@@ -2995,7 +2971,6 @@ void zSceneSetup()
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
         CURPLAYERS[i]->SceneSetup();
     }
-
 #if DEBUG || RELEASE
     if (gGameMode == eGameMode_Game) {
         zHud::hud_system::instance().add_tweaks();
@@ -3082,14 +3057,12 @@ void zSceneSetup()
         S32 entCount = s->numActEnts - s->baseCount[eBaseTypeTrigger] - s->baseCount[eBaseTypePickup];
         S32 i, j;
         U32 k, numPrimeMovers = 0, numDriven = 0;
-
         for (i = 0; i < s->num_base; i++) {
             if (s->base[i] && (s->base[i]->baseFlags & k_XBASE_IS_ENTITY)) {
                 xEnt* ent = (xEnt*)s->base[i];
                 ent->isCulled = 0;
             }
         }
-
         S32 driverCount = 0;
         for (i = 0; i < s->num_base; i++) {
             if (s->base[i] && (s->base[i]->baseFlags & k_XBASE_IS_ENTITY)) {
@@ -3099,7 +3072,6 @@ void zSceneSetup()
                         ent->isCulled = 2;
                         numDriven++;
                     }
-
                     driverCount = 0;
                     while (ent->driver) {
                         ent = ent->driver;
@@ -3109,7 +3081,6 @@ void zSceneSetup()
                         }
                         driverCount++;
                     }
-
                     if (!ent->isCulled) {
                         ent->isCulled = 1;
                         numPrimeMovers++;
@@ -3238,13 +3209,13 @@ void zSceneSetup()
                     lodDist.f = xsqr(10.0f + xsqrt(lod->noRenderDist));
                 }
             }
-            xUpdateCull_SetCB(globals.updateMgr, entList[i], xUpdateCull_DistanceSquaredCB, lod ? lodDist.v : defaultDist.v);
+            xUpdateCull_SetCB(globals.updateMgr, entList[i], xUpdateCull_DistanceSquaredCB,
+                              lod ? lodDist.v : defaultDist.v);
         }
 
         if (tempGrpList) {
             RwFree(tempGrpList);
         }
-
         if (driveGroupList) {
             RwFree(driveGroupList);
         }
@@ -3364,7 +3335,6 @@ void zSceneUpdate(F32 elapsedSec)
     if (0.0f == elapsedSec) {
         return;
     }
-
     xSTATS_BEGIN(tsu);
     S32 i;
 
@@ -3419,19 +3389,16 @@ void zSceneUpdate(F32 elapsedSec)
                     apadx = apadx > 90.0f ? 90.0f : apadx;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].analog1.x < -45.0f) {
                     apadx = 45.0f + mPad[i].analog1.x;
                     apadx = apadx < -90.0f ? -90.0f : apadx;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].analog1.y > 45.0f) {
                     apady = mPad[i].analog1.y - 45.0f;
                     apady = apady > 90.0f ? 90.0f : apady;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].analog1.y < -45.0f) {
                     apady = 45.0f + mPad[i].analog1.y;
                     apady = apady < -90.0f ? -90.0f : apady;
@@ -3442,17 +3409,14 @@ void zSceneUpdate(F32 elapsedSec)
                     offsety -= 0.001f;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].on & k_XPAD_DOWN) {
                     offsety += 0.001f;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].on & k_XPAD_LEFT) {
                     offsetx -= 0.001f;
                     zUICustomOptionsScreenAdjust(true);
                 }
-
                 if (mPad[i].on & k_XPAD_RIGHT) {
                     offsetx += 0.001f;
                     zUICustomOptionsScreenAdjust(true);
@@ -3876,10 +3840,8 @@ void zSceneRenderPreFX()
                 ent->render(ent);
             }
         }
-
         entptr--;
     }
-
 #if RAT
     zModule::Mgr_RenderToBuckets();
 #endif
@@ -4062,7 +4024,6 @@ void zSceneRenderPreFX()
         iDrawBegin();
     }
 #endif
-
 #if DEBUG
     xLightDebugRender();
 #endif
@@ -4179,7 +4140,8 @@ static void zSceneRenderPostFX()
 {
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
-            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, zGameStateGet() == eIntroState_Sony);
+            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles,
+                                     zGameStateGet() == eIntroState_Sony);
         }
     }
 
@@ -4261,7 +4223,8 @@ static void zSceneRenderPostFX()
 
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
-            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, zGameStateGet() == eIntroState_Sony);
+            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles,
+                                     zGameStateGet() == eIntroState_Sony);
         }
     }
 
@@ -4302,7 +4265,6 @@ void zSceneRender()
         globals.draw_player_after_fx = true;
     }
 #endif
-
     if (globals.sceneCur->enableDrawing) {
         for (S32 i = 0; i < CURPLAYERS.size(); i++) {
             if (CURPLAYERS[i]->Get_wasRendered()) {
@@ -4324,7 +4286,6 @@ void zSceneRender()
 #else
     zSceneRenderPostFX();
 #endif
-
     xSTATS_END(tsr, scene_render);
 
     for (S32 i = 0; i < CURPLAYERS.size(); i++) {
@@ -4338,7 +4299,6 @@ void zSceneRender()
         xModelRenderLogEnd();
     }
 #endif
-
     xDebugRenderLoopEnd();
 }
 
@@ -4358,7 +4318,6 @@ static void zSceneObjHashtableInit(S32 nobj)
     scobj_idbps = (IDBasePair*)xMEMALLOC_L(nobj * sizeof(IDBasePair), 0, eMemMgrTag_Scene, 0, 6527);
     xASSERT_L(6528, scobj_idbps);
     memset(scobj_idbps, 0, nobj * 8);
-
     scobj_size = nobj;
     nidbps = 0;
 }
@@ -4399,10 +4358,8 @@ void zSceneObjHashtableAdd(U32 id, xBase* base)
         if (++k == scobj_size) {
             k = 0;
         }
-
         chkd++;
     }
-
     iprintf("zSceneObjHashtableAdd: hash table full!\n");
 }
 
@@ -4422,7 +4379,6 @@ static xBase* zSceneObjHashtableGet(U32 id)
         if (++k == scobj_size) {
             k = 0;
         }
-
         chkd++;
     }
 
@@ -4445,7 +4401,6 @@ char* zSceneGetName(U32 gameID)
     if (n) {
         return (char*)n;
     }
-
     return "";
 }
 
@@ -4459,7 +4414,6 @@ char* zSceneGetName(xBase* b)
             return (char*)n;
         }
     }
-
     return "";
 }
 
@@ -4508,7 +4462,6 @@ void zSceneDebugModeCB()
         sceneStr = (char*)&globals.sceneCur->sceneID;
         scnid = globals.sceneCur->sceneID;
         DECOMP_FORCEVREGS(scnid);
-
         xprintf("SCENE %c%c%c%c\n", sceneStr[3], sceneStr[2], sceneStr[1], sceneStr[0]);
 
         xprintf("[X]   = RESTART GAME\n");
@@ -4569,7 +4522,6 @@ U32 zSceneLeavingLevel()
     if (c == d) {
         return FALSE;
     }
-
     return TRUE;
 }
 
@@ -4594,7 +4546,6 @@ const char* zSceneGetLevelName(U32 sceneID)
 const char* zSceneGetAreaName(U32 sceneID)
 {
     S32 world, task;
-
     zDispatcher_FindWorldTask(sceneID, world, task);
 
     if (world > 0 && task > 0) {
@@ -4605,14 +4556,12 @@ const char* zSceneGetAreaName(U32 sceneID)
         if (text)
             return text;
     }
-
     return "????";
 }
 
 U32 zSceneGetLevelIndex()
 {
     S32 world, task;
-
     zDispatcher_FindWorldTask(globals.sceneCur->sceneID, world, task);
     return world > 0 ? world - 1 : 0;
 }
@@ -4645,7 +4594,6 @@ void zSceneEnableVisited(zScene* s)
     U32 uiNameID;
     char uiName[64];
     const char* sceneName;
-
     xASSERT_L(7038, s);
 
     sceneName = xUtil_idtag2string(s->sceneID);
@@ -4713,12 +4661,10 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
         sLoadingPackFile = false;
         return false;
     }
-
     xASSERT_FMT_L(7115, versionNumber >= HIP_ASSET_VERSION, "Cannot load hip for scene %c%c%c%c", id >> 24, (id >> 16) & 0xFF, (id >> 8) & 0xFF, id & 0xFF);
     xSTQueueSceneAssets(id, options);
 
     F32 pdone;
-
     while ((pdone = xSTLoadStep(id)) < 1.0f) {
     }
 
@@ -4743,14 +4689,12 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
             xSTQueueSceneAssets(id, XST_OPTS_LOCAL);
 
             F32 pdone;
-
             while ((pdone = xSTLoadStep(id)) < 1.0f) {
             }
 
             xSTDisconnect(id, XST_OPTS_LOCAL);
         }
     }
-
     sLoadingPackFile = false;
     return true;
 }
@@ -4767,7 +4711,6 @@ bool zSceneUpdateAsset(xBase& sceneObject, void* asset, U32 assetSize)
                 return true;
             }
         }
-
         i++;
     }
 
@@ -4825,7 +4768,6 @@ static void add_texture_tweaks()
     char** labels = (char**)all_texture_labels + 1;
     U32* ids = all_texture_ids + 1;
     S32 size = all_texture_count - 1;
-
     texKAndL = (TexKAndL*)xMEMALLOC_L(size * sizeof(TexKAndL), 0, eMemMgrTag_Texture, 0, 7266);
 
     for (S32 i = 0; i < size;) {
@@ -4842,8 +4784,8 @@ static void add_texture_tweaks()
         if (texture) {
             char tweak_name[128];
             sprintf(tweak_name, "Assets|Textures|%s\002", label_buffer);
-            sprintf(tweak_buffer, "{f=2}{w*.5}{h*.5}%3dx%3dx%2d\t{c=ffffffff}{tex:0x%08X;scale=screen_height;dst=0,.01,.15,.15;off=.15,.16}",
-                    texture->raster->width, texture->raster->height, texture->raster->depth, info.aid);
+            sprintf(tweak_buffer,
+                    "{f=2}{w*.5}{h*.5}%3dx%3dx%2d\t{c=ffffffff}{tex:0x%08X;scale=screen_height;dst=0,.01,.15,.15;off=.15,.16}", texture->raster->width, texture->raster->height, texture->raster->depth, info.aid);
 
             xTWEAK_MESSAGE(tweak_name, tweak_buffer, NULL, NULL, 0x2);
             sprintf(tweak_name, "Assets|Texture Settings|%s\002", label_buffer);
@@ -4912,7 +4854,6 @@ static void add_entity_tweaks()
             } else {
                 sprintf(label_buffer, "{c*ffaaaaaa}%s{~:c}\n%s", it->name, name);
             }
-
             labels[index] = label_buffer;
             label_buffer += strlen(label_buffer) + 1;
             index++;
@@ -4939,7 +4880,6 @@ static void add_entity_tweaks()
         } else {
             sprintf(label_buffer, "{c*ffaaaaaa}%s{~:c}\n%s", it->name, name);
         }
-
         labels[index] = label_buffer;
         label_buffer += strlen(label_buffer) + 1;
         index++;
@@ -4970,7 +4910,6 @@ static void convert_visibility_to_model(const tweak_info& info, void* value)
     bool* input = (bool*)value;
     RpAtomic* output = (RpAtomic*)info.context;
     U32 flags = RpAtomicGetFlags(output);
-
     flags &= ~rpATOMICRENDER;
     if (*input)
         flags |= rpATOMICRENDER;
@@ -4989,7 +4928,6 @@ static void disable_all_models(const tweak_info&)
         }
     }
 }
-
 static void enable_all_models(const tweak_info&)
 {
 
@@ -5002,7 +4940,6 @@ static void enable_all_models(const tweak_info&)
         }
     }
 }
-
 static void toggle_all_models(const tweak_info&)
 {
 
@@ -5022,7 +4959,6 @@ struct ModelTweakInit
     U32 id;
     RpAtomic* pointer;
 };
-
 static void prepare_model_list()
 {
     xTWEAK_REMOVE("Debugging Options|Performance|Model Poly Counts");
@@ -5058,7 +4994,6 @@ static void prepare_model_list()
             runningCount++;
         }
     }
-
     static const tweak_callback cb_disable_all = { disable_all_models };
     xTWEAK_MESSAGE("Debugging Options|Performance|Render Individual Models|\001Disable All", "Go!", &cb_disable_all, NULL, 0x4);
     static const tweak_callback cb_enable_all = { enable_all_models };
@@ -5249,9 +5184,7 @@ struct compare_asset_type_tweak_map
         return t1.dyn_type - t2.dyn_type;
     }
 };
-
 #define MAX_ASSET_TYPES 256
-
 void create_asset_type_map()
 {
     U32* static_types = (U32*)xMEMPUSHTEMP_L(MAX_ASSET_TYPES * sizeof(U32), 0, 7945);
@@ -5272,11 +5205,9 @@ void create_asset_type_map()
             } else {
                 assinfo->dyn_type = 0;
             }
-
             PKRAssetTOCInfo ainfo;
             xSTGetAssetInfoByType(assinfo->type, j, &ainfo);
             assinfo->id = ainfo.aid;
-
             assinfo++;
         }
     }

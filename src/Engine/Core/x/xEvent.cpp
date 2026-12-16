@@ -26,10 +26,8 @@ U32 gThisCameraTarget;
 void zEntEvent(char* to, U32 toEvent)
 {
     xASSERT_L(52, to);
-
     U32 id = xStrHash(to);
     xBase* sendTo = zSceneFindObject(id);
-
     if (sendTo)
         zEntEvent(sendTo, toEvent);
     else
@@ -41,29 +39,23 @@ void zEntEvent(U32 toID, U32 toEvent)
     xASSERT_L(77, toID);
 
     xBase* sendTo;
-
     sendTo = zSceneFindObject(toID);
-
     if (sendTo)
         zEntEvent(sendTo, toEvent);
     else
         xOutWarn("EVENT", "zEntEvent unable to find object with HashID %x\n", toID);
 }
-
 void zEntEvent(U32 toID, U32 toEvent, F32 toParam0, F32 toParam1, F32 toParam2, F32 toParam3)
 {
     xASSERT_L(90, toID);
-
     xBase* sendTo;
     F32 toParam[4];
-
     toParam[0] = toParam0;
     toParam[1] = toParam1;
     toParam[2] = toParam2;
     toParam[3] = toParam3;
 
     sendTo = zSceneFindObject(toID);
-
     if (sendTo)
         zEntEvent(sendTo, toEvent, toParam);
     else
@@ -136,7 +128,6 @@ void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* to
             }
             if (!sendTo)
                 continue;
-
             xBase* b = NULL;
             if (idx->paramWidgetAssetID) {
 #if RAT
@@ -151,7 +142,6 @@ void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* to
                         b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID);
                 }
             }
-
             zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b, idx->paramWidgetAssetID);
         }
     }
@@ -170,7 +160,6 @@ void xEventDebugLogDump()
         if (zEventLogBuf[i])
             iprintf(zEventLogBuf[i]);
     }
-
     iprintf("========================================== EVENT LOG DUMP [END]\n");
 #endif
 }

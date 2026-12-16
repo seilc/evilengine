@@ -143,11 +143,9 @@ S32 zNPCAsset_CountNPCs(S32* typeCount)
             DynNPCInfo* npcinf = npcinf_next++;
             if (npcinf->hash_npcAssetType != dynAsset->type)
                 continue;
-
             if (typeCount) {
                 typeCount[npcinf->npcType]++;
             }
-
             isOurs = TRUE;
             break;
         }
@@ -226,6 +224,5 @@ bool zNPCAsset_IsNPC(const xDynAsset& asset)
             }
         }
     }
-
     return false;
 }

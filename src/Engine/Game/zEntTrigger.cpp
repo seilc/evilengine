@@ -158,7 +158,6 @@ void zEntTriggerInit(zEntTrigger* ent, xEntAsset* asset)
         xEntDriveInit(&ent->drive, ent);
         ent->drive.flags = 1;
     }
-
     if (tasset->flags & eCameraTransitionVolume) {
         xCamTransition::AddTriggerTransition(*ent);
     }
@@ -169,7 +168,6 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
     if (!xBaseIsEnabled(trig)) {
         return;
     }
-
     xTriggerAsset* tasset = &trig->Asset();
     if (!(tasset->flags & (eSpecialVolumesMask | eInteractionVolume))) {
         xEntDriveUpdate(&trig->drive, sc, dt);
@@ -183,7 +181,8 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
             if (link->chkAssetID) {
                 xEnt* chkEnt = NULL;
                 xBase* chkBase = zSceneFindObject(link->chkAssetID);
-                xASSERT_FMT_L(247, chkBase, "Unable to find entity with ID 0x%X. Make sure it is in the scene %s by searching the LIP/LOP.", link->chkAssetID, xUtil_idtag2string(globals.sceneCur->sceneID));
+                xASSERT_FMT_L(247, chkBase,
+                              "Unable to find entity with ID 0x%X. Make sure it is in the scene %s by searching the LIP/LOP.", link->chkAssetID, xUtil_idtag2string(globals.sceneCur->sceneID));
 
 #if RAT
                 if (zINPC::IsNPCBase(chkBase)) {
@@ -215,7 +214,8 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
             if (collide) {
                 if (link->srcEvent == eEventEnterEntity) {
                     linkNC->srcEvent = eEventEnterEntityFLAG;
-                    zEntEvent(trig, eEventEnterEntity, zSceneFindObject(link->dstAssetID), link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
+                    zEntEvent(trig, eEventEnterEntity, zSceneFindObject(link->dstAssetID),
+                              link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
                 }
 
                 if (link->srcEvent == eEventExitEntity) {
@@ -224,7 +224,8 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
             } else {
                 if (link->srcEvent == eEventExitEntityFLAG) {
                     linkNC->srcEvent = eEventExitEntity;
-                    zEntEvent(trig, eEventExitEntity, zSceneFindObject(link->dstAssetID), link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
+                    zEntEvent(trig, eEventExitEntity, zSceneFindObject(link->dstAssetID),
+                              link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
                 }
 
                 if (link->srcEvent == eEventEnterEntityFLAG) {
@@ -232,7 +233,6 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
                 }
             }
         }
-
         link++;
     }
 }
@@ -292,10 +292,8 @@ bool zEntTrigger::PointIntersects(const xVec3& chkPos) const
 void zEntTriggerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32)
 {
     xASSERT_L(401, to);
-
     zEntTrigger* trig = (zEntTrigger*)to;
     xTriggerAsset* tasset = &trig->Asset();
-
     switch (toEvent) {
     case eEventReset:
     case eEventDebugReset:
@@ -344,7 +342,6 @@ void zEntTriggerReset(zEntTrigger* ent)
 {
     ent->entered = 0;
     xASSERT_L(486, ent);
-
     zEntReset(ent);
 
     switch (ent->subType) {
@@ -352,7 +349,6 @@ void zEntTriggerReset(zEntTrigger* ent)
     {
         xTriggerAsset* tasset;
         xVec3 boxUpper, boxLower, center;
-
         xMat3x3Euler(&ent->frame->mat, &ent->asset->ang);
 
         tasset = &ent->Asset();
@@ -367,7 +363,6 @@ void zEntTriggerReset(zEntTrigger* ent)
         break;
     }
     }
-
 #if DEBUG || RELEASE
     if ((ent->Asset().flags & eCameraTransitionVolume) && ent->camTransition) {
         ent->camTransition->Reset();
@@ -380,7 +375,6 @@ bool zEntTriggerHitsSphere(const zEntTrigger& trig, const xSphere& o, const xVec
     if (!xBaseIsEnabled(&trig)) {
         return false;
     }
-
     const xTriggerAsset& asset = zEntTriggerAsset(trig);
     if ((asset.flags & eDirectionalTrigger) && !(asset.flags & eSpecialVolumesMask) && dir.dot(asset.direction) <= 0.0f) {
         return false;
@@ -436,7 +430,6 @@ static void zEntTriggerDMKeystroke()
     else if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
     } else if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
     }
-
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         gDrawAllTriggers = !gDrawAllTriggers;
     }
@@ -459,7 +452,8 @@ static void zEntTriggerDMMessage()
     S32 i = 0;
     zEnt* trig = NULL;
 
-    DBprintf(DBML_DISP, "Draw: %-3s Text: %-3s\n", gDrawAllTriggers ? "Yes" : "No", g_dblog_listtrig ? "Yes" : "No");
+    DBprintf(DBML_DISP, "Draw: %-3s Text: %-3s\n", gDrawAllTriggers ? "Yes" : "No",
+             g_dblog_listtrig ? "Yes" : "No");
 
     if (sDebugTriggerIdx == -1) {
         DBprintf(DBML_DISP, "Selected[---]: All\n");
@@ -467,7 +461,8 @@ static void zEntTriggerDMMessage()
         trig = (zEnt*)globals.sceneCur->trigs[sDebugTriggerIdx];
         xVALIDATE_L(662, trig);
         if (trig) {
-            DBprintf(DBML_DISP, "Selected[%3d]: 0x%08X %s\n", sDebugTriggerIdx, trig->id, xSTAssetName(trig));
+            DBprintf(DBML_DISP, "Selected[%3d]: 0x%08X %s\n", sDebugTriggerIdx, trig->id,
+                     xSTAssetName(trig));
         } else {
             DBprintf(DBML_DISP, "Selected[%3d]: 0x%08X %s\n", sDebugTriggerIdx, 0, "----");
         }
@@ -479,9 +474,11 @@ static void zEntTriggerDMMessage()
         for (i = 0; i < globals.sceneCur->numTrigs; i++) {
             trig = (zEnt*)globals.sceneCur->trigs[i];
             if (!trig) {
-                DBprintf(DBML_DISP, "%s%2d: 0x%08X %-8s %s\n", i == sDebugTriggerIdx ? "* " : "- ", i, 0, "------->", "Missing trigger");
+                DBprintf(DBML_DISP, "%s%2d: 0x%08X %-8s %s\n", i == sDebugTriggerIdx ? "* " : "- ",
+                         i, 0, "------->", "Missing trigger");
             } else {
-                DBprintf(DBML_DISP, "%s%2d: 0x%08X %-8s %s\n", i == sDebugTriggerIdx ? "* " : "- ", i, trig->id, xEntIsEnabled(trig) ? "Enabled" : "Disabled", xSTAssetName(trig));
+                DBprintf(DBML_DISP, "%s%2d: 0x%08X %-8s %s\n", i == sDebugTriggerIdx ? "* " : "- ",
+                         i, trig->id, xEntIsEnabled(trig) ? "Enabled" : "Disabled", xSTAssetName(trig));
             }
         }
     }
@@ -621,7 +618,6 @@ void zEntTriggerDebugDraw(xBase* btrig)
 
                 if ((tasset->flags & eDirectionalTrigger) && (gDrawAllTriggers || gDrawAllTheRest)) {
                     xDrawSetColor(xEntIsEnabled(trig) ? g_RED : g_GRAY40);
-
                     xVec3 dir;
                     dir = tasset->direction;
 
@@ -652,7 +648,8 @@ void zEntTriggerDebugDraw(xBase* btrig)
 
                     for (cullmode = IDRAW_CULL_FRONT; cullmode >= IDRAW_CULL_BACK; cullmode--) {
                         if (tasset->flags & eJumpFaceBlocked0) {
-                            iDrawShadedQuad(g_LIGHT_RED, (RwMatrix*)trig->frame, &v[1], &v[2], &v[6], &v[5], cullmode);
+                            iDrawShadedQuad(g_LIGHT_RED, (RwMatrix*)trig->frame, &v[1], &v[2],
+                                            &v[6], &v[5], cullmode);
                         }
 
                         if (tasset->flags & eJumpFaceBlocked1) {
@@ -822,18 +819,15 @@ void zSpecialTriggersTree::UpdateMinMax(zEntTrigger* trigger, F32& min, F32& max
 {
     xBox box;
     xBoxInitBoundOBB(&box, &trigger->triggerBox, &trigger->frame->mat);
-
     xVec3 span;
     xVec3Sub(span, box.upper, box.lower);
 
     if (span.x > max) {
         max = span.x;
     }
-
     if (span.y > max) {
         max = span.y;
     }
-
     if (span.z > max) {
         max = span.z;
     }
@@ -841,11 +835,9 @@ void zSpecialTriggersTree::UpdateMinMax(zEntTrigger* trigger, F32& min, F32& max
     if (span.x < min) {
         min = span.x;
     }
-
     if (span.y < min) {
         min = span.y;
     }
-
     if (span.z < min) {
         min = span.z;
     }
@@ -874,7 +866,8 @@ void zSpecialTriggersTree::SceneEnter()
 #if DEBUG || RELEASE
     if (globals.sceneCur->numSpecialTriggers > MAX_SPECIAL_TRIGGERS) {
         char assertString[256];
-        sprintf(assertString, "There are too many Special Triggers triggers. Current maximum is %d. Only the first %d triggers will be used.", MAX_SPECIAL_TRIGGERS, MAX_SPECIAL_TRIGGERS);
+        sprintf(assertString,
+                "There are too many Special Triggers triggers. Current maximum is %d. Only the first %d triggers will be used.", MAX_SPECIAL_TRIGGERS, MAX_SPECIAL_TRIGGERS);
         xFAIL_MSG_L(1356, assertString);
     }
 #endif
@@ -885,7 +878,8 @@ void zSpecialTriggersTree::SceneEnter()
         UpdateMinMax((zEntTrigger*)globals.sceneCur->specialTriggers[i], minVolWidth, maxVolWidth);
     }
 
-    SpecialTriggersTree.create(worldBox.lower.x - maxVolWidth, worldBox.lower.z - maxVolWidth, worldBox.upper.x + maxVolWidth, worldBox.upper.z + maxVolWidth, minVolWidth, maxVolWidth, globals.sceneCur->numSpecialTriggers + 40);
+    SpecialTriggersTree.create(worldBox.lower.x - maxVolWidth, worldBox.lower.z - maxVolWidth,
+                               worldBox.upper.x + maxVolWidth, worldBox.upper.z + maxVolWidth, minVolWidth, maxVolWidth, globals.sceneCur->numSpecialTriggers + 40);
 
     for (i = 0; i < globals.sceneCur->numSpecialTriggers && i < MAX_SPECIAL_TRIGGERS; i++) {
         trigger = (zEntTrigger*)globals.sceneCur->specialTriggers[i];
@@ -899,13 +893,13 @@ S32 zSpecialTriggersTree::IntersectingSphere(const xVec3& pos, F32 radius, U16 t
     S32 i;
     xSpacePartitionTree2D::entry_data* nearByTriggers[MAX_NEARBY_TRIGGERS];
     S32 numNearByTriggers, numFoundTriggers;
-
     xASSERT_ONCE_L(1391, maxTriggers <= MAX_NEARBY_TRIGGERS);
     maxTriggers = MIN(maxTriggers, MAX_NEARBY_TRIGGERS);
 
     xFAIL_RETURN_VALUE_IF_L(1395, !(triggerFilter & eSpecialVolumesMask), 0);
 
-    numNearByTriggers = SpecialTriggersTree.intersect_circle(nearByTriggers, MAX_NEARBY_TRIGGERS, pos.x, pos.z, radius);
+    numNearByTriggers = SpecialTriggersTree.intersect_circle(nearByTriggers, MAX_NEARBY_TRIGGERS,
+                                                             pos.x, pos.z, radius);
     numNearByTriggers = MIN(MAX_NEARBY_TRIGGERS, numNearByTriggers);
 
     numFoundTriggers = 0;
@@ -937,14 +931,12 @@ S32 zSpecialTriggersTree::IntersectingSphere(const xVec3& pos, F32 radius, U16 t
         bound.r = radius;
 
         xASSERT_FMT_L(1441, trigger->subType == eEntTriggerTypeBox, "Special Triggers have to be boxes");
-
         xIsect isx;
         iBoxIsectSphere(&trigger->triggerBox, &bound, &isx);
         if (isx.penned <= 0.0f) {
             triggerList[numFoundTriggers++] = trigger;
         }
     }
-
     return numFoundTriggers;
 }
 
@@ -961,7 +953,6 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
     if (jumpDirection) {
         jumpDirection->assign(0.0f, 0.0f, 0.0f);
     }
-
     if (!ent.frame) {
         char errMessage[256];
         sprintf(errMessage, "Ent (0x%X) needs to have frame to use zEntIntersectsTrigger function!", ent.id);
@@ -970,12 +961,14 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
     }
 
     if (!(zEntTriggerAsset(trigger).flags & eJumpVolume)) {
-        xFAIL_ONCE_L(1476, "%s", "zEntIntersectsJumpTrigger should only be called for Jump Triggers!!");
+        xFAIL_ONCE_L(1476, "%s",
+                     "zEntIntersectsJumpTrigger should only be called for Jump Triggers!!");
         return false;
     }
 
     if (ent.baseType != eBaseTypeNPC && ent.baseType != eBaseTypePlayer) {
-        xFAIL_ONCE_L(1482, "%s", "zEntIntersectsJumpTrigger should only be called for NPCs and the Player!!");
+        xFAIL_ONCE_L(1482, "%s",
+                     "zEntIntersectsJumpTrigger should only be called for NPCs and the Player!!");
         return false;
     }
 
@@ -984,7 +977,6 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
     if (!(triggerAsset.flags & eNPCJumpVolume) && ent.baseType == eBaseTypeNPC) {
         return false;
     }
-
     if (!(triggerAsset.flags & ePlayerJumpVolume) && ent.baseType == eBaseTypePlayer) {
         return false;
     }
@@ -998,7 +990,6 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
     xVec3 entPos = ent.frame->mat.pos;
 
     closeFace = -1;
-
     for (i = 0; i < MAX_FACES; i++) {
         planeDist[i] = trigger.jumpTriggerExtra.faces[i].Dist(entPos);
         if (planeDist[i] >= 0.0f) {
@@ -1025,7 +1016,6 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
     if (closeFace == -1) {
         return false;
     }
-
     closeFaceFound = false;
     if (triggerAsset.flags & eJumpFaceBlockedMask) {
         for (i = 0; i < MAX_FACES; i++) {
@@ -1042,10 +1032,12 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
 
     if (planeDist[0] < 0.0f && planeDist[1] < 0.0f && planeDist[2] < 0.0f && planeDist[3] < 0.0f) {
         jumpDistance = 2.0f * distanceToCheck - planeDist[closeFace];
-        facingDotProduct = xVec3Dot(&desiredMoveUnitDirection, &trigger.jumpTriggerExtra.faces[closeFace].norm);
+        facingDotProduct = xVec3Dot(&desiredMoveUnitDirection,
+                                    &trigger.jumpTriggerExtra.faces[closeFace].norm);
 
         if (facingDotProduct >= 0.0f) {
-            landingPos.AddScale(ent.frame->mat.pos, trigger.jumpTriggerExtra.faces[closeFace].norm, jumpDistance);
+            landingPos.AddScale(ent.frame->mat.pos, trigger.jumpTriggerExtra.faces[closeFace].norm,
+                                jumpDistance);
             if (humanPlayer) {
                 CheckAgainstEnt(trigger, *humanPlayer, closeFace, landingPos, jumpDirection);
             }
@@ -1058,7 +1050,8 @@ bool zSpecialTriggersTree::xEntIntersectsJumpTrigger(const xEnt& ent, const zEnt
         facingDotProduct = xVec3Dot(&desiredMoveUnitDirection, &trigger.jumpTriggerExtra.faces[closeFace].norm);
 
         if (facingDotProduct < 0.0f) {
-            landingPos.AddScale(ent.frame->mat.pos, trigger.jumpTriggerExtra.faces[(closeFace + 2) % MAX_FACES].norm, jumpDistance);
+            landingPos.AddScale(ent.frame->mat.pos,
+                                trigger.jumpTriggerExtra.faces[(closeFace + 2) % MAX_FACES].norm, jumpDistance);
             if (humanPlayer) {
                 CheckAgainstEnt(trigger, *humanPlayer, (closeFace + 2) % MAX_FACES, landingPos, jumpDirection);
             }
@@ -1087,40 +1080,44 @@ void zSpecialTriggersTree::CheckAgainstEnt(const zEntTrigger& trigger, const xEn
         landingPos.AddScale(trigger.jumpTriggerExtra.faces[newCloseFace].norm, 1.75f);
 
         if (jumpDirection) {
-            jumpDirection->assign(trigger.jumpTriggerExtra.faces[newCloseFace].norm.x, trigger.jumpTriggerExtra.faces[newCloseFace].norm.y, trigger.jumpTriggerExtra.faces[newCloseFace].norm.z);
+            jumpDirection->assign(trigger.jumpTriggerExtra.faces[newCloseFace].norm.x,
+                                  trigger.jumpTriggerExtra.faces[newCloseFace].norm.y, trigger.jumpTriggerExtra.faces[newCloseFace].norm.z);
         }
 
         if (landingPos.DistanceXZ(collideEntPos) <= 1.75f) {
             newCloseFace = closeFace - 1;
             newCloseFace = (newCloseFace < 0) ? MAX_FACES - 1 : newCloseFace;
 
-            iprintf("Helper AI will collide with human player at landing pos. Trying in the direction of face: %d\n", newCloseFace);
+            iprintf(
+                "Helper AI will collide with human player at landing pos. Trying in the direction of face: %d\n", newCloseFace);
             landingPos = oldLandingPos;
             landingPos.AddScale(trigger.jumpTriggerExtra.faces[newCloseFace].norm, 1.75f);
 
             if (jumpDirection) {
                 jumpDirection->assign(trigger.jumpTriggerExtra.faces[newCloseFace].norm.x, trigger.jumpTriggerExtra.faces[newCloseFace].norm.y, trigger.jumpTriggerExtra.faces[newCloseFace].norm.z);
             }
-
             F32 dist = landingPos.DistanceXZ(collideEntPos);
             if (dist <= 1.75f) {
                 iprintf("Helper AI will collide with player. Distance: %7.2f\n", dist);
                 landingPos = oldLandingPos;
 
                 if (jumpDirection) {
-                    jumpDirection->assign(trigger.jumpTriggerExtra.faces[closeFace].norm.x, trigger.jumpTriggerExtra.faces[closeFace].norm.y, trigger.jumpTriggerExtra.faces[closeFace].norm.z);
+                    jumpDirection->assign(trigger.jumpTriggerExtra.faces[closeFace].norm.x,
+                                          trigger.jumpTriggerExtra.faces[closeFace].norm.y, trigger.jumpTriggerExtra.faces[closeFace].norm.z);
                 }
             }
         }
     }
     else if (jumpDirection) {
-        jumpDirection->assign(trigger.jumpTriggerExtra.faces[closeFace].norm.x, trigger.jumpTriggerExtra.faces[closeFace].norm.y, trigger.jumpTriggerExtra.faces[closeFace].norm.z);
+        jumpDirection->assign(trigger.jumpTriggerExtra.faces[closeFace].norm.x,
+                              trigger.jumpTriggerExtra.faces[closeFace].norm.y, trigger.jumpTriggerExtra.faces[closeFace].norm.z);
     }
 }
 
 void zSpecialTriggersTree::GetTolerance(zEntTrigger* trigger, F32& toleranceLow, F32& toleranceHigh)
 {
-    xASSERT_FMT_L(1704, (zEntTriggerAsset( *trigger ).flags & eHeightVolume) || (zEntTriggerAsset( *trigger ).flags & eSlowEnemyCollisionVolume), "Trying to get the tolerances on trigger %s, but it is not a height volume, so this check makes no sense", xSceneID2Name(xglobals->sceneCur, trigger->id));
+    xASSERT_FMT_L(1704,
+                  (zEntTriggerAsset( *trigger ).flags & eHeightVolume) || (zEntTriggerAsset( *trigger ).flags & eSlowEnemyCollisionVolume), "Trying to get the tolerances on trigger %s, but it is not a height volume, so this check makes no sense", xSceneID2Name(xglobals->sceneCur, trigger->id));
 
     xVec3 boxUpperVert, boxLowerVert;
     xMat4x3ToWorld(&boxUpperVert, &trigger->frame->mat, &trigger->triggerBox.upper);

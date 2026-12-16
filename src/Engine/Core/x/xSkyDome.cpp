@@ -136,7 +136,6 @@ void xSkyDome_Render()
 
             RwV3d oldpos;
             oldpos = ent->model->Mat->pos;
-
             if (sSkyList[i].lockXZ) {
                 ent->model->Mat->pos.x = cammat->pos.x;
                 ent->model->Mat->pos.z = cammat->pos.z;
@@ -144,19 +143,17 @@ void xSkyDome_Render()
             if (sSkyList[i].lockY) {
                 ent->model->Mat->pos.y = cammat->pos.y;
             }
-
             if (!xModelCullSingle(ent->model)) {
 #if DEBUG || RELEASE
                 if (xModelRenderLogEnabled())
                     xModelRenderLogSetEntity(ent);
 #endif
-
 #if RAT
                 if (useZBuf != sSkyList[i].zReadWrite) {
                     xASSERT_DESIGN_L(202, i != 0 || !sSkyList[i].zReadWrite,
-                                       "ART/DESIGN: Outermost SkyDome layer must have \"Set SkyDome\" parameter 4 set to 0!");
+                                     "ART/DESIGN: Outermost SkyDome layer must have \"Set SkyDome\" parameter 4 set to 0!");
                     xASSERT_DESIGN_L(204, !useZBuf,
-                                       "ART/DESIGN: Got a flat layer (parameter 4 = 0) layer after a non-flat layer");
+                                     "ART/DESIGN: Got a flat layer (parameter 4 = 0) layer after a non-flat layer");
                     useZBuf = sSkyList[i].zReadWrite;
                     if (useZBuf) {
                         zRenderState(eRenderStateSkyDome3D);
@@ -166,10 +163,8 @@ void xSkyDome_Render()
                     zRenderState(eRenderStateSkyDomeFlat);
                 }
 #endif
-
                 iModelRender(ent->model->Data, ent->model->Mat);
             }
-
             ent->model->Mat->pos = oldpos;
         }
 

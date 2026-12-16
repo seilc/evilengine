@@ -37,7 +37,6 @@ void xGridInit(xGrid* grid, const xBox* bounds, U16 nx, U16 nz, U8 ingrid_id)
     xASSERT_L(39, nx != 0);
     xASSERT_L(40, nz != 0);
     grid->ingrid_id = ingrid_id;
-
     grid->nx = nx;
     grid->nz = nz;
     grid->minx = bounds->lower.x;
@@ -53,13 +52,11 @@ void xGridInit(xGrid* grid, const xBox* bounds, U16 nx, U16 nz, U8 ingrid_id)
     } else {
         grid->inv_csizex = nx / gsizex;
     }
-
     if (xabs(gsizez) <= 0.001f) {
         grid->inv_csizez = 1.0f;
     } else {
         grid->inv_csizez = nz / gsizez;
     }
-
     grid->iter_active = 0;
     grid->maxr = 0.25f * MIN(grid->csizex, grid->csizez);
     grid->cells = (xGridBound**)xMEMALLOC_L((U32)nx * nz * sizeof(xGridBound*), 0, eMemMgrTag_EnvAbstract, 0, 64); // FAKEMATCH: cast
@@ -72,10 +69,10 @@ void xGridInit(xGrid* grid, const xBox* bounds, U16 nx, U16 nz, U8 ingrid_id)
              grid->minx, grid->maxx, grid->minz, grid->maxz);
     xOutInfo("GRID", "... grid size:             (x:%7.1f)            x (z:%7.1f)\n",
              grid->maxx - grid->minx, grid->maxz - grid->minz);
-    xOutInfo("GRID", "... cell size:             (x:%7.1f)            x (z:%7.1f)\n",
-             grid->csizex, grid->csizez);
-    xOutInfo("GRID", "... mem-used:              %d (grid) + %d (grid cells)\n",
-             sizeof(xGrid), nx * nz * sizeof(xGridBound*));
+    xOutInfo("GRID", "... cell size:             (x:%7.1f)            x (z:%7.1f)\n", grid->csizex,
+             grid->csizez);
+    xOutInfo("GRID", "... mem-used:              %d (grid) + %d (grid cells)\n", sizeof(xGrid),
+             nx * nz * sizeof(xGridBound*));
 }
 
 void xGridKill(xGrid* grid)
@@ -90,7 +87,6 @@ void xGridKill(xGrid* grid)
 void xGridEmpty(xGrid* grid)
 {
     xGridBound** head, *curr;
-
     xASSERT_L(98, grid);
     xASSERT_L(99, grid->cells);
 
@@ -161,9 +157,8 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
         center = &sph->center;
         if (sph->r >= maxr) {
             xOutInfo("GRID", xFUNCTION_FMT("sphere too large (%f / %f)\n"), sph->r, maxr);
-            xOutInfo("GRID", xFUNCTION_FMT("... c=%6.1f %6.1f %6.1f, r=%6.1f\n"), center->x, center->y,
-                     center->z, sph->r);
-
+            xOutInfo("GRID", xFUNCTION_FMT("... c=%6.1f %6.1f %6.1f, r=%6.1f\n"), center->x,
+                     center->y, center->z, sph->r);
             S32 r = xGridAddToCell(&grid->other, &ent->gridb);
             if (r) {
                 ent->gridb.grid = grid;
@@ -174,17 +169,15 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
         xBBox* bbox = &bound->box;
         center = &bbox->center;
         xASSERT_L(194, bound->mat);
-
         F32 rx, ry, rz;
-        rx = bbox->box.upper.x - bbox->box.lower.x, ry = bbox->box.upper.y - bbox->box.lower.y,
-        rz = bbox->box.upper.z - bbox->box.lower.z;
+        rx = bbox->box.upper.x - bbox->box.lower.x, ry = bbox->box.upper.y - bbox->box.lower.y, rz = bbox->box.upper.z - bbox->box.lower.z;
         F32 len2 = xsqr(rx) * (xsqr(bound->mat->right.x) + xsqr(bound->mat->right.y) + xsqr(bound->mat->right.z)) +
                    xsqr(ry) * (xsqr(bound->mat->up.x) + xsqr(bound->mat->up.y) + xsqr(bound->mat->up.z)) +
                    xsqr(rz) * (xsqr(bound->mat->at.x) + xsqr(bound->mat->at.y) + xsqr(bound->mat->at.z));
         if (len2 >= 4.0f * maxr * maxr) {
             xOutInfo("GRID", xFUNCTION_FMT("box too large (%f / %f)\n"), len2, xsqr(maxr));
-            xOutInfo("GRID", xFUNCTION_FMT("... %6.1f %6.1f %6.1f .. %6.1f %6.1f %6.1f\n"), bbox->box.lower.x,
-                     bbox->box.lower.y, bbox->box.lower.z, bbox->box.upper.x, bbox->box.upper.y, bbox->box.upper.z);
+            xOutInfo("GRID", xFUNCTION_FMT("... %6.1f %6.1f %6.1f .. %6.1f %6.1f %6.1f\n"),
+                     bbox->box.lower.x, bbox->box.lower.y, bbox->box.lower.z, bbox->box.upper.x, bbox->box.upper.y, bbox->box.upper.z);
 
             S32 r = xGridAddToCell(&grid->other, &ent->gridb);
             if (r) {
@@ -201,8 +194,8 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
         F32 len2 = xsqr(rx) + xsqr(rz);
         if (len2 >= 4.0f * maxr * maxr) {
             xOutInfo("GRID", xFUNCTION_FMT("box too large (%f / %f)\n"), len2, xsqr(maxr));
-            xOutInfo("GRID", xFUNCTION_FMT("... %6.1f %6.1f %6.1f .. %6.1f %6.1f %6.1f\n"), bbox->box.lower.x,
-                     bbox->box.lower.y, bbox->box.lower.z, bbox->box.upper.x, bbox->box.upper.y, bbox->box.upper.z);
+            xOutInfo("GRID", xFUNCTION_FMT("... %6.1f %6.1f %6.1f .. %6.1f %6.1f %6.1f\n"),
+                     bbox->box.lower.x, bbox->box.lower.y, bbox->box.lower.z, bbox->box.upper.x, bbox->box.upper.y, bbox->box.upper.z);
 
             S32 r = xGridAddToCell(&grid->other, &ent->gridb);
             if (r) {
@@ -214,7 +207,6 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
         xOutErr("GRID", xFUNCTION_FMT("unsupported bound type (%d)\n"), bound->type);
         return FALSE;
     }
-
     xASSERT_L(246, center);
 
     F32 cgridx, cgridz;
@@ -229,7 +221,6 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
         ent->gridb.grid = grid;
         return TRUE;
     }
-
     return FALSE;
 }
 
@@ -269,12 +260,10 @@ void xGridUpdate(xGrid* grid, xEnt* ent)
 {
     S32 dx, dz;
     xGridGetCell(grid, ent, dx, dz);
-
     xGridBound* gridb = &ent->gridb;
     if (gridb->oversize != 2 && (dx != gridb->gx || dz != gridb->gz)) {
         xASSERT_FMT_L(341, !gridb->grid->iter_active,
-                      "Object %s is trying to move in the grid while a grid iteration is active. This will produce undesirable results (most likely a crash)",
-                      xSceneID2Name((xScene*)xglobals->sceneCur, ent->id));
+                      "Object %s is trying to move in the grid while a grid iteration is active. This will produce undesirable results (most likely a crash)", xSceneID2Name((xScene*)xglobals->sceneCur, ent->id));
 
         xGridBound* cur, **prev;
         prev = gridb->head;
@@ -320,7 +309,6 @@ void xGridGetCell(xGrid* grid, F32 posx, F32, F32 posz, S32& grx, S32& grz)
 {
     xASSERT_L(389, grid);
     xASSERT_L(390, grid->cells);
-
     F32 pgridx, pgridz;
     pgridx = posx - grid->minx, pgridz = posz - grid->minz;
     pgridx *= grid->inv_csizex, pgridz *= grid->inv_csizez;
@@ -348,10 +336,8 @@ S32 xGridEntIsTooBig(xGrid* grid, const xEnt* ent)
     } else if (bound->type == k_XBOUNDTYPE_OBB) {
         const xBBox* bbox = &bound->box;
         xASSERT_L(419, bound->mat);
-
         F32 rx, ry, rz;
-        rx = bbox->box.upper.x - bbox->box.lower.x, ry = bbox->box.upper.y - bbox->box.lower.y,
-        rz = bbox->box.upper.z - bbox->box.lower.z;
+        rx = bbox->box.upper.x - bbox->box.lower.x, ry = bbox->box.upper.y - bbox->box.lower.y, rz = bbox->box.upper.z - bbox->box.lower.z;
         F32 len2 = xsqr(rx) * (xsqr(bound->mat->right.x) + xsqr(bound->mat->right.y) + xsqr(bound->mat->right.z)) +
                    xsqr(ry) * (xsqr(bound->mat->up.x) + xsqr(bound->mat->up.y) + xsqr(bound->mat->up.z)) +
                    xsqr(rz) * (xsqr(bound->mat->at.x) + xsqr(bound->mat->at.y) + xsqr(bound->mat->at.z));
@@ -360,7 +346,6 @@ S32 xGridEntIsTooBig(xGrid* grid, const xEnt* ent)
         }
     } else if (bound->type == k_XBOUNDTYPE_BOX) {
         const xBBox* bbox = &bound->box;
-
         F32 rx, rz;
         rx = bbox->box.upper.x - bbox->box.lower.x, rz = bbox->box.upper.z - bbox->box.lower.z;
         F32 len2 = xsqr(rx) + xsqr(rz);
@@ -370,7 +355,6 @@ S32 xGridEntIsTooBig(xGrid* grid, const xEnt* ent)
     } else {
         xOutErr("GRID", xFUNCTION_FMT("unsupported bound type (%d)\n"), bound->type);
     }
-
     return FALSE;
 }
 
@@ -385,7 +369,6 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
     xGridIterator it;
     xEnt* ent;
     S32 px, pz;
-
     xGridBound* cell = xGridIterFirstCell(grid, pos->x, pos->y, pos->z, px, pz, it);
     while (cell) {
         xBound* cellbound = (xBound*)(cell + 1);
@@ -396,10 +379,8 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
                 return;
             }
         }
-
         cell = xGridIterNextCell(it);
     }
-
     static S32 offs[4][3][2] = {
         { { -1, 0 }, { -1, -1 }, { 0, -1 } },
         { { 0, -1 }, { 1, -1 }, { 1, 0 } },
@@ -409,7 +390,6 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
     static S32 k;
     xBox clbox;
     F32 clcenterx, clcenterz;
-
     clbox.lower.x = grid->csizex * px, clbox.lower.z = grid->csizez * pz;
     clbox.lower.x += grid->minx, clbox.lower.z += grid->minz;
     clcenterx = 0.5f * grid->csizex, clcenterz = 0.5f * grid->csizez;
@@ -433,12 +413,10 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
         if (_x < 0 || _x >= grid->nx) {
             continue;
         }
-
         S32 _z = pz + offs[k][i][0];
         if (_z < 0 || _z >= grid->nz) {
             continue;
         }
-
         cell = xGridIterFirstCell(grid, _x, _z, it);
         while (cell) {
             xBound* cellbound = (xBound*)(cell + 1);
@@ -449,7 +427,6 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
                     return;
                 }
             }
-
             cell = xGridIterNextCell(it);
         }
     }
@@ -464,7 +441,6 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
                 return;
             }
         }
-
         cell = xGridIterNextCell(it);
     }
 }
@@ -475,12 +451,10 @@ xGridBound* xGridIterFirstCell(xGridBound** head, xGridIterator& it)
     if (!curcell) return NULL;
     it.delfound = FALSE;
     it.listhead = head;
-
     it.curcell = curcell;
     curcell->grid->iter_active++;
     return curcell;
 }
-
 xGridBound* xGridIterFirstCell(xGrid* grid, S32 grx, S32 grz, xGridIterator& it)
 {
     if (grx < 0 || grx >= grid->nx) return NULL;
@@ -515,7 +489,6 @@ void xGridIterClose(xGridIterator& it)
                 }
             }
         }
-
         it.listhead = NULL;
         it.curcell = NULL;
         it.delfound = FALSE;

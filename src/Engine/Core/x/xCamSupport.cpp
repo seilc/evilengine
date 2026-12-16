@@ -44,7 +44,6 @@ void xCamSupportPath::create(S32 max_size, S32 debug_max_size)
     for (; max_size > 1; max_size >>= 1)
         power++;
     this->max_size = 1 << power;
-
     U32 alloc_size = (this->max_size + MAX_SUBDIV_SIZE) * sizeof(path_node);
     path = (path_node*)xMEMALLOC_L(alloc_size, 0, eMemMgrTag_Camera, 0, 33);
     xASSERT_FMT_L(34, path != 0, "Failed allocating %d bytes.", alloc_size);
@@ -92,7 +91,6 @@ S32 xCamSupportPath::polar_subdivide(const xCamCoordPolar& start, const xCamCoor
         debug->max_nodes_used = used;
     }
 #endif
-
 #if DEBUG
     refresh_dist();
 #endif
@@ -185,7 +183,6 @@ void xCamSupportPath::smooth(S32 start, S32 size)
     if (size > 0) {
         dist = -1.0f;
     }
-
 #if DEBUG
     refresh_dist();
 #endif
@@ -196,7 +193,6 @@ F32 xCamSupportPath::traverse(xVec3& rloc, F32 velmag, F32 dt)
     if (dist < 0.0f) {
         refresh_dist();
     }
-
     if (used <= 1) {
         subdist = 0.0f;
         return 0.0f;
@@ -246,7 +242,6 @@ F32 xCamSupportPath::traverse(xVec3& rloc, F32 velmag, F32 dt)
             if (subdist > segdist) {
                 subdist = segdist;
             }
-
             F32 s = subdist / segdist;
             rloc.x = p0.loc.x * (1.0f - s) + p1.loc.x * s;
             rloc.y = p0.loc.y * (1.0f - s) + p1.loc.y * s;
@@ -294,7 +289,6 @@ S32 xCamSupportPath::polar_subdivide(path_node* vert, S32 vert_size, const xCamC
     }
 
     vert_used++;
-
     for (;;) {
         F32 x = start.origin.x, y = start.origin.y, z = start.origin.z;
         F32 theta = start.theta;
@@ -342,7 +336,6 @@ S32 xCamSupportPath::polar_subdivide(path_node* vert, S32 vert_size, const xCamC
         if (vert_used > vert_size) {
             vert_used = vert_size;
         }
-
         best_total = total;
     }
 }
@@ -412,7 +405,6 @@ static void on_change_config(const tweak_info& info)
 }
 
 static const tweak_callback cb_config = { on_change_config };
-
 void xCamSupportPath::add_tweaks(const char* prefix, const char* debug_prefix)
 {
     xAUTOTWEAK(prefix, "subdiv_thresh", &cfg.subdiv_thresh, 0.000001f, 1.0f, NULL, NULL, 0, false);
@@ -518,7 +510,6 @@ struct cache_entity_callback
         if (!ent.camcollModel) {
             return true;
         }
-
         if (!(ent.chkby & k_XENT_COLLTYPE_TRIG)) {
             if (!(ent.chkby & k_XENT_COLLTYPE_PC)) {
                 return true;
@@ -585,7 +576,6 @@ F32 arc_sphere_to_plane(const xMat4x3& circle_mat, F32 Rc, F32 Rs, const xVec3& 
 
     F32 D_Rc = D / Rc;
     F32 Nx2_Ny2 = N.x * N.x + N.y * N.y;
-
     F32 det = Nx2_Ny2 - D_Rc * D_Rc;
     if (det < 0.0f)
         return 0.0f;
@@ -647,7 +637,6 @@ inline bool ray_hits_bound(const xRay3& ray, const xBound& bound, F32 expand)
         return xRayHitsBoxFast(&local_ray, &box) != 0;
     }
     }
-
     return false;
 }
 
@@ -658,7 +647,6 @@ bool capsule_hits_scene(const xCapsule& cap, xCollis& coll)
     if (coll.dist < 0.001f) {
         return true;
     }
-
     xBox box;
     xQCData qcd;
     xBoxFromCapsule(box, cap);
@@ -686,11 +674,9 @@ bool capsule_hits_scene(const xCapsule& cap, xCollis& coll)
         if (!xCapsuleIsectsModelClosestToLine(&cap, ent.camcollModel, &temp_coll)) {
             continue;
         }
-
         if (temp_coll.dist < coll.dist) {
             coll = temp_coll;
         }
-
         if (coll.dist < 0.001f)
             return true;
     }
@@ -706,7 +692,6 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
     if (sws.curdist <= 0.0f) {
         return true;
     }
-
     xBox box;
     xQCData qcd;
     xBoxFromCapsule(box, start, end, radius);
@@ -733,7 +718,6 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
         if (!xSweptSphereToModel(&sws, model.Data, model.Mat, false)) {
             continue;
         }
-
         if (sws.curdist <= 0.0f)
             return true;
     }
@@ -749,7 +733,6 @@ bool sphere_hits_scene(const xSphere& o, xCollis& coll)
     if (coll.dist <= 0.0f) {
         return true;
     }
-
     xQCData qcd;
     xQuickCullForSphere(&qcd, &o);
 
@@ -767,11 +750,9 @@ bool sphere_hits_scene(const xSphere& o, xCollis& coll)
         if (!xSphereHitsModel(&o, ent.camcollModel, &temp_coll)) {
             continue;
         }
-
         if (temp_coll.dist < coll.dist) {
             coll = temp_coll;
         }
-
         if (coll.dist <= 0.0f)
             return true;
     }
@@ -799,7 +780,6 @@ void draw_arc(const xMat4x3& circle_mat, F32 radius, F32 min_ang, F32 max_ang, S
 #endif
 
 }
-
 void xCamSupportLOSBar::reset(const xVec3& origin, const xVec3& stern_loc)
 {
     rail_yoffset = cfg.rail_ymin;
@@ -857,11 +837,9 @@ bool xCamSupportLOSBar::collide_pivot()
         xDrawSetColor(g_WHITE);
         xDrawCapsule(&to_cap.start, &to_cap.end, to_cap.r, 8);
     }
-
     if (!capsule_hits_scene(to_cap, coll)) {
         return false;
     }
-
     F32 to_t = coll.tuv.t, to_dist = coll.dist;
     xVec3 to_tohit = coll.tohit;
     xVec3 to_heading = coll.hdng;
@@ -1104,7 +1082,6 @@ bool xCamSupportLOSBar::collide_compress()
     xSphere o;
     o.center = stern_loc;
     o.r = cfg.compress_ball_radius;
-
     xCollis coll;
     coll.flags = k_HIT_CALC_DEPEN;
     sphere_hits_scene(o, coll);
@@ -1142,7 +1119,6 @@ bool xCamSupportLOSBar::collide_compress()
     if (dist < 0.0f) {
         dist = 0.0f;
     }
-
     stern_loc.AddScale(start, sws.dir, dist);
 
     return true;

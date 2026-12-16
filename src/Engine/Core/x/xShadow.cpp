@@ -128,7 +128,6 @@ void xShadowInit()
 {
     S32 size;
     RwFrame* frame;
-
     xShadowCameraCreate();
 
     size = 128;
@@ -146,7 +145,8 @@ void xShadowInit()
 
 #if DEBUG || RELEASE
     xTWEAK_SELECT("Player|BowlingDecal|cache|SrcBlend", &sCacheSrcBlend, (const char**)sCacheBlendLabels, sCacheBlendValues, sCacheNumBlendModes, NULL, NULL, 0x2);
-    xTWEAK_SELECT("Player|BowlingDecal|cache|DestBlend", &sCacheDestBlend, (const char**)sCacheBlendLabels, sCacheBlendValues, sCacheNumBlendModes, NULL, NULL, 0x2);
+    xTWEAK_SELECT("Player|BowlingDecal|cache|DestBlend", &sCacheDestBlend,
+                  (const char**)sCacheBlendLabels, sCacheBlendValues, sCacheNumBlendModes, NULL, NULL, 0x2);
 
     xTWEAK_BOOL("FX|Shadow|shadow_tri_depth_cull", &shadow_tri_depth_cull, NULL, NULL, 0);
     xTWEAK_BOOL("FX|Shadow|shadow_tri_depth_culled", &shadow_tri_depth_culled, NULL, NULL, 0);
@@ -229,7 +229,6 @@ S32 xShadowCameraCreate()
     if (!SetupShadow()) {
         return FALSE;
     }
-
 #if DEBUG || RELEASE
     xDebugModeRegisterCallback(7, xShadowDebug);
 #endif
@@ -266,7 +265,8 @@ void xShadowCameraUpdate(void* model, void (*renderCB)(void*), xVec3* center, xV
 
 void xShadowCameraFlushPreRendered(void* model, void (*renderCB)(void*), xVec3* center, xVec3* radius, S32 preRenderedSlot, S32 shadowMode)
 {
-    ShadowCameraFlushPreRendered(ShadowCamera, model, renderCB, center, radius, preRenderedSlot, shadowMode);
+    ShadowCameraFlushPreRendered(ShadowCamera, model, renderCB, center, radius, preRenderedSlot,
+                                 shadowMode);
 }
 
 static void modelRenderCB(void* model); // UNUSED
@@ -313,7 +313,6 @@ U32 xShadowReceiveShadowSetup(xEnt* ent)
                 return TRUE;
             }
     }
-
     xSTATS_END(tt, shadow_receivesetup);
     xSTATS_END(tt2, shadow_frustumtest);
 
@@ -410,7 +409,6 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
         } else {
             shadowMatrix = RwFrameGetMatrix(RwCameraGetFrame(shadowCamera));
         }
-
         at = *RwMatrixGetAt(shadowMatrix);
         radius = gShadowObjectRadius;
 
@@ -499,14 +497,12 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
                                         len = EPSILON;
                                     }
                                 }
-
                                 len = SHADOW_BIAS_AMT / len;
                                 RwV3dScale(&c, &c, len);
 
                                 if (RwV3dDotProduct(&c, &at) > -SHADOW_BIAS_AMT * SHADOW_MINNORMY) {
                                     continue;
                                 }
-
                                 RwIm3DVertexSetPos(&imv[0], v0->x + c.x, v0->y + c.y, v0->z + c.z);
                                 RwIm3DVertexSetPos(&imv[1], v1->x + c.x, v1->y + c.y, v1->z + c.z);
                                 RwIm3DVertexSetPos(&imv[2], v2->x + c.x, v2->y + c.y, v2->z + c.z);
@@ -783,12 +779,15 @@ void GameCubeCameraTextureFlush(RwRaster* raster, S32 boxFilter)
     GXSetCopyFilter(GX_FALSE, NULL, GX_FALSE, NULL);
 
     if (boxFilter) {
-        GXSetTexCopySrc(raster->nOffsetX * 2, raster->nOffsetY * 2, RwRasterGetWidth(raster) * 2, RwRasterGetHeight(raster) * 2);
+        GXSetTexCopySrc(raster->nOffsetX * 2, raster->nOffsetY * 2, RwRasterGetWidth(raster) * 2,
+                        RwRasterGetHeight(raster) * 2);
     } else {
-        GXSetTexCopySrc(raster->nOffsetX, raster->nOffsetY, RwRasterGetWidth(raster), RwRasterGetHeight(raster));
+        GXSetTexCopySrc(raster->nOffsetX, raster->nOffsetY, RwRasterGetWidth(raster),
+                        RwRasterGetHeight(raster));
     }
 
-    GXSetTexCopyDst(RwRasterGetWidth(dstParent), RwRasterGetHeight(dstParent), (GXTexFmt)dstRasExt->format, boxFilter);
+    GXSetTexCopyDst(RwRasterGetWidth(dstParent), RwRasterGetHeight(dstParent),
+                    (GXTexFmt)dstRasExt->format, boxFilter);
 
     GXCopyTex(dstRasExt->pixels, GX_TRUE);
 
@@ -831,7 +830,8 @@ RwRaster* ShadowRasterRender(RwRaster* shadowRaster, RwV2d* vx)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRaster);
 
-    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh, vx[1].x * crw, vx[1].y * crh, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
+    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh, vx[1].x * crw, vx[1].y * crh,
+                   RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
 
     xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
 
@@ -897,7 +897,8 @@ static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S3
         cx = poly->vert[0].w * SHADOW_BIAS_AMT;
         cy = poly->vert[1].w * SHADOW_BIAS_AMT;
         cz = poly->vert[2].w * SHADOW_BIAS_AMT;
-        RwIm3DVertexSetPos(&imv[0], poly->vert[0].x + cx, poly->vert[0].y + cy, poly->vert[0].z + cz);
+        RwIm3DVertexSetPos(&imv[0], poly->vert[0].x + cx, poly->vert[0].y + cy,
+                           poly->vert[0].z + cz);
         RwIm3DVertexSetPos(&imv[1], poly->vert[1].x + cx, poly->vert[1].y + cy, poly->vert[1].z + cz);
         RwIm3DVertexSetPos(&imv[2], poly->vert[2].x + cx, poly->vert[2].y + cy, poly->vert[2].z + cz);
 
@@ -915,7 +916,6 @@ static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S3
         RwIm3DVertexSetRGBA(&imv[2], val, val, val, val);
 
         Im3DBufferPos += 3;
-
 #if DEBUG
         ShadowNumTriangles++;
 #endif
@@ -1001,7 +1001,6 @@ void GCRestoreFrameBuffer()
     F32 recipCamZ = 1.0f / RwCameraGetFarClipPlane(RwCameraGetCurrentCamera());
     void* oldAlphaFunction;
     void* oldTextureFilter;
-
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTION, &oldAlphaFunction);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONALWAYS);
 
@@ -1024,7 +1023,6 @@ void GCRestoreFrameBuffer()
     if ((S32)oldTextureFilter >= 1) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, oldTextureFilter);
     }
-
 #if DEBUG || RELEASE
     if (xDebugModeGet() == 7) {
         xDrawSetColor(255, 255, 255);
@@ -1181,7 +1179,8 @@ static RpCollisionTriangle* shadowCacheEnvCB(RpIntersection*, RpWorldSector*, Rp
     }
 
     if (n0d - 0.5f * n0z * cache->radius.y <= EPSILON && n1d - 0.5f * n1z * cache->radius.y <= EPSILON && n2d - 0.5f * n2z * cache->radius.y <= EPSILON) {
-        cache->polyRayDepth[4] = MAX(depth0 - 0.5f * dydz * cache->radius.y, cache->polyRayDepth[4]);
+        cache->polyRayDepth[4] = MAX(depth0 - 0.5f * dydz * cache->radius.y,
+                                     cache->polyRayDepth[4]);
     }
 
     return tri;
@@ -1213,7 +1212,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
     RpTriangle* triangles = geometry->triangles;
     S32 triSlot;
     U16* triIndex = _rpCollisionGeometryGetDataMacro(geometry)->tree->map;
-
     if (triIndex) {
         triIndex += triOffset;
         triSlot = 0;
@@ -1251,7 +1249,8 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
 
             xDrawLine(worldV[1].x, worldV[1].y + 0.05f, worldV[1].z, worldV[2].x, worldV[2].y + 0.05f, worldV[2].z);
 
-            xDrawLine(worldV[2].x, worldV[2].y + 0.05f, worldV[2].z, worldV[0].x, worldV[0].y + 0.05f, worldV[0].z);
+            xDrawLine(worldV[2].x, worldV[2].y + 0.05f, worldV[2].z, worldV[0].x,
+                      worldV[0].y + 0.05f, worldV[0].z);
         }
 
         F32 posX = cbparam->capsuleStart.x, posZ = cbparam->capsuleStart.z;
@@ -1284,18 +1283,15 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
         }
 
         cbparam->polyFound++;
-
         xVec3 aa, bb, trinorm;
         F32 depthtest, dydx, dydz, depth0;
         F32 n0x, n0z, n0d, n1x, n1z, n1d, n2x, n2z, n2d, denom;
-
         xVec3Sub(&aa, (xVec3*)v1, (xVec3*)v0);
         xVec3Sub(&bb, (xVec3*)v2, (xVec3*)v0);
         xVec3Cross(&trinorm, &aa, &bb);
         xVec3Normalize(&trinorm, &trinorm);
 
         denom = xabs(trinorm.y) > EPSILON ? trinorm.y : EPSILON;
-
         dydx = -trinorm.x / denom;
         dydz = -trinorm.z / denom;
         depth0 = worldV[0].y + (dydx * (cache->pos.x - worldV[0].x) + dydz * (cache->pos.z - worldV[0].z));
@@ -1319,7 +1315,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
                 cache->polyRayDepth[0] = depthtest;
             }
         }
-
         if (n0d + 0.5f * n0x * cache->radius.x <= EPSILON && n1d + 0.5f * n1x * cache->radius.x <= EPSILON && n2d + 0.5f * n2x * cache->radius.x <= EPSILON) {
             depthtest = depth0 + 0.5f * dydx * cache->radius.x;
             if (depthtest > cache->polyRayDepth[1]) {
@@ -1327,7 +1322,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
                 cache->polyRayDepth[1] = depthtest;
             }
         }
-
         if (n0d - 0.5f * n0x * cache->radius.x <= EPSILON && n1d - 0.5f * n1x * cache->radius.x <= EPSILON && n2d - 0.5f * n2x * cache->radius.x <= EPSILON) {
             depthtest = depth0 - 0.5f * dydx * cache->radius.x;
             if (depthtest > cache->polyRayDepth[2]) {
@@ -1335,7 +1329,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
                 cache->polyRayDepth[2] = depthtest;
             }
         }
-
         if (n0d + 0.5f * n0z * cache->radius.y <= EPSILON && n1d + 0.5f * n1z * cache->radius.y <= EPSILON && n2d + 0.5f * n2z * cache->radius.y <= EPSILON) {
             depthtest = depth0 + 0.5f * dydz * cache->radius.y;
             if (depthtest > cache->polyRayDepth[3]) {
@@ -1343,7 +1336,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
                 cache->polyRayDepth[3] = depthtest;
             }
         }
-
         if (n0d - 0.5f * n0z * cache->radius.y <= EPSILON && n1d - 0.5f * n1z * cache->radius.y <= EPSILON && n2d - 0.5f * n2z * cache->radius.y <= EPSILON) {
             depthtest = depth0 - 0.5f * dydz * cache->radius.y;
             if (depthtest > cache->polyRayDepth[4]) {
@@ -1399,7 +1391,6 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
             coll.flags |= k_HIT_IT;
         }
     }
-
     if (coll.flags & k_HIT_IT) {
         xModelInstance* m = ent->collModel ? ent->collModel : ent->model;
         RpCollisionData* colldata = _rpCollisionGeometryGetDataMacro(m->Data->geometry);
@@ -1409,7 +1400,6 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
         if (xModelIsPreinstanced(m)) {
             return 1;
         }
-
         if (m->Data->boundingSphere.radius > 2.0f && colldata && colldata->tree) {
             RwMatrixInvert(&inverseLTM, m->Mat);
             RwV3dTransformPoints(&cbparam->localLine.start, (RwV3d*)&cbparam->capsuleStart, 2, &inverseLTM);
@@ -1422,7 +1412,8 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
             cbparam->ent = ent;
             memset(cbparam->rayCloser, 0, sizeof(cbparam->rayCloser));
 
-            RpCollTreeForAllCapsuleIntsec(colldata->tree, &cbparam->localLine, cbparam->localRadius, shadowCacheLeafCB, cbdata);
+            RpCollTreeForAllCapsuleIntsec(colldata->tree, &cbparam->localLine, cbparam->localRadius,
+                                          shadowCacheLeafCB, cbdata);
 
             if (cbparam->polyFound) {
                 cbparam->cache->ent[cbparam->cache->entCount++] = ent;
@@ -1457,7 +1448,6 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
     }
 
     xEnv* env = xglobals->sceneCur->env;
-
     RpIntersection isx;
     isx.type = rpINTERSECTBOX;
     isx.t.box.sup.x = pos->x + r;
@@ -1479,18 +1469,17 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
     ShadowCacheContext context;
     context.cache = cache;
     context.minNormY = minNormY;
-
     if (castOnJSP) {
         cache->minDepth = 500.0f;
         cache->maxDepth = -500.0f;
         sShadowCollJSP = TRUE;
         for (S32 i = 0; i < env->geom->jsp_count; i++) {
             if (iEnvIsJSPVisible(env->geom, i)) {
-                xClumpColl_ForAllIntersections(env->geom->jsp_list[i]->colltree, &isx, shadowCacheEnvCB, &context);
+                xClumpColl_ForAllIntersections(env->geom->jsp_list[i]->colltree, &isx,
+                                               shadowCacheEnvCB, &context);
             }
         }
         sShadowCollJSP = FALSE;
-
         if (shadow_tri_depth_cull && cache->polyCount > 1) {
             if (cache->maxDepth - cache->minDepth > shadow_max_tri_seperation) {
                 xShadowPoly* polys = cache->poly;
@@ -1514,7 +1503,6 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
         F32 tmpswap, objMaxDepth;
         xQCData qcd;
         ShadowCBParam cbparam;
-
 #if DEBUG || RELEASE
         if (MAX_CACHE_POLYS) {
             xprintf("SHADOW CACHE OVERFLOW  %d\n", MAX_CACHE_POLYS);
@@ -1535,7 +1523,8 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
                 xDrawLine(pos->x, pos->y, pos->z + 0.5f * r, pos->x, cache->polyRayDepth[3], pos->z + 0.5f * r);
             }
             if (cache->polyRayDepth[4] != -HUGE) {
-                xDrawLine(pos->x, pos->y, pos->z - 0.5f * r, pos->x, cache->polyRayDepth[4], pos->z - 0.5f * r);
+                xDrawLine(pos->x, pos->y, pos->z - 0.5f * r, pos->x, cache->polyRayDepth[4],
+                          pos->z - 0.5f * r);
             }
         }
 
@@ -1575,10 +1564,10 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
         if (shadow_zone) {
             xDrawCapsule(&cbparam.capsuleStart, &cbparam.capsuleEnd, cbparam.capsuleRadius, 8);
         }
-
         xQuickCullForBox(&qcd, (xBox*)&isx.t.box);
         xGridCheckPosition(&colls_grid, (xVec3*)&isx.t.box, &qcd, shadowCacheEntityCB, &cbparam);
-        xGridCheckPosition(&colls_oso_grid, (xVec3*)&isx.t.box, &qcd, shadowCacheEntityCB, &cbparam);
+        xGridCheckPosition(&colls_oso_grid, (xVec3*)&isx.t.box, &qcd, shadowCacheEntityCB,
+                           &cbparam);
 
         cache->castOnEnt = (cache->entCount != 0);
         cache->castOnPoly = (cache->polyCount != 0);
@@ -1650,7 +1639,6 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     } else {
         shadowMatrix = RwFrameGetMatrix(RwCameraGetFrame(ShadowCamera));
     }
-
     param.at = *RwMatrixGetAt(shadowMatrix);
     radius = gShadowObjectRadius;
 
@@ -1691,7 +1679,6 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)fogstate);
 
     xRenderStateBlendModesSet(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
-
 #if DEBUG
     if (xDebugModeGet() == 7)
         xprintf("shadow tris:  %d\n", ShadowNumTriangles);
@@ -1723,7 +1710,6 @@ void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
     sCacheList = xMEMNEW(eMemMgrTag_Shadow, 0) xShadowCache[SHADOW_CACHE_MAX];
 
     SHADOW_CACHE_POLY_MAX = maxPolys;
-
     S32 polys_size = SHADOW_CACHE_POLY_MAX * SHADOW_CACHE_MAX;
     xShadowPoly* polys = xMEMNEW(eMemMgrTag_Shadow, 0) xShadowPoly[polys_size];
     for (S32 i = 0; i < SHADOW_CACHE_MAX; i++) {
@@ -1745,11 +1731,11 @@ void xShadowManager_Add(xEnt* ent)
         }
     }
 
-    xASSERT_FMT_L(5195, (sMgrCount < sMgrTotal), "Exhausted shadow managers - see calls to xShadowManager_Init");
+    xASSERT_FMT_L(5195, (sMgrCount < sMgrTotal),
+                  "Exhausted shadow managers - see calls to xShadowManager_Init");
     if (sMgrCount >= sMgrTotal) {
         return;
     }
-
     sMgrList[sMgrCount].ent = ent;
     sMgrList[sMgrCount].cache = NULL;
     sMgrList[sMgrCount].priority = 1000;
@@ -1784,7 +1770,6 @@ static S32 CmpShadowMgr(const void* a, const void* b)
     S32 isPlayerA = (entA->baseType == eBaseTypePlayer || entA->baseType == eBaseTypeBoulder);
     S32 isPlayerB = (entB->baseType == eBaseTypePlayer || entB->baseType == eBaseTypeBoulder);
     F32 distA, distB;
-
     if (isPlayerA && !isPlayerB) return -1;
     if (isPlayerB && !isPlayerA) return 1;
 
@@ -1802,7 +1787,6 @@ void xShadowModelFileRender(RpAtomic* model, RwMatrix* animMat)
 
     RpMaterialList* matList = &model->geometry->matList;
     RwTexture* oldtex[8];
-
     if (matList->numMaterials <= 8) {
         for (i = 0; i < matList->numMaterials; i++) {
             oldtex[i] = matList->materials[i]->texture;
@@ -1814,7 +1798,6 @@ void xShadowModelFileRender(RpAtomic* model, RwMatrix* animMat)
     oldMatrix = *animMat;
 
     xSphere* center = iModelWorldBoundSphere(model, animMat);
-
     RwV3d scl;
     scl.x = 0.5f / center->r;
     scl.y = 0.5f / center->r;
@@ -1882,7 +1865,6 @@ static void xShadowModelRender(xModelInstance* minst)
 
             RpMaterialList* matList = &minst->Data->geometry->matList;
             RwTexture* oldtex[8];
-
             if (matList->numMaterials <= 8) {
                 for (i = 0; i < matList->numMaterials; i++) {
                     oldtex[i] = matList->materials[i]->texture;
@@ -1964,7 +1946,6 @@ void xShadowManager_PreRender()
         if (ent->flags & k_XENT_NO_SHADOW) {
             continue;
         }
-
         F32 dst_depth = DefaultShadowDepth;
         if (ent->entShadow->dst_cast > 0.0f) {
             dst_depth = ent->entShadow->dst_cast;
@@ -1985,7 +1966,8 @@ void xShadowManager_PreRender()
                 ent->entShadow->vec.z = 0.0f;
                 xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 
-                zEntGetShadowParams(ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_RASTER);
+                zEntGetShadowParams(ent, &center, &radius, &shadow_strength,
+                                    xEntShadow::RADIUS_RASTER);
 
                 RpAtomic* old_model = NULL;
                 xModelInstance* old_mnext = ent->model->Next;
@@ -1998,7 +1980,8 @@ void xShadowManager_PreRender()
 
                 xLightKit_Enable(NULL, xglobals->currWorld);
 
-                xShadowCameraUpdatePreRendered(ent->model, (void (*)(void*))xShadowModelRender, &center, &radius, sMgrList[i].preRenderedSlot, 0);
+                xShadowCameraUpdatePreRendered(ent->model, (void (*)(void*))xShadowModelRender,
+                                               &center, &radius, sMgrList[i].preRenderedSlot, 0);
 
                 if (old_model) {
                     ent->model->Data = old_model;
@@ -2010,7 +1993,6 @@ void xShadowManager_PreRender()
 }
 
 static void xShadow_PickEntForNPC(xShadowMgr* mgr);
-
 void xShadowManager_Render()
 {
     if (no_shadows) {
@@ -2083,7 +2065,8 @@ void xShadowManager_Render()
         xVec3 center;
         F32 radius;
 
-        zEntGetShadowParams(sMgrList[bestIndex].ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_CACHE);
+        zEntGetShadowParams(sMgrList[bestIndex].ent, &center, &radius, &shadow_strength,
+                            xEntShadow::RADIUS_CACHE);
 
         xShadowMgr* mgr_best = &sMgrList[bestIndex];
 
@@ -2094,7 +2077,8 @@ void xShadowManager_Render()
         }
 
         sEntSelf = ep;
-        xShadowVertical_FillCache(mgr_best->cache, &center, radius, dst_depth, 0.0871557f, true, true);
+        xShadowVertical_FillCache(mgr_best->cache, &center, radius, dst_depth, 0.0871557f, true,
+                                  true);
         sEntSelf = NULL;
 
         sMgrList[bestIndex].priority = 0;
@@ -2123,7 +2107,6 @@ void xShadowManager_Render()
         if (ent->flags & k_XENT_NO_SHADOW) {
             continue;
         }
-
         F32 dst_depth = DefaultShadowDepth;
         if (ent->entShadow->dst_cast > 0.0f) {
             dst_depth = ent->entShadow->dst_cast;
@@ -2144,7 +2127,8 @@ void xShadowManager_Render()
                 ent->entShadow->vec.z = 0.0f;
                 xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 
-                zEntGetShadowParams(ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_RASTER);
+                zEntGetShadowParams(ent, &center, &radius, &shadow_strength,
+                                    xEntShadow::RADIUS_RASTER);
 
                 if (sMgrList[i].preRenderedSlot == -1) {
                     RpAtomic* old_model = NULL;
@@ -2158,14 +2142,16 @@ void xShadowManager_Render()
 
                     xLightKit_Enable(NULL, xglobals->currWorld);
 
-                    xShadowCameraUpdate(ent->model, (void (*)(void*))xShadowModelRender, &center, &radius, 0);
+                    xShadowCameraUpdate(ent->model, (void (*)(void*))xShadowModelRender, &center,
+                                        &radius, 0);
 
                     if (old_model) {
                         ent->model->Data = old_model;
                         ent->model->Next = old_mnext;
                     }
                 } else {
-                    xShadowCameraFlushPreRendered(ent->model, (void (*)(void*))xShadowModelRender, &center, &radius, sMgrList[i].preRenderedSlot, 0);
+                    xShadowCameraFlushPreRendered(ent->model, (void (*)(void*))xShadowModelRender,
+                                                  &center, &radius, sMgrList[i].preRenderedSlot, 0);
                 }
 
                 xShadowVertical_DrawCache(sMgrList[i].cache, shadow_strength, 0.0f, 0, NULL, NULL);
@@ -2232,7 +2218,6 @@ void xShadowManager_Render()
             }
         }
     }
-
     xRenderStateResetAlphaDiscard();
 
     xClumpColl_FilterFlags = old_xClumpColl_FilterFlags;
@@ -2350,7 +2335,6 @@ static void xShadow_PickByRayCast(xShadowMgr* mgr)
     F32 dst_best = 21.7f;
     xCollis colrec;
     xRay3 ray;
-
     memset(&colrec, 0, sizeof(xCollis));
 
     ray.dir = g_NY3;
@@ -2400,7 +2384,6 @@ static void xShadow_PickEntForNPC(xShadowMgr* mgr)
     if (mgr->cache->entCount < 2) {
         return;
     }
-
     xEntShadow* npcshad = mgr->ent->entShadow;
 
     xASSERT_L(6305, !npcshad->flg_castOnAllDFF);
@@ -2415,7 +2398,8 @@ static void xShadow_PickEntForNPC(xShadowMgr* mgr)
             S32 num = mgr->cache->entCount;
             for (S32 i = 0; i < num; i++) {
                 xEnt* ep = mgr->cache->ent[i];
-                xprintf("--> DFF ID: 0x%08x ('%s') Type: %3d ('%s')\n", ep->id, xSceneID2Name(xglobals->sceneCur, ep->id), ep->baseType, zBaseTypeName(ep->baseType));
+                xprintf("--> DFF ID: 0x%08x ('%s') Type: %3d ('%s')\n", ep->id,
+                        xSceneID2Name(xglobals->sceneCur, ep->id), ep->baseType, zBaseTypeName(ep->baseType));
             }
         }
     }
@@ -2443,7 +2427,8 @@ static void xShadow_PickEntForNPC(xShadowMgr* mgr)
         inittweaks = g_idx_reloadTweaks;
 
         static char* strz_selectModes[] = { "First Item (~random)", "By Base Type", "By Bound Size", "By Ray Cast" };
-        xTWEAK_SELECT("Shadow|NPC Shadow|Casting Pick Mode", &useSelectionType, (const char**)strz_selectModes, NULL, ARRAY_LENGTH(strz_selectModes), NULL, NULL, 0);
+        xTWEAK_SELECT("Shadow|NPC Shadow|Casting Pick Mode", &useSelectionType,
+                      (const char**)strz_selectModes, NULL, ARRAY_LENGTH(strz_selectModes), NULL, NULL, 0);
 
         xTWEAK("FX|Shadow|NPC Shadow|Log Cache Contents", &logCacheResults, 0, 1, NULL, NULL, 0);
 

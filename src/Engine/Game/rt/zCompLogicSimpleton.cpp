@@ -55,7 +55,6 @@ bool zCompLogicSimpleton::SystemEvent(xBase* from, xBase* to, U32 to_event, cons
         } else {
             gSimpletonMoveToSteeringParams.maxSpeed = to_param[0];
         }
-
         return false;
     }
     case eEventNPCPatrol:
@@ -69,7 +68,6 @@ bool zCompLogicSimpleton::SystemEvent(xBase* from, xBase* to, U32 to_event, cons
         } else {
             gSimpletonMoveToSteeringParams.maxSpeed = to_param[0];
         }
-
         return false;
     }
     case eEventSetBoundAvoidance:
@@ -286,7 +284,6 @@ void zSimpletonPatrol::Update(zNPCBase* owner, F32 dt)
             SwitchState(eSimpletonState_Idle);
             return;
         }
-
         if (steering) {
             steering->SetParameters(&gSimpletonMoveToSteeringParams);
             steering->SetArriverV(curMovePoint->pos);

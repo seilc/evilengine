@@ -413,7 +413,6 @@ bool zUICustomUpgrade::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
     zUIText* ui_text = (zUIText*)ui;
     S32 currentval = 0;
     U32 toUpgrade;
-
     switch (toEvent) {
 #if ROTU
     case eEventUISetMotion:
@@ -442,7 +441,6 @@ bool zUICustomUpgrade::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
         doUpdate = true;
         zUI::bAllowSelectInput = true;
         break;
-
     case eEventVisible:
     {
         char buffer[256];

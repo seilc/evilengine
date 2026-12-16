@@ -46,7 +46,6 @@ static RwFrame* GetChildFrameHierarchy(RwFrame* frame, void* data)
     *(RpHAnimHierarchy**)data = hierarchy;
     return NULL;
 }
-
 RpHAnimHierarchy* iModelGetHierarchy(RpAtomic* imodel)
 {
     RpHAnimHierarchy* hierarchy = NULL;
@@ -59,7 +58,6 @@ void iModelInit()
 {
     RwFrame* frame;
     RwRGBAReal black = { 0.0f, 0.0f, 0.0f, 0.0f };
-
     if (!sEmptyDirectionalLight[0]) {
         for (S32 i = 0; i < IMODEL_NUM_EMPTY_DIRLIGHTS; i++) {
             sEmptyDirectionalLight[i] = RpLightCreate(rpLIGHTDIRECTIONAL);
@@ -103,13 +101,13 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
     RpSkin* pSkin = RpSkinGeometryGetSkin(pGeom);
 
     if (pSkin && !pHier) {
-        pHier = RpHAnimHierarchyCreate(RpSkinGetNumBones(pSkin), NULL, NULL, rpHANIMHIERARCHYLOCALSPACEMATRICES,
-                                       rpHANIMSTDKEYFRAMESIZE);
-        xASSERT_FMT_L(209, false, "model missing hierarchy - fix it (unfortunately, I can't tell the model name)");
+        pHier = RpHAnimHierarchyCreate(RpSkinGetNumBones(pSkin), NULL, NULL,
+                                       rpHANIMHIERARCHYLOCALSPACEMATRICES, rpHANIMSTDKEYFRAMESIZE);
+        xASSERT_FMT_L(209, false,
+                      "model missing hierarchy - fix it (unfortunately, I can't tell the model name)");
         iprintf("ERROR:  model missing hierarchy!  Will probably be phuked in game\n");
         RpHAnimFrameSetHierarchy(RpAtomicGetFrame(atomic), pHier);
     }
-
     if (pHier && pSkin) {
         RpSkinAtomicSetHAnimHierarchy(atomic, pHier);
     }
@@ -170,7 +168,6 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
     if (gLastAtomicCount > 1) {
         U32 i, maxIndex = 0;
         F32 maxRadius = -1.0f, testRadius;
-
         for (i = 0; i < gLastAtomicCount; i++) {
             if (gLastAtomicList[i]->boundingSphere.radius > maxRadius) {
                 maxRadius = gLastAtomicList[i]->boundingSphere.radius;
@@ -229,7 +226,6 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
 RpAtomic* iModelFileNew(void* buffer, U32 size)
 {
     RwMemory rwmem;
-
     rwmem.start = (RwUInt8*)buffer;
     rwmem.length = size;
     return iModelStreamRead(RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &rwmem));
@@ -289,7 +285,6 @@ U32 iModelNumBones(RpAtomic* model)
     if (!pHier) {
         return 0;
     }
-
     xASSERT_L(490, pHier->numNodes <= IANIM_MAX_BONES);
 
     return pHier->numNodes;
@@ -410,7 +405,6 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
         xModelRenderLogAdd(model, false);
     }
 #endif
-
     RpAtomicRender(iModelCacheAtomic(model));
 
     if (pHierarchy) {
@@ -446,7 +440,6 @@ void iModelSetWorldBoundFromBox(RpAtomic* model, xBox* box)
     model->worldBoundingSphere.center.x = 0.5f * (box->upper.x + box->lower.x);
     model->worldBoundingSphere.center.y = 0.5f * (box->upper.y + box->lower.y);
     model->worldBoundingSphere.center.z = 0.5f * (box->upper.z + box->lower.z);
-
     F32 sizeX = 0.5f * (box->upper.x - box->lower.x);
     F32 sizeY = 0.5f * (box->upper.y - box->lower.y);
     F32 sizeZ = 0.5f * (box->upper.z - box->lower.z);
@@ -474,7 +467,8 @@ static inline void SkinXform(xVec3* dest, const xVec3* vert, RwMatrix* mat, cons
         for (i = 0; i < 4; i++) {
             midx = (*idx >> (i * 8)) & 0xFF;
             if (!(catMatFlags[midx >> 5] & (1 << (midx & 31)))) {
-                xMat4x3Mul((xMat4x3*)&catmat[midx], (const xMat4x3*)&skinmat[midx], (const xMat4x3*)&mat[midx]);
+                xMat4x3Mul((xMat4x3*)&catmat[midx], (const xMat4x3*)&skinmat[midx],
+                           (const xMat4x3*)&mat[midx]);
                 catMatFlags[midx >> 5] |= 1 << (midx & 31);
             }
         }
@@ -512,7 +506,6 @@ static inline void SkinXform(xVec3* dest, const xVec3* vert, RwMatrix* mat, cons
         wt += 4;
         count--;
     }
-
     xMemScratchPop(catmat);
 }
 
@@ -538,8 +531,7 @@ U32 iModelVertEval(RpAtomic* model, U32 index, U32 count, RwMatrix* mat, xVec3* 
     skin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(model));
     if (skin) {
         SkinXform(dest, vert, mat, RpSkinGetSkinToBoneMatrices(skin),
-                  (const F32*)&RpSkinGetVertexBoneWeights(skin)[index], &RpSkinGetVertexBoneIndices(skin)[index],
-                  count);
+                  (const F32*)&RpSkinGetVertexBoneWeights(skin)[index], &RpSkinGetVertexBoneIndices(skin)[index], count);
     } else {
         RwV3dTransformPoints((RwV3d*)dest, (RwV3d*)vert, count, mat);
     }
@@ -602,7 +594,6 @@ static U32 iModelTagInternal(xModelTag* tag, const RpAtomic* model, F32 x, F32 y
     RwV3d* vert = RpMorphTargetGetVertices(RpGeometryGetMorphTarget(geom, 0));
     S32 v, numV;
     F32 distSqr, closeDistSqr;
-
     if (!vert) {
         return iModelTagUserData(tag, model, x, y, z, closeV);
     }
@@ -690,7 +681,6 @@ void iModelDrawWire(RpAtomic* model, RwMatrix* mat, xColor color)
         DBprintf(DBML_USER, "iModelDrawWire:wire vertex buffer exceeded:%d\n", numVert);
         return;
     }
-
     iModelVertEval(model, 0, numVert, mat, NULL, (xVec3*)wireVertBuf);
 
     RpGeometry* geom = RpAtomicGetGeometry(model);
@@ -699,7 +689,6 @@ void iModelDrawWire(RpAtomic* model, RwMatrix* mat, xColor color)
         DBprintf(DBML_USER, "iModelDrawWire:wire index buffer exceeded:%d\n", numIndices);
         return;
     }
-
     for (i = 0; i < geom->numTriangles; i++) {
         wireIndexBuf[i * 6 + 0] = geom->triangles[i].vertIndex[0];
         wireIndexBuf[i * 6 + 1] = geom->triangles[i].vertIndex[1];
@@ -772,7 +761,6 @@ void iModelResetMaterial(RpAtomic* model)
     if (model != sLastMaterial) {
         sMaterialFlags = 0;
     }
-
     xASSERT_L(1619, model);
     RpGeometry* geom = RpAtomicGetGeometry(model);
     xASSERT_L(1621, geom);
@@ -790,14 +778,12 @@ void iModelResetMaterial(RpAtomic* model)
                 newColor.alpha = RpMaterialGetColor(material)->alpha;
                 RpMaterialSetColor(material, &newColor);
             }
-
             if (sMaterialFlags & 0x1) {
                 RwRGBA newColor = *RpMaterialGetColor(material);
                 newColor.alpha = sMaterialAlpha[i];
                 RpMaterialSetColor(material, &newColor);
             }
         }
-
         if (sMaterialFlags & 0x4) {
             RpMaterialSetTexture(material, sMaterialTexture[i]);
         }
@@ -825,7 +811,6 @@ void iModelSetMaterialTexture(RpAtomic* model, void* texture)
     if (model != sLastMaterial) {
         sMaterialFlags = 0;
     }
-
     RpGeometry* geom = RpAtomicGetGeometry(model);
     xASSERT_L(1675, geom);
 
@@ -891,12 +876,10 @@ void iModelAnimBoundPrepare(RpAtomic* model)
     if (!pHier) {
         return;
     }
-
     S32 numbones = pHier->numNodes;
     S32 i, j;
     S32 count = RpGeometryGetUserDataArrayCount(model->geometry);
     RpUserDataArray* usrdat;
-
     for (i = 0; i < count; i++) {
         usrdat = RpGeometryGetUserDataArray(model->geometry, i);
         if (*(U32*)usrdat->name == 'HIAB') {
@@ -907,7 +890,6 @@ void iModelAnimBoundPrepare(RpAtomic* model)
     {
         RpSkin* skin = RpSkinGeometryGetSkin(model->geometry);
         xASSERT_L(1805, skin);
-
         const U32* boneidx;
         const RwMatrixWeights* bonewt;
         RwV3d* vert;
@@ -985,8 +967,7 @@ void iModelAnimBoundPrepare(RpAtomic* model)
         xASSERT_L(1899, numused);
 
         U32 AnimBoundUsrDatArray[2] = { 'HIAB', 0 };
-        S32 index = RpGeometryAddUserDataArray(model->geometry, (RwChar*)AnimBoundUsrDatArray, rpINTUSERDATA,
-                                               numused * 5 + 5);
+        S32 index = RpGeometryAddUserDataArray(model->geometry, (RwChar*)AnimBoundUsrDatArray, rpINTUSERDATA, numused * 5 + 5);
         usrdat = RpGeometryGetUserDataArray(model->geometry, index);
         xASSERT_L(1908, (((U32)usrdat->name) & 0x3) == 0);
 

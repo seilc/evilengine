@@ -317,19 +317,23 @@ void ROMFont::DestroyFont()
 {
     if (mFontMalloced) {
         if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
-            iprintf("ROMFont: Freeing  memory from xMalloc - 0x%X to 0x%X\n", (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_SJIS);
+            iprintf("ROMFont: Freeing  memory from xMalloc - 0x%X to 0x%X\n",
+                    (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_SJIS);
             memset(mFontDataUnaligned, 0, OS_FONT_DATA_SIZE_SJIS + 32);
         } else {
-            iprintf("ROMFont: Freeing  memory from xMalloc - 0x%X to 0x%X\n", (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_ANSI);
+            iprintf("ROMFont: Freeing  memory from xMalloc - 0x%X to 0x%X\n",
+                    (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_ANSI);
             memset(mFontDataUnaligned, 0, OS_FONT_DATA_SIZE_ANSI + 32);
         }
         RwFree(mFontDataUnaligned);
     } else {
 #if DEBUG || RELEASE
         if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS)
-            iprintf("ROMFont: Freeing memory from Resource Arena - 0x%X to 0x%X\n", (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_SJIS + 32);
+            iprintf("ROMFont: Freeing memory from Resource Arena - 0x%X to 0x%X\n",
+                    (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_SJIS + 32);
         else
-            iprintf("ROMFont: Freeing memory from Resource Arena - 0x%X to 0x%X\n", (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_ANSI + 32);
+            iprintf("ROMFont: Freeing memory from Resource Arena - 0x%X to 0x%X\n",
+                    (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + OS_FONT_DATA_SIZE_ANSI + 32);
 #endif
         RwResEntry* entry = (RwResEntry*)mFontDataUnaligned;
         RwResourcesFreeResEntry(entry - 1);
@@ -487,7 +491,6 @@ s32 ROMFont::DrawString(S32 x, S32 y, char* string)
 {
     s32 xLetter = x;
     s32 width;
-
     while (*string) {
         memset(textureBuffer, 0, sizeof(textureBuffer));
         string = OSGetFontTexel(string, textureBuffer, 0, 6, &width);
@@ -504,7 +507,6 @@ s32 ROMFont::GetWidth(char* string)
 {
     s32 cx = 0;
     s32 width;
-
     while (*string) {
         string = OSGetFontTexel(string, textureBuffer, 0, 6, &width);
         width = width * mRomFontScale;
@@ -519,7 +521,6 @@ void ROMFont::DrawTextBox(S32 x, S32 y, S32 width, S32 height, char* string)
     char tempChars[256];
     s32 currentX, currentY, widthOfSpace;
     S32 wordWidth;
-
     if (!string) {
         return;
     }

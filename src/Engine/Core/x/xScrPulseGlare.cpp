@@ -99,7 +99,6 @@ namespace {
         glare.col.alpha = 1.0f;
         glare.scale_dir = 1.0f;
         glare.angle = 0.0f;
-
         init_pulse(glare.p);
     }
 
@@ -117,7 +116,6 @@ namespace {
         if (g.cb_update_size) {
             g.cb_update_size(g.p, dt);
         }
-
         g.angle += 0.2f;
         g.angle = (F32)((S32)g.angle % 360);
     }
@@ -132,7 +130,6 @@ namespace {
         }
         return NULL;
     }
-
     void render_pulse_glare(const xMat4x3& mat, xPulseGlare* g)
     {
         xVec3 w, h;
@@ -140,7 +137,6 @@ namespace {
         w = mat.up;
 
         xVec3 g_pos = g->pos;
-
         if (g->flags & 0x20) {
             g_pos.AddScale(g->dir, g->scale_dir);
         }
@@ -195,58 +191,26 @@ namespace {
         static RwIm3DVertex sStripVert[4];
         RwIm3DVertex* vert = sStripVert;
 
-        RwIm3DVertexSetPos(vert,
-            g_pos.x - w.x - h.x,
-            g_pos.y - w.y - h.y,
-            g_pos.z - w.z - h.z);
+        RwIm3DVertexSetPos(vert, g_pos.x - w.x - h.x, g_pos.y - w.y - h.y, g_pos.z - w.z - h.z);
         RwIm3DVertexSetUV(vert, 0.0f, 0.0f);
-        RwIm3DVertexSetRGBA(vert,
-            255.0f * g->col.red,
-            255.0f * g->col.green,
-            255.0f * g->col.blue,
-            255.0f * g->col.alpha);
-
+        RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
+                            255.0f * g->col.alpha);
         vert++;
-
-        RwIm3DVertexSetPos(vert,
-            g_pos.x - w.x + h.x,
-            g_pos.y - w.y + h.y,
-            g_pos.z - w.z + h.z);
+        RwIm3DVertexSetPos(vert, g_pos.x - w.x + h.x, g_pos.y - w.y + h.y, g_pos.z - w.z + h.z);
         RwIm3DVertexSetUV(vert, 0.0f, 1.0f);
-        RwIm3DVertexSetRGBA(vert,
-            255.0f * g->col.red,
-            255.0f * g->col.green,
-            255.0f * g->col.blue,
-            255.0f * g->col.alpha);
-
+        RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
+                            255.0f * g->col.alpha);
         vert++;
-
-        RwIm3DVertexSetPos(vert,
-            g_pos.x + w.x - h.x,
-            g_pos.y + w.y - h.y,
-            g_pos.z + w.z - h.z);
+        RwIm3DVertexSetPos(vert, g_pos.x + w.x - h.x, g_pos.y + w.y - h.y, g_pos.z + w.z - h.z);
         RwIm3DVertexSetUV(vert, 1.0f, 0.0f);
-        RwIm3DVertexSetRGBA(vert,
-            255.0f * g->col.red,
-            255.0f * g->col.green,
-            255.0f * g->col.blue,
-            255.0f * g->col.alpha);
-
+        RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
+                            255.0f * g->col.alpha);
         vert++;
-
-        RwIm3DVertexSetPos(vert,
-            g_pos.x + w.x + h.x,
-            g_pos.y + w.y + h.y,
-            g_pos.z + w.z + h.z);
+        RwIm3DVertexSetPos(vert, g_pos.x + w.x + h.x, g_pos.y + w.y + h.y, g_pos.z + w.z + h.z);
         RwIm3DVertexSetUV(vert, 1.0f, 1.0f);
-        RwIm3DVertexSetRGBA(vert,
-            255.0f * g->col.red,
-            255.0f * g->col.green,
-            255.0f * g->col.blue,
-            255.0f * g->col.alpha);
-
+        RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
+                            255.0f * g->col.alpha);
         vert++;
-
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)g->raster);
         xIMRenderLegacy(sStripVert, 4, NULL, rwPRIMTYPETRISTRIP);
     }

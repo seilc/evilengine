@@ -221,12 +221,10 @@ F32 zCameraTweakGlobal_GetPitch()
 {
     return sCamTweakPitchCur;
 }
-
 F32 zCameraTweakGlobal_GetPivotHeight()
 {
     return sCamTweakPivotHeightCur;
 }
-
 F32 zCameraTweakGlobal_GetFOV()
 {
     return sCamTweakFOVCur;
@@ -260,7 +258,6 @@ void zCameraTweak_Save(zCameraTweak* tweak, xSerial* s)
 {
     xBaseSave(tweak, s);
 }
-
 void zCameraTweak_Load(zCameraTweak* tweak, xSerial* s)
 {
     xBaseLoad(tweak, s);
@@ -271,7 +268,6 @@ void zCameraTweak_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U3
     xASSERT_L(370, to);
 
     zCameraTweak* tweak = (zCameraTweak*)to;
-
     switch (toEvent) {
     case eEventEnable:
         xBaseEnable(tweak);
@@ -281,12 +277,12 @@ void zCameraTweak_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U3
         break;
     case eEventRun:
         if (xBaseIsEnabled(tweak)) {
-            zCameraTweakGlobal_Add(
-                tweak->id, tweak->casset->priority, tweak->casset->time, tweak->casset->pitch_adjust,
+            zCameraTweakGlobal_Add(tweak->id, tweak->casset->priority, tweak->casset->time,
+                                   tweak->casset->pitch_adjust,
 #if RAT
-                tweak->casset->dist_adjust, tweak->casset->pivot_height_adjust, tweak->casset->fov_adjust);
+                                   tweak->casset->dist_adjust, tweak->casset->pivot_height_adjust, tweak->casset->fov_adjust);
 #else
-                tweak->casset->dist_adjust);
+                                   tweak->casset->dist_adjust);
 #endif
         }
         break;

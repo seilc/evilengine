@@ -166,7 +166,6 @@ void iRenderPushQuadStreak(xPar* p, xParCmdTex* tex)
     if (indexCount + gRenderBuffer.m_indexCount > IRENDER_NUM_INDEX) {
         iRenderFlush();
     }
-
     if (vertexCount + gRenderBuffer.m_vertexCount > IRENDER_NUM_VERTEX) {
         iRenderFlush();
     }
@@ -249,8 +248,8 @@ void iRenderPushQuadStreak(xPar* p, xParCmdTex* tex)
         *dst++ = gRenderBuffer.m_vertexCount + *src++;
     }
 
-    memcpy((U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices,
-           gRenderBuffer.m_vertexTypeSize * vertexCount);
+    memcpy(
+        (U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices, gRenderBuffer.m_vertexTypeSize * vertexCount);
 
     gRenderBuffer.m_indexCount += indexCount;
     gRenderBuffer.m_vertexCount += vertexCount;
@@ -268,7 +267,6 @@ static void iRenderPushFlat(xPar* p, xParCmdTex* tex)
     if (indexCount + gRenderBuffer.m_indexCount > IRENDER_NUM_INDEX) {
         iRenderFlush();
     }
-
     if (vertexCount + gRenderBuffer.m_vertexCount > IRENDER_NUM_VERTEX) {
         iRenderFlush();
     }
@@ -282,7 +280,6 @@ static void iRenderPushFlat(xPar* p, xParCmdTex* tex)
     if (p->m_rotdeg[0]) {
         yaw = 2.0f * M_PI * (p->m_rotdeg[0] / 255.0f);
     }
-
     xMat3x3Euler(&groundmat, yaw, 0.0f, 0.0f);
 
     xVec3 zdir, xdir, centre;
@@ -352,8 +349,8 @@ static void iRenderPushFlat(xPar* p, xParCmdTex* tex)
         *dst++ = gRenderBuffer.m_vertexCount + *src++;
     }
 
-    memcpy((U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices,
-           gRenderBuffer.m_vertexTypeSize * vertexCount);
+    memcpy(
+        (U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices, gRenderBuffer.m_vertexTypeSize * vertexCount);
 
     gRenderBuffer.m_indexCount += indexCount;
     gRenderBuffer.m_vertexCount += vertexCount;
@@ -362,8 +359,8 @@ static void iRenderPushFlat(xPar* p, xParCmdTex* tex)
 void iRenderFlush()
 {
     if (gRenderBuffer.m_vertexCount > 0) {
-        iRenderTrianglesImmediate(gRenderBuffer.m_vertexType, gRenderBuffer.m_vertexTypeSize, gRenderBuffer.m_vertex,
-                                  gRenderBuffer.m_vertexCount, gRenderBuffer.m_index, gRenderBuffer.m_indexCount);
+        iRenderTrianglesImmediate(gRenderBuffer.m_vertexType, gRenderBuffer.m_vertexTypeSize,
+                                  gRenderBuffer.m_vertex, gRenderBuffer.m_vertexCount, gRenderBuffer.m_index, gRenderBuffer.m_indexCount);
     }
 
     gRenderBuffer.m_vertexCount = 0;
@@ -380,7 +377,6 @@ void iRenderTrianglesImmediate(S32, S32, void* vertices, S32 vertexCount, U16* i
         } else {
             RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
         }
-
         RwIm3DEnd();
     }
 }
@@ -699,8 +695,8 @@ void iParMgrRenderParSys_Ground(void* data, xParGroup* ps)
             *dst++ = gRenderBuffer.m_vertexCount + *src++;
         }
 
-        memcpy((U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices,
-               gRenderBuffer.m_vertexTypeSize * vertexCount);
+        memcpy(
+            (U8*)gRenderBuffer.m_vertex + gRenderBuffer.m_vertexTypeSize * gRenderBuffer.m_vertexCount, vertices, gRenderBuffer.m_vertexTypeSize * vertexCount);
 
         gRenderBuffer.m_indexCount += indexCount;
         gRenderBuffer.m_vertexCount += vertexCount;

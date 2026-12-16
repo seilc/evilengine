@@ -132,7 +132,6 @@ void zPickup::InitDynamic(xBase& obj, xDynAsset& asset, size_t asset_size)
 bool zPickup::Init(InstanceAsset& asset_)
 {
     U32 tmpSize;
-
     xASSERT_L(175, table!=NULL);
 
     this->asset = &asset_;
@@ -152,7 +151,6 @@ bool zPickup::Init(InstanceAsset& asset_)
         CheckIntegrity();
         return false;
     }
-
     if (!tableEntry->bInitialized) {
         tableEntry->flyingSoundGroupHandle = xSndMgrGetSoundGroup(tableEntry->flyingSoundGroupID);
         tableEntry->usedSoundGroupHandle = xSndMgrGetSoundGroup(tableEntry->usedSoundGroupID);
@@ -174,7 +172,6 @@ bool zPickup::Init(InstanceAsset& asset_)
         CheckIntegrity();
         return false;
     }
-
     model->Flags &= (U16)~ModelInstance_Eval;
     model->Flags |= (U16)ModelInstance_ExternalColor;
     model->modelID = tableEntry->modelID;
@@ -189,7 +186,6 @@ bool zPickup::Init(InstanceAsset& asset_)
             CheckIntegrity();
             return true;
         }
-
         effect_model->Flags &= (U16)~ModelInstance_Eval;
         effect_model->Flags |= (U16)ModelInstance_ExternalColor;
         effect_model->modelID = tableEntry->modelID;
@@ -300,7 +296,6 @@ void zPickup::TryBeGrabbedAll(zPlayer* currentPlayer)
             }
 #endif
         }
-
         it = extras;
         end = it + extras_used;
     }
@@ -380,7 +375,6 @@ void zPickup::BeGrabbedNoFly(zPlayer*)
     grabPos = Pos();
     state = eOff;
     timer = 0.0f;
-
     if (tableEntry->usedSoundGroupHandle != ISND_INVALID_SND_GROUP_HANDLE) {
         xSndMgrPlay(tableEntry->usedSoundGroupHandle, 0, NULL);
     }
@@ -454,12 +448,10 @@ void zPickup::RenderAll()
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) it->Render();
-
         it = extras;
         end = it + extras_used;
     }
 }
-
 void zPickup::RenderPostPickedupFX(F32 dist)
 {
     xVec3 pos;
@@ -502,7 +494,6 @@ void zPickup::Render()
     F32 distanceFadeAlpha;
     if (DistanceCull((xVec3&)model->Mat->pos, distanceFadeAlpha))
         return;
-
     if (effect_model) {
         xMat4x3Copy((xMat4x3*)effect_model->Mat, (xMat4x3*)model->Mat);
     }
@@ -592,7 +583,6 @@ void zPickup::UpdateFlyToInterfaceAll(F32 dt)
                 it->FlyToInterface(dt);
             }
         }
-
         it = extras;
         end = it + extras_used;
     }
@@ -625,7 +615,6 @@ void zPickup::FlyToInterface(F32 dt)
     if (Pos().y - destPos.y < -12.0f) {
         Pos().y = -12.0f + destPos.y;
     }
-
     xVec3 vec;
     vec.Sub(destPos, Pos());
     F32 distToDest = vec.normalize();
@@ -650,7 +639,6 @@ void zPickup::UpdateAll(F32 dt)
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) it->Update(dt);
-
         it = extras;
         end = it + extras_used;
     }
@@ -880,12 +868,10 @@ bool zPickup::SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, 
 void zPickup::DestroyExtra()
 {
     xASSERT_L(1186, (this >= extras) && (this < (extras + extras_used)));
-
     if (model) {
         xModelInstanceFree_L(model, true, 1189);
         model = NULL;
     }
-
     if (effect_model) {
         xModelInstanceFree_L(effect_model, true, 1194);
         effect_model = NULL;

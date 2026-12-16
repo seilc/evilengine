@@ -49,13 +49,10 @@ inline F32 xrmod(F32 ang)
 inline S32 log2ceil(S32 value)
 {
     S32 power = 0;
-
     for (S32 v = value; v > 1; v >>= 1)
         power++;
-
     if ((1 << power) < value)
         power++;
-
     return power;
 }
 
@@ -152,7 +149,6 @@ inline F32 xDampSpringCoeff(F32 dt, F32 k)
 {
     return xexp(-k * dt);
 }
-
 inline void xDampSpring(F32& s, F32& v, F32 dt, F32 k, F32 e)
 {
     F32 c1 = s;

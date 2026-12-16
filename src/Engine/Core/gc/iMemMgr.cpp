@@ -183,7 +183,6 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options, const char*, const c
 #endif
             return test;
         }
-
 #if DEBUG || RELEASE
         fixed4Warn++;
         if (iMEMMGR_SHOULD_WARN(fixed4Warn))
@@ -200,7 +199,6 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options, const char*, const c
 #endif
             return test;
         }
-
 #if DEBUG || RELEASE
         if (!warned) {
             fixed8Warn++;
@@ -219,7 +217,6 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options, const char*, const c
 #endif
             return test;
         }
-
 #if DEBUG || RELEASE
         if (!warned) {
             fixed32Warn++;
@@ -238,12 +235,12 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options, const char*, const c
 #endif
             return test;
         }
-
 #if DEBUG || RELEASE
         if (!warned) {
             fixed48Warn++;
             if (iMEMMGR_SHOULD_WARN(fixed48Warn))
-                printf("WARNING - out of 48 byte allocations, consider increasing the amount (%d)\n", fixed48Warn);
+                printf(
+                    "WARNING - out of 48 byte allocations, consider increasing the amount (%d)\n", fixed48Warn);
             warned = true;
         }
 #endif
@@ -274,7 +271,8 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options, const char*, const c
 
         sprintf(buffer, "Heap overlaps malloc pool\nTop: %08X; Ptr: %08X\nOptions: %08X", GetHeapTop(), raw, options);
         iExceptionMemCrash("MemoryManagerMulti", size, buffer);
-        OSReport("### Over by %d bytes (%6.2f KB)\n", (U32)raw - (U32)GetHeapTop(), ((U32)raw - (U32)GetHeapTop()) / 1024.0f);
+        OSReport("### Over by %d bytes (%6.2f KB)\n", (U32)raw - (U32)GetHeapTop(),
+                 ((U32)raw - (U32)GetHeapTop()) / 1024.0f);
     }
 
     return raw;
@@ -374,7 +372,6 @@ U32 MemoryManagerMulti::DoGetBlockSize(void* pointer) const
         xASSERT_L(RT_FIRST_PLAYABLE ? 463 : 459, resourceArenaUsed);
         return resourceArenaSize;
     }
-
     if (pointer < fixed4.GetArenaEnd())
         return fixed4.GetBlockSize(pointer);
     if (pointer < fixed8.GetArenaEnd())
@@ -393,7 +390,6 @@ void MemoryManagerMulti::xPrintMetrics() const
     xMemHeap* hp = &gxHeap[gActiveHeap];
     xHeapState* sp = &hp->state[hp->state_idx];
     U32 minSpace;
-
     xprintf("HEAP TOP      = %08X\n", sp->curr);
     xprintf(". USED        = %5uk/%5uk\n", iMEMMGR_KB(sp->curr - hp->hard_base), iMEMMGR_KB(hp->size));
     xprintf(". FREE        = %5uk\n", iMEMMGR_KB(hp->size - (sp->curr - hp->hard_base)));
@@ -434,13 +430,11 @@ void MemoryManagerMulti::PrintMetrics() const
     printf(". FRAGMENTATN = %5uk\n", iMEMMGR_KB(heap.GetFragmentedSpace()));
     printf(". FREE        = %5uk\n", iMEMMGR_KB(heap.GetFreeSpace()));
     printf(". RLC S/G/M/N = %5u/%5u/%5u/%5u\n", heap.GetReallocShrinks(), heap.GetReallocGrows(), heap.GetReallocMisses(), heap.GetReallocNOPs());
-
 #if RT_FIRST_PLAYABLE
     U32 minSpace = (U32)heap.GetCurrentEnd() - sp->curr;
     printf("MIN REM SPACE = %5uk\n", iMEMMGR_KB(minSpace));
     printf("MAX REM SPACE = %5uk\n", iMEMMGR_KB(minSpace + heap.GetFragmentedSpace()));
 #endif
-
     printf("4  BYTE ALLOC = %d / %d\n", fixed4.GetAllocatedElements(), fixed4.GetElements());
     printf("8  BYTE ALLOC = %d / %d\n", fixed8.GetAllocatedElements(), fixed8.GetElements());
     printf("32 BYTE ALLOC = %d / %d\n", fixed32.GetAllocatedElements(), fixed32.GetElements());
@@ -457,7 +451,6 @@ S32 MemoryManagerMulti::GetMinFreeSpace() const
 {
     xMemHeap* hp = &gxHeap[gActiveHeap];
     xHeapState* sp = &hp->state[hp->state_idx];
-
     return (U32)heap.GetCurrentEnd() - sp->curr;
 }
 
@@ -470,7 +463,6 @@ void MemoryManagerMulti::HandleOutOfMemory(U32 size, U32 options, const char* fi
 #else
     sprintf(optional, "options=%08X", options);
 #endif
-
     iExceptionMemCrash("xMemoryManager::Allocate", size, optional);
 
     xFAIL_MSG_L(RT_FIRST_PLAYABLE ? 574 : 570, ("Out of memory allocating %d bytes", size));
@@ -519,7 +511,6 @@ void iMemInit()
     } else {
         exit(-5);
     }
-
     hiheap_start = (void*)((U32)hiheap_start + 150 * 1024);
     hiheap_size = (U32)hiheap_end - (U32)hiheap_start;
 
@@ -597,7 +588,6 @@ void iMemVerify(void* addr, S32 val, unsigned long size)
         if (*p != val) {
             OSReport("xMemCheck:  guard band overwrite detected at %08X\n", p);
         }
-
         xASSERT_L(805, *p == val);
         p++;
     }
@@ -625,7 +615,6 @@ void* iMemMgrMalloc(unsigned long size, U32)
         size = (size + 47) & ~31;
         size -= 16;
     }
-
 #if DEBUG
     void* ret = memoryManager.Allocate(size, 0, lastFile, lastFunction, lastLine);
     lastFile = "(renderware-malloc)";
@@ -637,7 +626,6 @@ void* iMemMgrMalloc(unsigned long size, U32)
 
     if (size > 48)
         xASSERT_L(RT_FIRST_PLAYABLE ? 872 : 868, ((U32)ret & 0x0000001F) == 0);
-
     return ret;
 }
 
@@ -665,7 +653,6 @@ void* iMemMgrRealloc(void* mem, unsigned long newSize, U32)
 
     if (newSize > 48)
         xASSERT_L(RT_FIRST_PLAYABLE ? 917 : 913, ((U32)ret & 0x0000001F) == 0);
-
     return ret;
 }
 
@@ -696,7 +683,6 @@ bool iMemMgrCheckCollisionWithMallocHeap(void* mem, U32 size)
 #endif
         return true;
     }
-
     return false;
 }
 
@@ -722,14 +708,12 @@ void* iMemPushTemp(U32 size)
             return NULL;
 #endif
         }
-
         tempStack[tempCurrent].data = xMEMADVANCE(tempStack[tempCurrent - 1].data, tempStack[tempCurrent - 1].size);
     } else {
         xMemHeap* heap = &gxHeap[gActiveHeap];
         xHeapState* sp = &heap->state[heap->state_idx];
         tempStack[0].data = xMEMALIGN((void*)sp->curr, 16);
     }
-
     tempStack[tempCurrent].size = size;
 
     void* end = xMEMADVANCE(tempStack[tempCurrent].data, tempStack[tempCurrent].size);

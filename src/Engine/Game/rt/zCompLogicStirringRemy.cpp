@@ -52,7 +52,6 @@ void zStirringRemyIdle::Update(zNPCBase* owner, F32)
     if (!compNPCEntity) {
         return;
     }
-
     xEntFrame* entFrame = compNPCEntity->GetFrame();
     xVec3* entVel = &entFrame->vel;
     *entVel = xVec3::m_Null;
@@ -69,7 +68,6 @@ void zStirringRemyIdle::Resume(zNPCBase* owner)
     if (compNPCEntity) {
         compNPCEntity->SetAnimState("IDLE01");
     }
-
     arrived = false;
 }
 
@@ -99,7 +97,6 @@ void zStirringRemyRun::Update(zNPCBase* owner, F32 dt)
     if (!compNPCEntity) {
         return;
     }
-
     const xVec3* curPos = compNPCEntity->GetPosition();
 
     F32 mpArriveDistance = curPatrolPoint->asset->zoneRadius;
@@ -148,7 +145,6 @@ void zStirringRemyRun::Resume(zNPCBase* owner)
         compSteering->SetParameters(&sSteeringParams);
         compSteering->SetAttractorV(curPatrolPoint->pos);
     }
-
     gotRun = false;
 }
 
@@ -171,7 +167,6 @@ void zStirringRemyPush::Resume(zNPCBase* owner)
     if (compNPCEntity) {
         compNPCEntity->SetAnimState("PUSH01");
     }
-
     gotPush = false;
 }
 
@@ -228,7 +223,6 @@ void zCompLogicStirringRemy::CreateAnimTable(xAnimTable* table)
     xAnimTableNewState(table, "IDLE01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "RUN01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "PUSH01", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
-
     zICompLogic::CreateAnimTable(table);
 }
 

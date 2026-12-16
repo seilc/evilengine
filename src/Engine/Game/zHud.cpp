@@ -56,7 +56,6 @@ void hud_system::update(F32 dt)
         show();
         last_paused = false;
     }
-
     for (hud_element* element = elements; element; element = element->next()) {
         element->update(dt);
     }
@@ -84,7 +83,6 @@ void hud_system::show()
     if (hide_count < 0) {
         hide_count = 0;
     }
-
     if (hide_count == 0) {
         for (hud_element* element = elements; element; element = element->next()) {
             element->show();
@@ -123,7 +121,6 @@ hud_system& hud_system::instance()
     static hud_system _instance;
     return _instance;
 }
-
 #if DEBUG || RELEASE
 void hud_system::add_tweaks()
 {

@@ -344,7 +344,6 @@ namespace {
                 } else {
                     s = warp->life * warp->iduration;
                 }
-
                 animate_cb(uvmap, *warp, loc, radius, intensity, iz, s);
             }
         }
@@ -360,18 +359,20 @@ namespace {
             for (warper* warp = warp_lists[type].next; warp != NULL; warp = warp->next) {
                 if (warp->flags & FLAG_2) {
                     const xVec2* loc = (warp->flags & FLAG_1) ? warp->ploc2 : &warp->loc2;
-                    printf("Warp %d: %s, L=<%f,%f>, R=%f, I=%f, F=%f\n", warp - warp_buffer, type_name, loc->x, loc->y, warp->radius, warp->intensity, warp->freq);
+                    printf("Warp %d: %s, L=<%f,%f>, R=%f, I=%f, F=%f\n", warp - warp_buffer,
+                           type_name, loc->x, loc->y, warp->radius, warp->intensity, warp->freq);
                 } else {
                     const xVec3* loc = (warp->flags & FLAG_1) ? warp->ploc3 : &warp->loc3;
-                    printf("const xVec3 loc%02d = { %ff, %ff, %ff };\n", warp - warp_buffer, loc->x, loc->y, loc->z);
-                    printf("emit(loc%02d, %ff, 1e9f, TYPE_WARBLE, %ff, %ff);\n", warp - warp_buffer, warp->radius, warp->intensity, warp->freq);
+                    printf("const xVec3 loc%02d = { %ff, %ff, %ff };\n", warp - warp_buffer, loc->x,
+                           loc->y, loc->z);
+                    printf("emit(loc%02d, %ff, 1e9f, TYPE_WARBLE, %ff, %ff);\n", warp - warp_buffer,
+                           warp->radius, warp->intensity, warp->freq);
                 }
             }
         }
     }
 
     void test_emit();
-
     void debug_emit(const tweak_info&)
     {
         test_emit();
@@ -437,7 +438,6 @@ namespace {
                 debug_warp = NULL;
             }
         }
-
         if (tweak::test::repeat_every <= 0.0f) return;
 
         debug_emit_time += dt;
@@ -461,7 +461,6 @@ namespace {
     void render_uvmap(RwCamera*);
 
 }
-
 void xScreenWarp::scene_enter()
 {
     uvmap_uscale = 1.0f;
@@ -575,7 +574,6 @@ warper* xScreenWarp::emit(const xVec3& loc, F32 radius, F32 duration, type_enum 
     if (warp_stack == NULL) {
         return NULL;
     }
-
     xASSERT_L(721, (type >= 0) && (type < MAX_TYPE));
     warper* warp = create_warp(radius, duration, type, intensity, freq, flags);
 
@@ -641,7 +639,6 @@ namespace {
     {
         const F32 randumag = tweak::warble::mag / 16.0f;
         const F32 randvmag = tweak::warble::mag / 16.0f;
-
         F32 random_u, random_v;
         if (warp.flags & FLAG_INFINITE) {
             random_u = base_intensity * randumag;
@@ -802,7 +799,6 @@ namespace {
 
         S32 istart, iend, jstart, jend;
         get_uvmap_range(istart, iend, jstart, jend, loc.x, loc.y, radius);
-
         F32 dthetax = tweak::heat::dthetax / 16.0f;
         F32 dthetay = tweak::heat::dthetay / 16.0f;
         const F32 dxcos0 = tweak::heat::dxcos0;
@@ -835,7 +831,6 @@ namespace {
                 if (dist2 < 1.0f) {
                     uv->x += (1.0f - dist2) * sin0;
                 }
-
                 tempcos = cos0;
                 cos0 = dycos0 * cos0 - dysin0 * sin0;
                 sin0 = dycos0 * sin0 + dysin0 * tempcos;
@@ -921,7 +916,6 @@ namespace {
         GXSetProjection(mProjection, GX_ORTHOGRAPHIC);
 
         GXSetCurrentMtx(GX_PNMTX0);
-
         Mtx44 mIdentity;
         MTXIdentity(mIdentity);
         GXLoadPosMtxImm(mIdentity, GX_PNMTX0);

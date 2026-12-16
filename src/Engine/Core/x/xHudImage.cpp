@@ -80,17 +80,14 @@ bool image_widget::is(U32 id) const
 void image_widget::update(F32 dt)
 {
     updater(dt);
-
     if (!visible() || rc.a <= 0.5f / 255.0f) {
         return;
     }
-
     for (U32 uLayer = 0; uLayer < m_uLayerCount; uLayer++) {
         if (m_pLayers[uLayer].eType == STROBE_EFFECT)
             update_strobe_effect(uLayer, dt);
     }
 }
-
 void image_widget::update_strobe_effect(U32 uLayer, F32 dt)
 {
     xASSERT_L(108, m_pLayers[uLayer].fStrobeFreq);
@@ -104,11 +101,9 @@ void image_widget::update_strobe_effect(U32 uLayer, F32 dt)
         if (m_pLayers[uLayer].nStrobeCount > 0) {
             m_pLayers[uLayer].nStrobeCount--;
         }
-
         m_pLayers[uLayer].fStrobe = 0.0f;
     }
 }
-
 void image_widget::render()
 {
 #if DEBUG || RELEASE
@@ -160,7 +155,6 @@ void image_widget::render()
         if (m_uIndexCount + 24 >= m_IndexMax) {
             flush();
         }
-
         U32 uNewMode = m_pLayers[uLayer].uFlags & BLEND_MASK;
         if (eLayerMode != uNewMode) {
             gQuadBuffer->Flush();
@@ -185,7 +179,6 @@ void image_widget::render()
                 iDrawSetFBMSK(0xFF000000);
             }
         }
-
         bool bRendered = false;
         switch (m_pLayers[uLayer].eType) {
         case TOPLEFT:
@@ -262,7 +255,6 @@ bool image_widget::render_one_to_one(U32 uLayer, RENDERTYPE eType)
     if (0.0f == m_pLayers[uLayer].fAlpha && (m_pLayers[uLayer].uFlags & BLEND_MASK) != SET_DEST_ALPHA) {
         return false;
     }
-
     i2dRect uv_rect;
     uv_rect.tlu = m_pLayers[uLayer].upperLeft.u;
     uv_rect.tlv = m_pLayers[uLayer].upperLeft.v;
@@ -296,7 +288,6 @@ bool image_widget::render_one_to_one(U32 uLayer, RENDERTYPE eType)
             location_rect.tlx = fCenterX + m_pLayers[uLayer].fOffsetX - fHalfImageWidth;
             location_rect.tly = fCenterY + m_pLayers[uLayer].fOffsetY - fHalfImageHeight;
         }
-
     location_rect.brx = location_rect.tlx + fQuadWidth;
     location_rect.bry = location_rect.tly + fQuadHeight;
 
@@ -346,7 +337,6 @@ bool image_widget::render_variable_right(U32 uLayer)
     if (0.0f == m_pLayers[uLayer].fAlpha && (m_pLayers[uLayer].uFlags & BLEND_MASK) != SET_DEST_ALPHA) {
         return false;
     }
-
     F32 fPercent = m_pLayers[uLayer].fCurPercent;
 
     i2dRect uv_rect;
@@ -376,7 +366,6 @@ bool image_widget::render_counter_clockwise(U32 uLayer)
     if (0.0f == m_pLayers[uLayer].fAlpha && (m_pLayers[uLayer].uFlags & BLEND_MASK) != SET_DEST_ALPHA) {
         return false;
     }
-
     F32 fPercent = m_pLayers[uLayer].fCurPercent;
     F32 u0 = m_pLayers[uLayer].upperLeft.u;
     F32 v0 = m_pLayers[uLayer].upperLeft.v;
@@ -396,7 +385,6 @@ bool image_widget::render_counter_clockwise(U32 uLayer)
     S32 nWholeTris = fRangeToEight;
     S32 nWholeTrisPlus1 = nWholeTris + 1;
     S32 nWholeTrisPlus2 = nWholeTris + 2;
-
     switch (nWholeTrisPlus1) {
     case 9:
     case 8:
@@ -421,7 +409,6 @@ bool image_widget::render_counter_clockwise(U32 uLayer)
     default:
         xFAIL_MSG_L(513, "Invalid case reached");
     }
-
     SetFourVertsAlpha(&m_pVertices[m_uVertexCount], rc.a);
     SetFourVertsAlpha(&m_pVertices[m_uVertexCount + 4], rc.a);
     RwIm2DVertexSetIntRGBA(&m_pVertices[m_uVertexCount + 8], 0xFF, 0xFF, 0xFF, 255.0f * rc.a);
@@ -433,7 +420,6 @@ bool image_widget::render_counter_clockwise(U32 uLayer)
         S32 vertexIndex0 = m_uVertexCount + nWholeTris;
         S32 vertexIndex1 = m_uVertexCount + nWholeTrisPlus1;
         S32 vertexIndex2 = m_uVertexCount + nWholeTrisPlus2;
-
         if (nWholeTris & 1) {
             xCoord = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].x - m_pVertices[vertexIndex0].x) + (m_pVertices[vertexIndex2].x + m_pVertices[vertexIndex0].x));
             yCoord = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].y - m_pVertices[vertexIndex0].y) + (m_pVertices[vertexIndex2].y + m_pVertices[vertexIndex0].y));
@@ -445,11 +431,9 @@ bool image_widget::render_counter_clockwise(U32 uLayer)
             uCoord = fInterpAmount * m_pVertices[vertexIndex2].u + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].u;
             vCoord = fInterpAmount * m_pVertices[vertexIndex2].v + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].v;
         }
-
         for (S32 VertIndex = 9; VertIndex >= nWholeTrisPlus2; VertIndex--)
             VertSetXYUV(m_pVertices[m_uVertexCount + VertIndex], xCoord, yCoord, uCoord, vCoord, m_fRecipZ);
     }
-
     return true;
 }
 
@@ -522,7 +506,6 @@ bool image_widget::render_half_ccw(U32 uLayer)
             vertexIndex0 = m_uVertexCount + nWholeTris + uHalfOffsetX6;
             vertexIndex1 = m_uVertexCount + nWholeTrisPlus1 + uHalfOffsetX6;
             vertexIndex2 = m_uVertexCount + nWholeTrisPlus2 + uHalfOffsetX6;
-
             if (nWholeTris & 1) {
                 xCoord[uHalfOffset] = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].x - m_pVertices[vertexIndex0].x) + (m_pVertices[vertexIndex2].x + m_pVertices[vertexIndex0].x));
                 yCoord[uHalfOffset] = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].y - m_pVertices[vertexIndex0].y) + (m_pVertices[vertexIndex2].y + m_pVertices[vertexIndex0].y));
@@ -534,12 +517,10 @@ bool image_widget::render_half_ccw(U32 uLayer)
                 uCoord[uHalfOffset] = fInterpAmount * m_pVertices[vertexIndex2].u + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].u;
                 vCoord[uHalfOffset] = fInterpAmount * m_pVertices[vertexIndex2].v + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].v;
             }
-
             for (U32 VertIndex = uHalfOffsetX6 + 5; VertIndex >= uHalfOffsetX6 + nWholeTrisPlus2; VertIndex--)
                 VertSetXYUV(m_pVertices[m_uVertexCount + VertIndex], xCoord[uHalfOffset], yCoord[uHalfOffset], uCoord[uHalfOffset], vCoord[uHalfOffset], m_fRecipZ);
         }
     }
-
     return true;
 }
 
@@ -559,7 +540,6 @@ bool image_widget::render_rotate_ccw(U32 uLayer)
     F32 fTopV = m_pLayers[uLayer].upperLeft.v;
     F32 fBotU = m_pLayers[uLayer].lowerRight.u;
     F32 fBotV = m_pLayers[uLayer].lowerRight.v;
-
     F32 fTopX = rc.loc.x * FB_XRES;
     F32 fTopY = rc.loc.y * FB_YRES;
 
@@ -620,7 +600,6 @@ bool image_widget::render_offset_rotate_ccw(U32 uLayer)
     F32 fTopV = m_pLayers[uLayer].upperLeft.v;
     F32 fBotU = m_pLayers[uLayer].lowerRight.u;
     F32 fBotV = m_pLayers[uLayer].lowerRight.v;
-
     F32 fTopX = rc.loc.x * FB_XRES;
     F32 fTopY = rc.loc.y * FB_YRES;
 
@@ -674,12 +653,10 @@ bool image_widget::render_offset_pie(U32 uLayer)
     if (0.0f == m_pLayers[uLayer].fAlpha && (m_pLayers[uLayer].uFlags & BLEND_MASK) != SET_DEST_ALPHA) {
         return false;
     }
-
     F32 u0 = m_pLayers[uLayer].upperLeft.u;
     F32 v0 = m_pLayers[uLayer].upperLeft.v;
     F32 u1 = m_pLayers[uLayer].lowerRight.u;
     F32 v1 = m_pLayers[uLayer].lowerRight.v;
-
     F32 fQuadWidth = (m_pLayers[uLayer].lowerRight.u - m_pLayers[uLayer].upperLeft.u) * get_texture_width();
     F32 fQuadHeight = (m_pLayers[uLayer].lowerRight.v - m_pLayers[uLayer].upperLeft.v) * get_texture_height();
 
@@ -691,10 +668,8 @@ bool image_widget::render_offset_pie(U32 uLayer)
 
     F32 fHalfWidth = 0.5f * fQuadWidth;
     F32 fHalfHeight = 0.5f * fQuadHeight;
-
     F32 fQuadX = fCenterX + m_pLayers[uLayer].fOffsetX - fHalfWidth;
     F32 fQuadY = fCenterY + m_pLayers[uLayer].fOffsetY - fHalfHeight;
-
     F32 fPercent = m_pLayers[uLayer].fCurPercent;
 
     F32 fCenterYPlusfHalfHeight = fCenterY + fHalfHeight;
@@ -706,7 +681,6 @@ bool image_widget::render_offset_pie(U32 uLayer)
     S32 nWholeTris = fRangeToEight;
     S32 nWholeTrisPlus1 = nWholeTris + 1;
     S32 nWholeTrisPlus2 = nWholeTris + 2;
-
     switch (nWholeTrisPlus1) {
     case 9:
     case 8:
@@ -731,7 +705,6 @@ bool image_widget::render_offset_pie(U32 uLayer)
     default:
         xFAIL_MSG_L(821, "Invalid case reached");
     }
-
     SetFourVertsAlpha(&m_pVertices[m_uVertexCount], rc.a);
     SetFourVertsAlpha(&m_pVertices[m_uVertexCount + 4], rc.a);
     RwIm2DVertexSetIntRGBA(&m_pVertices[m_uVertexCount + 8], 0xFF, 0xFF, 0xFF, 255.0f * rc.a);
@@ -743,7 +716,6 @@ bool image_widget::render_offset_pie(U32 uLayer)
         S32 vertexIndex0 = m_uVertexCount + nWholeTris;
         S32 vertexIndex1 = m_uVertexCount + nWholeTrisPlus1;
         S32 vertexIndex2 = m_uVertexCount + nWholeTrisPlus2;
-
         if (nWholeTris & 1) {
             xCoord = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].x - m_pVertices[vertexIndex0].x) + (m_pVertices[vertexIndex2].x + m_pVertices[vertexIndex0].x));
             yCoord = 0.5f * (fInterpAmount * (m_pVertices[vertexIndex2].y - m_pVertices[vertexIndex0].y) + (m_pVertices[vertexIndex2].y + m_pVertices[vertexIndex0].y));
@@ -755,7 +727,6 @@ bool image_widget::render_offset_pie(U32 uLayer)
             uCoord = fInterpAmount * m_pVertices[vertexIndex2].u + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].u;
             vCoord = fInterpAmount * m_pVertices[vertexIndex2].v + (1.0f - fInterpAmount) * m_pVertices[vertexIndex1].v;
         }
-
         for (S32 VertIndex = 9; VertIndex >= nWholeTrisPlus2; VertIndex--)
             VertSetXYUV(m_pVertices[m_uVertexCount + VertIndex], xCoord, yCoord, uCoord, vCoord, m_fRecipZ);
     }
@@ -774,7 +745,6 @@ bool image_widget::render_strobe_effect(U32 uLayer)
     if (m_pLayers[uLayer].nStrobeCount == 0) {
         return false;
     }
-
     i2dRect location_rect;
 
     F32 fRealBottomY = INSCREENY(rc.size.y);
@@ -785,7 +755,6 @@ bool image_widget::render_strobe_effect(U32 uLayer)
     if (location_rect.bry > fRealBottomY) {
         location_rect.bry = fRealBottomY;
     }
-
     F32 fRealTopY = (1.0f - m_pLayers[uLayer].fCurPercent) * INSCREENY(rc.size.y);
     if (fRealTopY >= location_rect.bry) {
         location_rect.tly = location_rect.bry;
@@ -825,7 +794,6 @@ bool image_widget::render_special_strobe(U32 uLayer)
     if (0.0f == m_pLayers[uLayer].fAlpha && (m_pLayers[uLayer].uFlags & BLEND_MASK) != SET_DEST_ALPHA) {
         return false;
     }
-
     i2dRect location_rect;
 
     F32 fRealBottomY = INSCREENY(rc.size.y);
@@ -836,7 +804,6 @@ bool image_widget::render_special_strobe(U32 uLayer)
     if (location_rect.bry > fRealBottomY) {
         location_rect.bry = fRealBottomY;
     }
-
     F32 fRealTopY = 0.0f;
     if (location_rect.tly < fRealTopY) {
         location_rect.tly = fRealTopY;
@@ -912,7 +879,6 @@ bool image_widget::set_layer_uvs(U32 whichLayer, RwTexCoords& upperLeft, RwTexCo
 void image_widget::set_buffer_to_layer(RENDERTYPE eType)
 {
     U16* pIndex = &m_paIndices[m_uIndexCount];
-
     switch (eType) {
     case TOPLEFT:
     case BOTTOMLEFT:

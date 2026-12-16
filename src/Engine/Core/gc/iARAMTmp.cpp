@@ -56,24 +56,20 @@ U32 iARAMTmpBegin(U32 type, U32 max, bool doTRCCheck)
     if (!xSTIsLoaded() || zSceneIsLoadingPackFile()) {
         return 0;
     }
-
     S32 which;
     for (which = 0; which < MAX_TEMP_TRANSFERS; which++) {
         if (activeTransfers[which].type == type) {
             xFAIL_MSG_L(124, "You can't begin temp transfers on the same type at the same time");
             return 0;
         }
-
         if (activeTransfers[which].type == 0) {
             break;
         }
     }
-
     if (which == MAX_TEMP_TRANSFERS) {
         xFAIL_MSG_L(135, "You are trying to exceed the limit of max temp ARAM storages... Up the limit or don't request that many");
         return 0;
     }
-
     activeTransfers[which].type = type;
 
     iTime t0 = iTimeGet();
@@ -127,7 +123,6 @@ U32 iARAMTmpBegin(U32 type, U32 max, bool doTRCCheck)
                 break;
             }
         }
-
         if (j < 0) {
             if (numBlocks < MAX_MEMBLOCKS) {
                 bp = &blockList[numBlocks];
@@ -154,8 +149,8 @@ U32 iARAMTmpBegin(U32 type, U32 max, bool doTRCCheck)
 #endif
 
         U32 owner = (U32)bp;
-        ARQPostRequest(&bp->xfer, owner, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, bp->base, (U32)bp->aram, size,
-                       transferDoneCB);
+        ARQPostRequest(&bp->xfer, owner, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, bp->base,
+                       (U32)bp->aram, size, transferDoneCB);
 
         while (bp->addr == 0) {
             if (doTRCCheck) {
@@ -182,12 +177,10 @@ void* iARAMTmpMalloc(U32 type, U32 size)
             break;
         }
     }
-
     if (which == MAX_TEMP_TRANSFERS) {
         xFAIL_MSG_L(319, "You are trying to malloc from a type of asset that hasn't been moved over to ARAM");
         return (void*)0xBEEEEEEF;
     }
-
     size = OSRoundUp32B(size);
     memBlock* bestBlockPtr = NULL;
     S32 bestBlockIndex = -1;
@@ -222,17 +215,14 @@ S32 iARAMTmpInARAMTemp(U32 type, void* ptr)
             break;
         }
     }
-
     if (which == MAX_TEMP_TRANSFERS) {
         return FALSE;
     }
-
     memBlock* bp = activeTransfers[which].blockList;
     for (S32 i = 0; i < activeTransfers[which].numBlocks; i++, bp++) {
         if ((U32)ptr >= bp->base && (U32)ptr < bp->base + bp->size)
             return TRUE;
     }
-
     return FALSE;
 }
 
@@ -244,7 +234,6 @@ void iARAMTmpEnd(U32 type, bool doTRCCheck)
             break;
         }
     }
-
     if (which == MAX_TEMP_TRANSFERS) {
         xFAIL_MSG_L(395, "You are trying end an ARAMtmp for a type that isn't in ARAM...");
         return;
@@ -259,8 +248,8 @@ void iARAMTmpEnd(U32 type, bool doTRCCheck)
         DCInvalidateRange((void*)bp->base, bp->size);
 
         U32 owner = (U32)bp;
-        ARQPostRequest(&bp->xfer, owner, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, (U32)bp->aram, bp->base, bp->size,
-                       transferDoneCB);
+        ARQPostRequest(&bp->xfer, owner, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, (U32)bp->aram,
+                       bp->base, bp->size, transferDoneCB);
 
         total += bp->size;
 
