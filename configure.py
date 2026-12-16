@@ -1134,7 +1134,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCombatEffects.cpp", sym="on" if GAME == "RAT" else None),
             GameObject(Matching, "Engine/Game/zCombatSystem.cpp", sym="on"),
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCombo.cpp", sym="on"),
-            GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zCommonPlayer.cpp"),
+            GameObject(Matching, "Engine/Game/zCommonPlayer.cpp"),
             GameObject(Matching, "Engine/Game/zCommonPlayerActions.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zConditional.cpp"),
             GameObject(Matching, "Engine/Game/zConfiguration.cpp"),

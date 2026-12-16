@@ -60,7 +60,11 @@ inline void xBaseValidate(xBase* xb)
     xb->baseFlags |= k_XBASE_IS_VALID;
 }
 
+#if INCREDIBLES
+inline bool xBaseIsEntity(xBase* xb)
+#else
 inline bool xBaseIsEntity(const xBase* xb)
+#endif
 {
     xASSERT_L(130, xb != NULL);
     return xb->baseFlags & k_XBASE_IS_ENTITY;

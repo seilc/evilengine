@@ -164,7 +164,11 @@ public:
 
     void Project(xVec3& proj, const xVec3& pt, F32 dist_above) const
     {
+#if INCREDIBLES
+        xVec3AddScaled(proj, pt, norm, -dist_above);
+#else
         proj.AddScale(pt, norm, -dist_above);
+#endif
     }
 
     bool RayHitsPlane(xRay3& ray, F32 distanceToCheck) const
@@ -454,6 +458,17 @@ inline void xMat3x3LookVec(const xVec3& at, xVec3& right, xVec3& up)
 
     up.cross(at, right);
 }
+
+#if IN_JUL19
+inline void xMat3x3RotateVec(xVec3& o, const xVec3& dir, const xVec3& v)
+{
+    o.x = dir.x * v.z;
+    o.z = dir.z * v.z;
+    o.x += dir.z * v.x;
+    o.z -= dir.x * v.z; // BUG: v.x intended
+    o.y = v.y;
+}
+#endif
 
 inline F32 xMat3x3LookAt(xMat3x3* m, const xVec3* from, const xVec3* to)
 {
