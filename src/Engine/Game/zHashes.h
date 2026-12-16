@@ -250,6 +250,8 @@
 #define HASH_MRI_PLYR                           0x11ED2FA4 // xStrHash("MRI_PLYR")
 #endif
 #define HASH_MrIIdentifier                      0x80416B91 // xStrHash("MrIIdentifier")
+#define HASH_MUSIC_Menu_ARAM_WAV                0x2B3E6EE1 // xStrHash("MUSIC_Menu_ARAM.WAV")
+#define HASH_MUSIC_Menu_WAV                     0x2E9491F3 // xStrHash("MUSIC_Menu.WAV")
 #define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_NORMAL                             0x181B66F3 // xStrHash("NORMAL")
 #define HASH_NPC                                0x001495F1 // xStrHash("NPC")
