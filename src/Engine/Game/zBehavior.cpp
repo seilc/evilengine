@@ -1235,7 +1235,7 @@ void zBehaviorManager::PushTransient(behavior* pushTransient, zTransientNodeData
 }
 
 #if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("data");
+DECOMP_FORCEACTIVE("data")
 #endif
 
 void zBehaviorManager::PopTransient()

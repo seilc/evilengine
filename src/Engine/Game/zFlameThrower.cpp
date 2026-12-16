@@ -319,7 +319,7 @@ void zFlameThrower::operator delete(void* mem)
 }
 
 #if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("xVec3.h", "len2 > 0.f");
+DECOMP_FORCEACTIVE("xVec3.h", "len2 > 0.f")
 #endif
 
 zFlameThrower::~zFlameThrower()
@@ -416,7 +416,7 @@ DECOMP_FORCEACTIVE(
     "Particle_a_extend",
     "Particle_b_fadetime",
     "Particle_b_alpha"
-);
+)
 
 void zFlameThrower::RemoveTweaks(U32 number)
 {
@@ -743,7 +743,7 @@ inline zFlameThrowerMgr* zFlameThrowerMgr::Get()
 DECOMP_FORCEACTIVE(
     "flameThrowerMgr == NULL",
     "Attempted to create the flame thrower manager when it has already been created"
-);
+)
 #endif
 
 void zFlameThrowerMgr::Remove()
@@ -773,7 +773,7 @@ DECOMP_FORCEACTIVE(
     "Out of memory for flamethrower",
     "freeList != NULL",
     "Too many flame throwers active at the same time"
-);
+)
 #endif
 
 void zFlameThrowerMgr::FreeMem(zFlameThrower* mem)

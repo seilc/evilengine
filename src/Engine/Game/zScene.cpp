@@ -3773,7 +3773,7 @@ void zSceneUpdate(F32 elapsedSec)
 static void zShadowReceivers(); // UNUSED
 
 #if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("env", "shadow flags:  %s %s\n");
+DECOMP_FORCEACTIVE("env", "shadow flags:  %s %s\n")
 #endif
 
 #if DEBUG || RELEASE
@@ -4618,7 +4618,7 @@ U32 zSceneGetLevelIndex()
 }
 
 #if DEBUG || RELEASE
-DECOMP_FORCEACTIVE("r");
+DECOMP_FORCEACTIVE("r")
 #endif
 
 U32 zSceneCalcProgress()
