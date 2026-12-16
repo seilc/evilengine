@@ -250,12 +250,16 @@ private:
             inode& n = *(inode*)it;
             inode& next = *(inode*)(it + stride);
             if (t < n.t) {
+#if !IN_JUL19
                 if (active_node == 0) break;
+#endif
                 it -= stride;
                 active_node--;
             }
             else if (t > next.t) {
+#if !IN_JUL19
                 if (active_node >= max_active_node) break;
+#endif
                 it += stride;
                 active_node++;
             } else {
