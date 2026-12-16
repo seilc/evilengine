@@ -279,35 +279,40 @@ S32 zEconomics::GetLevelCompletionBonus()
     return missionCompleteBonus[level];
 }
 
-#if RAT
 void zEconomics::GiveLevelCompletionBonus()
 {
+#if RAT
     return;
+#endif
 
     S32 level = GetLevelNumber();
     S32 expBonus = missionCompleteBonus[level];
+    S32 expBonusToGive;
+#if RAT
     xASSERT(CURPLAYERS.size() == 1);
-    S32 expBonusToGive = expBonus;
     S32 currentExp = ((zCommonPlayer*)CURPLAYERS[0])->GetExperiencePoints();
+#else
+    S32 currentExp = ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetExperiencePoints();
+#endif
     if (currentExp + expBonus > lastUpgradeValue) {
         expBonusToGive = lastUpgradeValue - currentExp;
+    } else {
+        expBonusToGive = expBonus;
     }
+#if RAT
     ((zCommonPlayer*)CURPLAYERS[0])->GiveExperiencePoints(expBonusToGive);
-}
 #else
-void zEconomics::GiveLevelCompletionBonus()
-{
-    S32 level = GetLevelNumber();
-    S32 expBonus = missionCompleteBonus[level];
-    S32 currentExp = ((zCommonPlayer*)CURPLAYERS.GetMrI())->GetExperiencePoints();
-    ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveExperiencePoints(
-        currentExp + expBonus > lastUpgradeValue ? lastUpgradeValue - currentExp : expBonus);
+    ((zCommonPlayer*)CURPLAYERS.GetMrI())->GiveExperiencePoints(expBonusToGive);
 
     currentExp = ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GetExperiencePoints();
-    ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveExperiencePoints(
-        currentExp + expBonus > lastUpgradeValue ? lastUpgradeValue - currentExp : expBonus);
-}
+    if (currentExp + expBonus > lastUpgradeValue) {
+        expBonusToGive = lastUpgradeValue - currentExp;
+    } else {
+        expBonusToGive = expBonus;
+    }
+    ((zCommonPlayer*)CURPLAYERS.GetFrozone())->GiveExperiencePoints(expBonusToGive);
 #endif
+}
 
 void zEconomics::GiveComboPoints(S32 enemyKilledCombo, zPlayer* player, xVec3)
 {
