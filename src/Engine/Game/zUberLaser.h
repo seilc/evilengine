@@ -43,7 +43,11 @@ enum uber_state
     FADE
 };
 
+#if RAT || ROTU
 class uber_laser : public zLightweight<uber_laser, MAX_UBER_LASERS>
+#else
+class uber_laser : public lightweight<uber_laser, MAX_UBER_LASERS>
+#endif
 {
 public:
     struct config
@@ -146,24 +150,43 @@ public:
 #if DEBUG || RELEASE
     static void add_tweaks(config* cfg, const char* prefix);
 #endif
+#if RAT || ROTU
     static void Setup();
+#else
+    static void setup();
+#endif
     uber_laser();
-    void orient(const xVec3& start_pos, const xVec3& end_pos); // UNUSED
+    void orient(const xVec3& start_pos, const xVec3& end_pos);
     uber_laser(xEnt* owner, const xVec3& start, const xVec3& end, F32, xTWEAKABLE config* cfg);
     void start_ring();
     void stop_ring();
     void update_ring(F32 dt);
+#if RAT || ROTU
     void Update(F32 dt);
     void Destroy();
+#else
+    void update(F32 dt);
+    void destroy();
+#endif
     uber_laser& operator=(const uber_laser& ulaser);
+#if RAT || ROTU
     void Render() const;
     static void PostRenderStart();
     void PostRender2d() const;
     static void PostRenderEnd();
+#else
+    void render() const;
+    static void post_render_start();
+    void post_render_2d() const;
+    static void post_render_end();
+#endif
 
     void stop_firing() { xSndMgrStop(shoot_sound); state = FADE; time = 0.0f; }
     static bool state_change(F32 time) { return time < 0.0f; }
 
+#if !RAT && !ROTU
+    F32 get_time() { return time; }
+#endif
     uber_state get_state() { return state; }
 };
 
