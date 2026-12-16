@@ -60,8 +60,10 @@ struct zFlameEmitter : public xBase
     void create_flames(S32 flags);
     void destroy_flames();
     void dump_flames();
+#if RAT || ROTU
     void start_flames_sound();
     void end_flames_sound();
+#endif
     static void cb_dispatch(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32);
 #if DEBUG || RELEASE
     void debug_init();
