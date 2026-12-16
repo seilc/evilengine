@@ -784,7 +784,7 @@ config.libs = [
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iTRC.cpp"),
             GameObject(MatchingFor("RAT", "ROTU"), "Engine/Core/gc/iWater.cpp", sym="on"),
             GameObject(Matching, "Engine/Core/gc/screenshot.c", sym="off"),
-            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/water/fxembm.c", sym="on"),
+            GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/fxembm.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP"), "Engine/Core/gc/water/fxmain.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES"), "Engine/Core/gc/water/texcache.c", sym="on"),
             GameObject(MatchingFor("RAT", "ROTU", "INCREDIBLES/US", "INCREDIBLES/FR", "INCREDIBLES/EU", "INCREDIBLES/DE", "INCREDIBLES/JP", "INCREDIBLES/JUL19"), "Engine/Core/gc/water/texconv.c", sym="on"),
