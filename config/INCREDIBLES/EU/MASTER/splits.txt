@@ -474,7 +474,7 @@ in/Core/x/xSndMgr.cpp:
 	.text       start:0x80064F28 end:0x80067B50
 	.rodata     start:0x802D2618 end:0x802D2620
 	.data       start:0x80301AD8 end:0x80301B20
-	.bss        start:0x8034C3A0 end:0x8034F730
+	.bss        start:0x8034C3A0 end:0x8034F730 align:16
 	.sbss       start:0x803CF128 end:0x803CF170
 	.sdata2     start:0x803D2978 end:0x803D29D8
 
