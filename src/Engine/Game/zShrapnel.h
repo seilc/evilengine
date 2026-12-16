@@ -1,15 +1,17 @@
 #ifndef ZSHRAPNEL_H
 #define ZSHRAPNEL_H
 
-#include "xSpacePartitionTree.h"
 #include "zShrapnelAsset.h"
 #include "xCollide.h"
 #include "xDecal.h"
 #include "xEntDrive.h"
 #include "xParEmitter.h"
 #include "zExplosion.h"
-#include "zFire.h"
 #include "zSmoke.h"
+#if RAT || ROTU
+#include "xSpacePartitionTree.h"
+#include "zFire.h"
+#endif
 
 struct xLight;
 struct zScene;
