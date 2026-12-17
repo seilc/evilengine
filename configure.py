@@ -962,6 +962,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCPlayers.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCSenses.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCSmoke.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zNPCStreamer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCWaterhose.cpp"),
             GameObject(Matching, "Engine/Game/in/zshell.cpp"),
             GameObject(Matching, "Engine/Game/in/zVioletPlayer.cpp"),
