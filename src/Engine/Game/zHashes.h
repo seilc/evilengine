@@ -552,6 +552,7 @@
 #define HASH_RAT_T_STANDUP01                    0xA3E05C3D // xStrHash("RAT_T_STANDUP01")
 #define HASH_RIGHT                              0xA93F43D0 // xStrHash("RIGHT")
 #define HASH_RIPPLES_SURF                       0x7860786A // xStrHash("RIPPLES_SURF")
+#define HASH_rlii0006                           0xA43B805C // xStrHash("rlii0006")
 #define HASH_roadsign_speed35_hs010             0xCE347A08 // xStrHash("roadsign_speed35_hs010")
 #define HASH_roadsign_speed35_hs011             0xCE347A09 // xStrHash("roadsign_speed35_hs011")
 #define HASH_roadsign_speed35_hs08              0x7CB0474F // xStrHash("roadsign_speed35_hs08")
