@@ -100,10 +100,11 @@ UNOFFICIAL_ROTU = {
 UNOFFICIAL_INCREDIBLES = {
     # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
     "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
-    # Incredibles RELEASE: every library object from Rat R, as RotU's, except four units.
+    # Incredibles RELEASE: every library object from Rat R, as RotU's, except five units.
     # Rat R has FMOD 3.74 too, and the Apr 2004 Dolphin SDK, whose OSAlloc.c has the heap checks R calls.
     # RotU's two exceptions hold here. RenderWare's nbtGen.c and baclump.c are Incredibles' own objects.
     # Rat R's copies lack CalcNBT and RpAtomicStreamRead/Write, and the RenderWare build is the same.
+    # OSFatal.c is the Sep 2004 builds' own, since their iSystem.cpp calls OSFatal and Rat R doesn't link it.
     # xDraw.cpp joins the link, since Rat MASTER links it and Incredibles' MASTER only has its inline stubs.
     "RELEASE": (
         "RAT/PROTO/RELEASE",
@@ -114,14 +115,36 @@ UNOFFICIAL_INCREDIBLES = {
             "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c",
             "rwsdk/plugin/matfx/gcn/nbtGen.c",
             "rwsdk/world/baclump.c",
+            "dolphin/src/os/OSFatal.c",
         ),
         True,
         ["Engine/Core/x/xDraw.cpp"],
     ),
 }
+# The Jul 19 prototype links older libraries than the other versions.
+# Its MASTERDEBUG keeps its own s_rint.c, which Rat MD doesn't link.
+# Its RELEASE keeps its own FMOD, an older build than Rat's, with the DTK, rint, and __cvt_ull_flt it calls.
+# It keeps its own RenderWare matfx and skin plugins too, from the same RenderWare build as Rat's.
+# Rat R's copies lack RpMatFXGetGameCubePipeline, which only July's iModel.cpp calls.
+UNOFFICIAL_INCREDIBLES_JUL19 = {
+    "MASTERDEBUG": (
+        UNOFFICIAL_INCREDIBLES["MASTERDEBUG"][0],
+        lambda name: UNOFFICIAL_INCREDIBLES["MASTERDEBUG"][1](name) and not name.endswith("/s_rint.c"),
+        False,
+    ),
+    "RELEASE": (
+        UNOFFICIAL_INCREDIBLES["RELEASE"][0],
+        lambda name: UNOFFICIAL_INCREDIBLES["RELEASE"][1](name)
+        and not name.startswith(("fmod/", "rwsdk/plugin/matfx/", "rwsdk/plugin/skin2/"))
+        and not name.endswith(("/dtk.c", "/s_rint.c", "/runtime.c")),
+        True,
+        UNOFFICIAL_INCREDIBLES["RELEASE"][3],
+    ),
+}
 UNOFFICIAL = {
     **{f"ROTU/{v}/{c}": build for v in VERSIONS["ROTU"] for c, build in UNOFFICIAL_ROTU.items()},
-    **{f"INCREDIBLES/{v}/{c}": build for v in ["US"] for c, build in UNOFFICIAL_INCREDIBLES.items()},
+    **{f"INCREDIBLES/{v}/{c}": build for v in VERSIONS["INCREDIBLES"] for c, build in UNOFFICIAL_INCREDIBLES.items()},
+    **{f"INCREDIBLES/JUL19/{c}": build for c, build in UNOFFICIAL_INCREDIBLES_JUL19.items()},
 }
 
 ALL_VERSIONS = sorted({v for versions in VERSIONS.values() for v in versions})
