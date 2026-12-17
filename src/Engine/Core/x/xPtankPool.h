@@ -271,6 +271,12 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
 
 struct ptank_pool__pos_color_size_rot : ptank_pool
 {
+#if IN_JUL19
+    static ptank_group_type GetType() { return PGT_POS_COLOR_SIZE_ROT; }
+#else
+    enum { GROUP_TYPE = PGT_POS_COLOR_SIZE_ROT }; // GUESSED NAME
+#endif
+
     xVec3* pos;
     xColor* color;
     xVec2* size;

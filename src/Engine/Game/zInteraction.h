@@ -2,12 +2,10 @@
 #define ZINTERACTION_H
 
 #include "xBase.h"
+#include "xCollide.h"
 #include "xMath3.h"
 #include "zInteractionAsset.h"
 #include "zOtherAsset.h"
-#if !ROTU
-#include "xCollide.h"
-#endif
 #if ROTU
 #include "zFrozoneIce.h"
 #endif
@@ -426,12 +424,52 @@ void zInteraction_AddTweaks();
 void zLaunch_SceneInit(zScene* zsc);
 void zLaunch_SceneReset(zScene* zsc);
 #if INCREDIBLES
+S32 zTurn_IntFloor(F32 x);
 void zInteraction_Ready(zInteraction* action);
-void zLaunch_Init(xBase& data, xDynAsset& asset, size_t asset_size);
-void zLaunch_GotoLiftState(zLaunch* launch);
-xAnimTable* zLaunch_CreateAnimTable();
-void zLift_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+
+void zTurn_SceneInit(zScene* zsc);
+void zTurn_SceneReset(zScene* zsc);
 void zTurn_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zTurn_Init(zTurn* turn, zTurnAsset* asset);
+void zTurn_Reset(zTurn* turn);
+void zTurn_SetPointer(zTurn* turn);
+void zTurn_Start(zTurn* turn);
+void zTurn_Stop(zTurn* turn);
+void zTurn_Ready(zTurn* turn);
+void zTurn_EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                   U32 toParamWidgetID);
+void zTurn_UpdateOrientation(zTurn* turn, F32 deltaYaw);
+F32 zTurn_GetTurnDirection();
+bool zTurn_Update(zTurn* turn, F32 dt);
+
+void zLaunch_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zLaunch_Init(zLaunch* launch, zLaunchAsset* asset);
+void zLaunch_Reset(zLaunch* launch);
+bool zLaunch_Update(zLaunch* launch, F32 dt);
+void zLaunch_Render(zLaunch* launch);
+void zLaunch_EarlyQuit(zLaunch* launch);
+void zLaunch_GotoLiftState(zLaunch* launch);
+void zLaunch_EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                     U32 toParamWidgetID);
+xAnimTable* zLaunch_CreateAnimTable();
+
+void zLift_SceneInit(zScene* zsc);
+void zLift_SceneReset(zScene* zsc);
+void zLift_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zLift_Init(zLift* lift, zLiftAsset* asset);
+void zLift_ResetLift(zLift* lift);
+void zLift_ResetTilt(zLift* lift);
+void zLift_Reset(zLift* lift);
+void zLift_Start(zLift* lift);
+void zLift_Stop(zLift* lift);
+void zLift_Ready(zLift* lift);
+bool zLift_Update(zLift* lift, F32 dt);
+void zLift_Render(zLift* lift);
+void zLift_MoveLift(zLift* lift);
+void zLift_CalcTilt(zLift* lift);
+void zLift_MoveTilt(zLift* lift);
+void zLift_EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                   U32 toParamWidgetID);
 #endif
 #else
 void zInteraction_PostUpdate(F32 dt);
