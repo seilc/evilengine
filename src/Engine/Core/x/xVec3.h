@@ -72,6 +72,7 @@ struct xVec3
     }
 
     xVec3 get_abs() const { xVec3 temp = *this; return temp.set_abs(); }
+    F32 distance(const xVec3& c) const { return (c - *this).length(); }
 
     xVec3 normal() const
     {
