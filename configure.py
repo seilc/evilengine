@@ -974,6 +974,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCInvisAware.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCLobber.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCMelee.cpp"),
+            GameObject(Matching, "Engine/Game/in/zNPCMeleeBot.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCMeleeShielded.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCMgr.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCMine.cpp"),

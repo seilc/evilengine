@@ -62,6 +62,7 @@
 #define HASH_button_gc_x                        0x32B9073E // xStrHash("button_gc_x")
 #define HASH_button_gc_y                        0x32B9073F // xStrHash("button_gc_y")
 #define HASH_CA_T_CarryThrow01                  0xA941FA98 // xStrHash("CA_T_CarryThrow01")
+#define HASH_CA_T_Scan01                        0x68FB3C96 // xStrHash("CA_T_Scan01")
 #define HASH_card_edgeburnb_ld                  0xCA8A6CAC // xStrHash("card_edgeburnb_ld")
 #define HASH_Carrying_Carryable_Property_Generic_Use_Property                                     0x35F3B22A // xStrHash("Carrying:Carryable Property:Generic Use Property")
 #define HASH_Carrying_Carryable_Property_Use_Property_Attract                                     0x45F261C6 // xStrHash("Carrying:Carryable Property:Use Property Attract")
