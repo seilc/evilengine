@@ -949,6 +949,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zElastiGirlPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zInteraction.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zKaboomMinigame.cpp"),
             GameObject(Matching, "Engine/Game/in/zMrIncrediblePlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPC.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCArmor.cpp"),
