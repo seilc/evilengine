@@ -465,6 +465,7 @@
 #define HASH_Omni_bolt_impact                   0xFD57221E // xStrHash("Omni_bolt_impact")
 #define HASH_omni_crater_grab_a                 0x15B4D3D4 // xStrHash("omni_crater_grab_a")
 #define HASH_omni_crater_grab_b                 0x15B4D3D5 // xStrHash("omni_crater_grab_b")
+#define HASH_omni_eye                           0xE2A4298F // xStrHash("omni_eye")
 #define HASH_omni_shadow_big                    0x69DE1AD3 // xStrHash("omni_shadow_big")
 #define HASH_Omnidroid_Bolt_Impact              0xDEF6088C // xStrHash("Omnidroid Bolt Impact")
 #define HASH_palm_clump_new_ft                  0xEC78B2F6 // xStrHash("palm_clump_new_ft")
