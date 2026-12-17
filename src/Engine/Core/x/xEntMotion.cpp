@@ -643,19 +643,11 @@ static void xEntSplineMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame
     frame->mode |= k_XENT_SET_DPOS;
 
     if (spline_data->arrived == true) {
-#if RAT || ROTU
-        frame->setDpos().Sub(target_position, frame->mat.pos);
-#else
-        frame->setDpos() = target_position - frame->mat.pos;
-#endif
+        xVEC3SUB(frame->setDpos(), target_position, frame->mat.pos);
     } else {
         xVec3 new_position;
         xCam::spring_interp(new_position, spline_data->position_blend_v, frame->mat.pos, target_position, dt, 10.0f);
-#if RAT || ROTU
-        frame->setDpos().Sub(new_position, frame->mat.pos);
-#else
-        frame->setDpos() = new_position - frame->mat.pos;
-#endif
+        xVEC3SUB(frame->setDpos(), new_position, frame->mat.pos);
     }
 
     if (motion->asset->ent_motion_flags & k_XENTMOTION_ORIENT) {

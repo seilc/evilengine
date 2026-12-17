@@ -214,11 +214,7 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
             xVec3 world_loc, new_loc;
             xMat4x3ToWorld(&world_loc, &drv->tri.trioldmat, &drv->tri.loc);
             new_loc = xCollisTriHit(drv->tri, m);
-#if RAT || ROTU
-            drv->driven->frame->setDpos().Sub(new_loc, world_loc);
-#else
-            drv->driven->frame->setDpos() = new_loc - world_loc;
-#endif
+            xVEC3SUB(drv->driven->frame->setDpos(), new_loc, world_loc);
 
             if (drv->tri.index != drv->tri.coll->tri.index
                 || !xeq(drv->tri.r, drv->tri.coll->tri.r, 0.1f)

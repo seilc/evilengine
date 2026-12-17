@@ -507,13 +507,11 @@ void zWaterhose::UpdateParticles(F32 dt)
                 particle.vel.z *= 0.5f;
             }
 
-#if RAT || ROTU
-            particle.pos.AddScale(particle.vel, dt);
+            xVEC3ADDSCALETO(particle.pos, particle.vel, dt);
             particle.vel.y -= gravity * dt;
+#if RAT || ROTU
             particle.vel.AddScale(particle.vel, crossCardMesh.segmentLength * (-friction * dt) / speed);
 #else
-            particle.pos += particle.vel * dt;
-            particle.vel.y -= gravity * dt;
             particle.vel -= particle.vel * friction * dt * crossCardMesh.segmentLength / speed;
 #endif
 
@@ -600,11 +598,7 @@ void zWaterhose::UpdateParticles(F32 dt)
                     xMat3x3RMulVec(&particle.vel, &matEmitter, &particle.vel);
                     particle.vel *= speed * (1.0f + xurand() / 5.0f);
                 } else {
-#if RAT || ROTU
-                    particle.pos.Scale(particle.vel, start);
-#else
-                    particle.pos = particle.vel * start;
-#endif
+                    xVEC3SCALE(particle.pos, particle.vel, start);
 
                     particle.vel *= speed * (1.0f + xurand() / 5.0f);
 
@@ -738,11 +732,7 @@ void zWaterhose::CreateCardEdge(S32 l, F32 dirX, F32 dirY)
         xVec3Normalize(&dir, &dir);
     }
 
-#if RAT || ROTU
-    pos[0].Scale(dir, start);
-#else
-    pos[0] = dir * start;
-#endif
+    xVEC3SCALE(pos[0], dir, start);
 
     dir *= speed;
 
@@ -788,11 +778,7 @@ void zWaterhose::GetSecondEmitterPoint()
     dir.z = 1.0f / itan(DEG2RAD(spread));
     xVec3Normalize(&dir, &dir);
 
-#if RAT || ROTU
-    pos.Scale(dir, start);
-#else
-    pos = dir * start;
-#endif
+    xVEC3SCALE(pos, dir, start);
     dir *= speed;
 
     xMat4x3ToWorld(&pos, &mat, &pos);
@@ -881,11 +867,7 @@ void zWaterhose::UpdateCollision()
     bound.type = k_XBOUNDTYPE_OBB;
 
     for (S32 i = 0; i < 7; i++) {
-#if RAT || ROTU
-        waterhoseCollisionInfo.hitDir.Sub(crossCardMesh.line[0][i + 1], crossCardMesh.line[0][i]);
-#else
-        waterhoseCollisionInfo.hitDir = crossCardMesh.line[0][i + 1] - crossCardMesh.line[0][i];
-#endif
+        xVEC3SUB(waterhoseCollisionInfo.hitDir, crossCardMesh.line[0][i + 1], crossCardMesh.line[0][i]);
         xMat3x3LookVec3(mat, waterhoseCollisionInfo.hitDir);
         bound.mat = &mat;
         bound.mat->pos = crossCardMesh.line[0][i];

@@ -92,11 +92,7 @@ EnergyStream& EnergyStream::operator=(const EnergyStream& new_stream)
     time = new_stream.time;
     start = new_stream.start;
     end = new_stream.end;
-#if RAT || ROTU
-    direction.Sub(*end, *start);
-#else
-    direction = *end - *start;
-#endif
+    xVEC3SUB(direction, *end, *start);
     create_matrix();
     recalculate();
 #if !IN_JUL19
@@ -205,11 +201,7 @@ void EnergyStream::update(F32 dt)
 {
     control[0] = *start;
     control[4] = *end;
-#if RAT || ROTU
-    direction.Sub(*end, *start);
-#else
-    direction = *end - *start;
-#endif
+    xVEC3SUB(direction, *end, *start);
     length = direction.length();
     if (length > 0.0f) {
         direction /= length;
@@ -235,11 +227,7 @@ void EnergyStream::update(F32 dt)
 #endif
             xCam::spring_interp(velocity[i], velocity_v[i], velocity[i], target_velocity, dt, cfg->velocity_blend_k);
         }
-#if RAT || ROTU
-        control[i].AddScale(velocity[i], dt);
-#else
-        control[i] += velocity[i] * dt;
-#endif
+        xVEC3ADDSCALETO(control[i], velocity[i], dt);
     }
 
     update_ribbon(dt);
@@ -262,11 +250,7 @@ void EnergyStream::reset()
 
 void EnergyStream::recalculate()
 {
-#if RAT || ROTU
-    direction.Sub(*end, *start);
-#else
-    direction = *end - *start;
-#endif
+    xVEC3SUB(direction, *end, *start);
     length = direction.length();
     if (length > 0.0f) {
         direction /= length;

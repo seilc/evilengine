@@ -173,11 +173,7 @@ void zParticleFXCommon_EmitLavaDrip(F32& num_particles, const xVec3& pos, const 
 
     emit_state.radius_start = 0.15f;
     emit_state.radius_end = 0.2f;
-#if RAT || ROTU
-    emit_state.start.AddScale(pos, normal, 0.02f);
-#else
-    xVec3AddScaled(emit_state.start, pos, normal, 0.02f);
-#endif
+    xVEC3ADDSCALEDFN(emit_state.start, pos, normal, 0.02f);
     emit_state.life = lifetime;
     emit_state.life_rand = 0.0f;
     emit_state.vel = 0.4f;

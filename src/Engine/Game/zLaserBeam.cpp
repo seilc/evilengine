@@ -512,11 +512,7 @@ void zLaserBeam::activate(F32 time)
         } else {
             update_target(0.0f);
             motion[0].end = path.target_loc;
-#if RAT || ROTU
-            motion[0].heading.Sub(motion[0].end, motion[0].start);
-#else
-            motion[0].heading = motion[0].end - motion[0].start;
-#endif
+            xVEC3SUB(motion[0].heading, motion[0].end, motion[0].start);
             motion[0].heading.safe_normalize(xVec3::m_UnitAxisZ);
             path.loc = path.target_loc;
         }
@@ -587,11 +583,7 @@ void zLaserBeam::reload_asset()
 
     if (asset->segment_dist < 0.01f) asset->segment_dist = 0.01f;
 
-#if RAT || ROTU
-    origin.Add(attach_loc, asset->origin);
-#else
-    origin = attach_loc + asset->origin;
-#endif
+    xVEC3ADD(origin, attach_loc, asset->origin);
     attach_bone = -1;
     if (attach_ent && attach_ent->model) {
         if (flag.use_tag) {
@@ -780,11 +772,7 @@ void zLaserBeam::next_point(F32 ddist)
                         xSceneID2Name(xglobals->sceneCur, asset->attach_to));
         }
 
-#if RAT || ROTU
-        path.loc.AddScale(get_start_loc(), direction, asset->beam.max_dist);
-#else
-        path.loc = get_start_loc() + direction * asset->beam.max_dist;
-#endif
+        xVEC3ADDSCALE(path.loc, get_start_loc(), direction, asset->beam.max_dist);
         return;
     }
 
@@ -813,11 +801,7 @@ void zLaserBeam::next_point(F32 ddist)
     }
 
     if (!path.spline) {
-#if RAT || ROTU
-        path.loc.AddScale(*path.start_mp->pos, path.heading, path.dist);
-#else
-        path.loc = *path.start_mp->pos + path.heading * path.dist;
-#endif
+        xVEC3ADDSCALE(path.loc, *path.start_mp->pos, path.heading, path.dist);
         return;
     }
 
@@ -1158,11 +1142,7 @@ void zLaserBeam::store_motion(motion_data& m)
         m.dir.assign(0.0f, 1.0f, 0.0f);
     } else {
         m.end_dist = xsqrt(dist2);
-#if RAT || ROTU
-        m.dir.Scale(offset, 1.0f / m.end_dist);
-#else
-        m.dir = offset * (1.0f / m.end_dist);
-#endif
+        xVEC3SCALE(m.dir, offset, 1.0f / m.end_dist);
     }
     m.dist = m.end_dist;
 }

@@ -190,11 +190,7 @@ public:
             return true;
         }
 
-#if RAT || ROTU
-        position.AddScale(start, dir, time_elapsed * (B * xsqr(time_elapsed) + A));
-#else
-        xVec3AddScaled(position, start, dir, time_elapsed * (B * xsqr(time_elapsed) + A));
-#endif
+        xVEC3ADDSCALEDFN(position, start, dir, time_elapsed * (B * xsqr(time_elapsed) + A));
 
         update_radius(time_elapsed / lifetime);
 
@@ -247,11 +243,7 @@ public:
             return true;
         }
 
-#if RAT || ROTU
-        position.AddScale(start, velocity, time_elapsed);
-#else
-        xVec3AddScaled(position, start, velocity, time_elapsed);
-#endif
+        xVEC3ADDSCALEDFN(position, start, velocity, time_elapsed);
 
         update_radius(time_elapsed / lifetime);
 

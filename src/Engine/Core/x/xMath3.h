@@ -164,11 +164,7 @@ public:
 
     void Project(xVec3& proj, const xVec3& pt, F32 dist_above) const
     {
-#if INCREDIBLES
-        xVec3AddScaled(proj, pt, norm, -dist_above);
-#else
-        proj.AddScale(pt, norm, -dist_above);
-#endif
+        xVEC3ADDSCALEDFN(proj, pt, norm, -dist_above);
     }
 
     bool RayHitsPlane(xRay3& ray, F32 distanceToCheck) const

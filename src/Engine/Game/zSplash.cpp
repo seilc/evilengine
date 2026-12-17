@@ -1972,11 +1972,7 @@ void zEmitSwimRings(F32& emitted, const xVec3& pos, const xVec3& velocity, F32 d
             p->loc.x = last_position.x + 0.25f * xurand();
             p->loc.y = last_position.y;
             p->loc.z = last_position.z + 0.25f * xurand();
-#if RAT || ROTU
-            p->loc.AddScale(velocity, time_passed);
-#else
-            p->loc += velocity * time_passed;
-#endif
+            xVEC3ADDSCALETO(p->loc, velocity, time_passed);
             p->age = 0.0f;
             p->age_rate = MAX(1.0f, speed / 10.0f);
             p->size = 0.2f;

@@ -416,11 +416,7 @@ void zIncrediSlam::UpdateParticles(F32 dt)
             if (particle.life <= 0.0f) {
                 particle.active = 0;
             } else {
-#if RAT || ROTU
-                particle.pos.AddScale(particle.vel, dt);
-#else
-                particle.pos += particle.vel * dt;
-#endif
+                xVEC3ADDSCALETO(particle.pos, particle.vel, dt);
                 particle.vel.y -= cfg->gravity * dt;
                 particle.w += particle.deltaSize * dt;
                 particle.h += particle.deltaSize * dt;
@@ -523,28 +519,22 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
             xMat4x3 matB;
             xMat3x3RotY(&matB, 2.0f * (M_PI * xurand()));
             xMat3x3Mul(&mat, &mat, &matB);
+            xVEC3ADDSCALE(mat.pos, ray.origin, ray.dir, coll.dist);
+
+            xSurface* surface = player->GetFloorSurface();
+            ec.texture = decalDefault;
 #else
             F32 rot = 2.0f * (M_PI * xurand());
             F32 cr = icos(rot), cs = isin(rot);
             mat.right.assign(cr, 0.0f, cs);
             mat.up.assign(-cs, 0.0f, cr);
             mat.at.assign(0.0f, -1.0f, 0.0f);
-#endif
-#if RAT || ROTU
-            mat.pos.AddScale(ray.origin, ray.dir, coll.dist);
-#else
-            mat.pos = ray.origin + ray.dir * coll.dist;
-#endif
-#if !IN_JUL19
+            xVEC3ADDSCALE(mat.pos, ray.origin, ray.dir, coll.dist);
             mat.pos.y += upbias;
 
             ec.max_dist = cast_dist;
-#endif
 
             xSurface* surface = player->GetFloorSurface();
-#if IN_JUL19
-            ec.texture = decalDefault;
-#else
             ec.texture = cfg->decalDefault;
 #endif
             const zSurfaceProps* sp = (const zSurfaceProps*)surface->moprops;
@@ -652,11 +642,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
 
             for (S32 i = 0; i < INCREDISLAM_WAVE_LAYERS; i++) {
                 for (S32 j = 0; j < INCREDISLAM_LAYER_POINTS; j++) {
-#if RAT || ROTU
-                    wave[w].layer[i].point[j].pos.AddScale(wave[w].layer[i].point[j].vel, dt);
-#else
-                    wave[w].layer[i].point[j].pos += wave[w].layer[i].point[j].vel * dt;
-#endif
+                    xVEC3ADDSCALETO(wave[w].layer[i].point[j].pos, wave[w].layer[i].point[j].vel, dt);
                 }
             }
 

@@ -121,11 +121,7 @@ void fire_trail::emit(const xVec3& position, const xVec3& normal, F32& emit_rema
             p->life = xurand() * (cfg->max_life - cfg->min_life) + cfg->min_life - dt;
             p->size = xurand() * (cfg->max_size - cfg->min_size) + cfg->min_size;
             p->size += cfg->size_delta * dt / 2.0f;
-#if RAT || ROTU
-            p->vel.Scale(normal, cfg->start_speed);
-#else
-            p->vel = normal * cfg->start_speed;
-#endif
+            xVEC3SCALE(p->vel, normal, cfg->start_speed);
             p->rot = M_PI * (xurand() - 0.5f);
             p->rot_delta = xurand() * (cfg->max_rot - cfg->min_rot) + cfg->min_rot;
             p->size_delta = cfg->size_delta;
@@ -157,15 +153,9 @@ void fire_trail::emit(const xVec3& position, const xVec3& normal, F32& emit_rema
 #endif
             }
 
-#if RAT || ROTU
-            p->pos.AddScale(position, velocity, time_passed);
+            xVEC3ADDSCALEDFN(p->pos, position, velocity, time_passed);
             p->cfg = cfg;
-            p->pos.AddScale(p->pos, p->vel, dt);
-#else
-            xVec3AddScaled(p->pos, position, velocity, time_passed);
-            p->cfg = cfg;
-            xVec3AddScaled(p->pos, p->pos, p->vel, dt);
-#endif
+            xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, dt);
 
             xASSERT_L(144, cfg->emit_rate);
             dt -= 1.0f / cfg->emit_rate;
@@ -209,11 +199,7 @@ S32 fire_trail::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
 #endif
         }
 
-#if RAT || ROTU
-        p->pos.AddScale(p->vel, dt);
-#else
-        p->pos += p->vel * dt;
-#endif
+        xVEC3ADDSCALETO(p->pos, p->vel, dt);
 
         p->rot += p->rot_delta * dt;
         p->rot = xDangleClamp(p->rot);

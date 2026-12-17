@@ -480,11 +480,7 @@ namespace
         coll.flags = k_HIT_CALC_TOHIT;
         xBoundHitsBound(&bound1, &bound2, &coll);
         if (coll.flags & k_HIT_IT) {
-#if RAT || ROTU
-            hitPos.Add(coll.tohit, *xBoundCenter(&bound1));
-#else
-            hitPos = coll.tohit + *xBoundCenter(&bound1);
-#endif
+            xVEC3ADD(hitPos, coll.tohit, *xBoundCenter(&bound1));
             return true;
         }
         return false;

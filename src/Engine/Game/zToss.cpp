@@ -41,11 +41,7 @@ toss::toss(xEnt* ent, pointer_asset* dest_pointer, F32 arc_height, F32 speed, F3
       speed(speed), toss_event_sender(toss_event_sender)
 #endif
 {
-#if RAT || ROTU
-    toDest.Sub(dest_pointer->loc, *xEntGetPos(ent));
-#else
-    toDest = dest_pointer->loc - *xEntGetPos(ent);
-#endif
+    xVEC3SUB(toDest, dest_pointer->loc, *xEntGetPos(ent));
     xVec2 toDest2d = { toDest.x, toDest.z };
     dist = totalDist = toDest2d.length();
 

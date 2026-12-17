@@ -1328,15 +1328,9 @@ void xCollideCalcTri(xCollis::tri_data& tri, const xModelInstance& model, const 
         v[i] = verts[t.vertIndex[i]];
 
     xVec3 e[3];
-#if RAT || ROTU
-    e[0].Sub(v[1], v[0]);
-    e[1].Sub(v[2], v[1]);
-    e[2].Sub(v[0], v[2]);
-#else
-    e[0] = v[1] - v[0];
-    e[1] = v[2] - v[1];
-    e[2] = v[0] - v[2];
-#endif
+    xVEC3SUB(e[0], v[1], v[0]);
+    xVEC3SUB(e[1], v[2], v[1]);
+    xVEC3SUB(e[2], v[0], v[2]);
     struct
     {
         xVec3 norm;
@@ -1363,16 +1357,13 @@ void xCollideCalcTri(xCollis::tri_data& tri, const xModelInstance& model, const 
     }
 
     xVec3 b, A, B, C, AxB, CxB;
+    xVEC3SUB(A, p, v[0]);
+    xVEC3SUB(B, v[2], v[1]);
+    xVEC3SUB(C, v[1], v[0]);
 #if RAT || ROTU
-    A.Sub(p, v[0]);
-    B.Sub(v[2], v[1]);
-    C.Sub(v[1], v[0]);
     AxB.cross(A, B);
     CxB.cross(C, B);
 #else
-    A = p - v[0];
-    B = v[2] - v[1];
-    C = v[1] - v[0];
     AxB = A.cross(B);
     CxB = C.cross(B);
 #endif
@@ -1380,11 +1371,7 @@ void xCollideCalcTri(xCollis::tri_data& tri, const xModelInstance& model, const 
     if (xfeq0(len2)) {
         b = v[1];
     } else {
-#if RAT || ROTU
-        b.AddScale(v[0], A, CxB.dot(AxB) / len2);
-#else
-        b = v[0] + A * (CxB.dot(AxB) / len2);
-#endif
+        xVEC3ADDSCALE(b, v[0], A, CxB.dot(AxB) / len2);
     }
 
     {
@@ -1727,11 +1714,7 @@ U32 xSphereHitsVCylinder(const xSphere* sph, const xCylinder* cyl, xCollis* coll
 #endif
 
     if ((coll->flags & k_HIT_CALC_NORM) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & k_HIT_CALC_DEPEN)) {
-#if RAT || ROTU
-        coll->norm.Sub(sph->center, cyl->center);
-#else
-        coll->norm = sph->center - cyl->center;
-#endif
+        xVEC3SUB(coll->norm, sph->center, cyl->center);
         coll->norm.y = 0.0f;
         coll->norm.safe_normalize(xVec3::m_Null);
     }
@@ -1742,11 +1725,7 @@ U32 xSphereHitsVCylinder(const xSphere* sph, const xCylinder* cyl, xCollis* coll
     }
 
     if (coll->flags & k_HIT_CALC_TOHIT) {
-#if RAT || ROTU
-        coll->tohit.Scale(coll->norm, -(sr - coll->dist));
-#else
-        coll->tohit = coll->norm * -(sr - coll->dist);
-#endif
+        xVEC3SCALE(coll->tohit, coll->norm, -(sr - coll->dist));
         if (ydist < -cyl->h) {
             coll->tohit.y = -cyl->h;
         } else if (ydist > cyl->h) {
@@ -1755,11 +1734,7 @@ U32 xSphereHitsVCylinder(const xSphere* sph, const xCylinder* cyl, xCollis* coll
     }
 
     if (coll->flags & k_HIT_CALC_DEPEN) {
-#if RAT || ROTU
-        coll->depen.Scale(coll->norm, -coll->dist);
-#else
-        coll->depen = coll->norm * -coll->dist;
-#endif
+        xVEC3SCALE(coll->depen, coll->norm, -coll->dist);
     }
     xASSERT_FMT_L(2581, !(coll->flags & k_HIT_CALC_HDNG), "I have no idea what heading is supposed to represent, so I didn't calculate it");
     coll->flags |= k_HIT_IT;
@@ -1780,11 +1755,7 @@ U32 xCylinderHitsSphere(const xCylinder* cyl, const xSphere* sph, xCollis* coll)
     if (xzdist2 > xsqr(max_xzdist)) return FALSE;
 
     if ((coll->flags & k_HIT_CALC_NORM) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & k_HIT_CALC_DEPEN)) {
-#if RAT || ROTU
-        coll->norm.Sub(cyl->center, sph->center);
-#else
-        coll->norm = cyl->center - sph->center;
-#endif
+        xVEC3SUB(coll->norm, cyl->center, sph->center);
         coll->norm.y = 0.0f;
         coll->norm.safe_normalize(xVec3::m_Null);
     }
@@ -1795,11 +1766,7 @@ U32 xCylinderHitsSphere(const xCylinder* cyl, const xSphere* sph, xCollis* coll)
     }
 
     if (coll->flags & k_HIT_CALC_TOHIT) {
-#if RAT || ROTU
-        coll->tohit.Scale(coll->norm, -(cyl->r - coll->dist));
-#else
-        coll->tohit = coll->norm * -(cyl->r - coll->dist);
-#endif
+        xVEC3SCALE(coll->tohit, coll->norm, -(cyl->r - coll->dist));
         if (ydist < -cyl->h) {
             coll->tohit.y = -cyl->h;
         }
@@ -1809,11 +1776,7 @@ U32 xCylinderHitsSphere(const xCylinder* cyl, const xSphere* sph, xCollis* coll)
     }
 
     if (coll->flags & k_HIT_CALC_DEPEN) {
-#if RAT || ROTU
-        coll->depen.Scale(coll->norm, -coll->dist);
-#else
-        coll->depen = coll->norm * -coll->dist;
-#endif
+        xVEC3SCALE(coll->depen, coll->norm, -coll->dist);
     }
     xASSERT_FMT_L(2634, !(coll->flags & k_HIT_CALC_HDNG), "I have no idea what heading is supposed to represent, so I didn't calculate it");
     coll->flags |= k_HIT_IT;

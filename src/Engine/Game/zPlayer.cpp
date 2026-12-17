@@ -4402,11 +4402,7 @@ void zPlayer::SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const
     xFIX_NAN_VEC3_L(3888, valid_dpos);
     xFIX_NAN_VEC3_L(3889, current_dir);
     xFIX_NAN_ELEM_L(3890, current_dist);
-#if RAT || ROTU
-    dpos.AddScale(valid_dpos, current_dir, current_dist);
-#else
-    xVec3AddScaled(dpos, valid_dpos, current_dir, current_dist);
-#endif
+    xVEC3ADDSCALEDFN(dpos, valid_dpos, current_dir, current_dist);
     xFIX_NAN_VEC3_L(3892, dpos);
 }
 

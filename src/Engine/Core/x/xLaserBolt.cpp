@@ -151,11 +151,7 @@ void xLaserBoltEmitter::update(F32 dt)
         }
 #endif
 
-#if RAT || ROTU
-        b.loc.AddScale(b.origin, b.dir, b.dist >= b.hit_dist ? b.hit_dist : b.dist);
-#else
-        b.loc = b.origin + b.dir * (b.dist >= b.hit_dist ? b.hit_dist : b.dist);
-#endif
+        xVEC3ADDSCALE(b.loc, b.origin, b.dir, b.dist >= b.hit_dist ? b.hit_dist : b.dist);
 
         if (b.dist >= cfg.kill_dist) {
 #if !IN_JUL19
@@ -798,11 +794,7 @@ void xLaserBoltEmitter::emit_decal(effect_data& effect, bolt& b, F32, F32 to_dis
         break;
     }
 
-#if RAT || ROTU
-    mat.pos.AddScale(b.origin, b.dir, to_dist);
-#else
-    mat.pos = b.origin + b.dir * to_dist;
-#endif
+    xVEC3ADDSCALE(mat.pos, b.origin, b.dir, to_dist);
     effect.data.decal->emit(mat, -1);
 }
 

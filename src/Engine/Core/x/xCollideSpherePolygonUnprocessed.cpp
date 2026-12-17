@@ -218,12 +218,10 @@ bool xSweptSphereToTriangleDoubleSidedUnprocessed(const xSweptSphere& sphere, co
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
-#if RAT || ROTU
-        at_plane_sphere.start.AddScale(sphere.start, sphere.dir, to_plane_move_dist);
-#elif IN_JUL19
+#if IN_JUL19
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
 #else
-        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+        xVEC3ADDSCALEDFN(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
 #endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
 #if IN_JUL19
@@ -258,12 +256,10 @@ bool xSweptSphereToTriangleDoubleSidedUnprocessed(const xSweptSphere& sphere, co
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
-#if RAT || ROTU
-        at_plane_sphere.start.AddScale(sphere.start, sphere.dir, to_plane_move_dist);
-#elif IN_JUL19
+#if IN_JUL19
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
 #else
-        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+        xVEC3ADDSCALEDFN(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
 #endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
 #if IN_JUL19
@@ -313,12 +309,10 @@ bool xSweptSphereToTriangleUnprocessed(const xSweptSphere& sphere, const xVec3& 
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
-#if RAT || ROTU
-        at_plane_sphere.start.AddScale(sphere.start, sphere.dir, to_plane_move_dist);
-#elif IN_JUL19
+#if IN_JUL19
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
 #else
-        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+        xVEC3ADDSCALEDFN(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
 #endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
 #if IN_JUL19

@@ -883,21 +883,15 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         if (runningAttack->velocityAway > EPSILON || runningAttack->velocityAway < -EPSILON ||
             runningAttack->velocityUp > EPSILON || runningAttack->velocityUp < -EPSILON) {
             xASSERT_FMT_L(849, runningAttack, "Sending an object hit with no running attack");
-#if RAT || ROTU
-            dir.Sub(*xEntGetCenter(target), *xEntGetCenter(attacker));
-#elif IN_JUL19
+#if IN_JUL19
             dir = *xEntGetPos(target) - *xEntGetPos(attacker);
 #else
-            dir = *xEntGetCenter(target) - *xEntGetCenter(attacker);
+            xVEC3SUB(dir, *xEntGetCenter(target), *xEntGetCenter(attacker));
 #endif
             dir.y = 0.0f;
             dir.safe_normalize(xVec3::m_Null);
             dir *= runningAttack->velocityAway;
-#if RAT || ROTU
-            dir.AddScale(xVec3::m_UnitAxisY, runningAttack->velocityUp);
-#else
-            dir += xVec3::m_UnitAxisY * runningAttack->velocityUp;
-#endif
+            xVEC3ADDSCALETO(dir, xVec3::m_UnitAxisY, runningAttack->velocityUp);
         } else {
             xVec3SMul(&dir, direction, 7.0f);
             dir.y = 7.0f;
@@ -1236,11 +1230,7 @@ void zCombat::SweepSphere(xEnt* attacker, xVec3* pos1, xVec3* pos2, F32 radius)
         moveMagnitude2 = 1.0f;
         moveDirectionPtr = NULL;
     } else {
-#if RAT || ROTU
-        moveDirection.Sub(*pos2, *pos1);
-#else
-        moveDirection = *pos2 - *pos1;
-#endif
+        xVEC3SUB(moveDirection, *pos2, *pos1);
         moveMagnitude2 = moveDirection.length2();
         moveDirectionPtr = &moveDirection;
     }

@@ -312,11 +312,7 @@ void flamethrower::collision_emit(const xVec3& position, const xVec3& direction,
         }
 
         p->size = flamethrower_config.max_size;
-#if RAT || ROTU
-        p->vel.Scale(direction, flamethrower_config.start_speed);
-#else
-        p->vel = direction * flamethrower_config.start_speed;
-#endif
+        xVEC3SCALE(p->vel, direction, flamethrower_config.start_speed);
 
         p->size += flamethrower_config.size_delta * dt;
         p->life = flamethrower_config.max_life;
@@ -331,13 +327,8 @@ void flamethrower::collision_emit(const xVec3& position, const xVec3& direction,
         }
         xFIX_NAN_VEC3_L(273, p->vel);
 
-#if RAT || ROTU
-        p->pos.AddScale(position, velocity, time_passed);
-        p->pos.AddScale(p->pos, p->vel, dt);
-#else
-        xVec3AddScaled(p->pos, position, velocity, time_passed);
-        xVec3AddScaled(p->pos, p->pos, p->vel, dt);
-#endif
+        xVEC3ADDSCALEDFN(p->pos, position, velocity, time_passed);
+        xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, dt);
 
         dt -= 1.0f / flamethrower_config.emit_rate;
         time_passed += 1.0f / flamethrower_config.emit_rate;
@@ -368,11 +359,7 @@ void flamethrower::collision_update(F32 dt)
 #endif
         }
         xFIX_NAN_VEC3_L(305, p->vel);
-#if RAT || ROTU
-        p->pos.AddScale(p->vel, dt);
-#else
-        p->pos += p->vel * dt;
-#endif
+        xVEC3ADDSCALETO(p->pos, p->vel, dt);
         p->size += flamethrower_config.size_delta * dt;
 
         p++;
@@ -834,11 +821,7 @@ void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
             F32 use_dt = CLAMP(dt, 0.0f, particle.life);
             isActive = true;
             if (particle.freeze_time > 0.0f) {
-#if RAT || ROTU
-                particle.pos.AddScale(particle.vel, use_dt);
-#else
-                particle.pos += particle.vel * use_dt;
-#endif
+                xVEC3ADDSCALETO(particle.pos, particle.vel, use_dt);
             }
             particle.vel.y -= particle.gravity * use_dt;
 #if RAT || ROTU
@@ -905,11 +888,7 @@ void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
                         particle.vel.y += velocity.y;
                         particle.vel.z += velocity.z;
 #endif
-#if RAT || ROTU
-                        particle.pos.AddScale(particle.vel, -particle.life);
-#else
-                        particle.pos += particle.vel * -particle.life;
-#endif
+                        xVEC3ADDSCALETO(particle.pos, particle.vel, -particle.life);
 
                         F32 life = cfg.PARTICLE_B_LIFE * length + cfg.PARTICLE_B_LIFE_RANGE * (2.0f * (xurand() - 0.5f));
                         particle.freeze_time = collide_distance / cfg.PARTICLE_B_SPEED - 0.2f;

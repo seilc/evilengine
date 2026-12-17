@@ -138,11 +138,7 @@ namespace {
 
         xVec3 g_pos = g->pos;
         if (g->flags & 0x20) {
-#if RAT || ROTU
-            g_pos.AddScale(g->dir, g->scale_dir);
-#else
-            g_pos += g->dir * g->scale_dir;
-#endif
+            xVEC3ADDSCALETO(g_pos, g->dir, g->scale_dir);
         }
 
         xVec3Normalize(&h, &h);

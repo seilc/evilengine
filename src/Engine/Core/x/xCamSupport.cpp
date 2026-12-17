@@ -1147,12 +1147,10 @@ bool xCamSupportLOSBar::collide_compress()
     if (dist < 0.0f) {
         dist = 0.0f;
     }
-#if RAT || ROTU
-    stern_loc.AddScale(start, sws.dir, dist);
-#elif IN_JUL19
+#if IN_JUL19
     xVec3AddScaleMacro(&stern_loc, &start, &sws.basis.xm.at, dist);
 #else
-    xVec3AddScaled(stern_loc, start, sws.dir, dist);
+    xVEC3ADDSCALEDFN(stern_loc, start, sws.dir, dist);
 #endif
 
     return true;

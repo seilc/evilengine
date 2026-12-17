@@ -185,22 +185,16 @@ void zTurretSmokeSystem::update(F32 dt)
             p->vel.x = 0.2f * (xurand() - 0.5f);
             p->vel.y = 0.2f * (xurand() - 0.5f);
             p->vel.z = 0.2f * (xurand() - 0.5f);
-#if RAT || ROTU
-            p->vel.AddScale(dir, 2.0f);
-#else
-            p->vel += dir * 2.0f;
-#endif
+            xVEC3ADDSCALETO(p->vel, dir, 2.0f);
             p->vel.y = MAX(1.5f, p->vel.y);
             p->rot = 2.0f * M_PI * xurand() - M_PI;
             p->life = SMOKE_PARTICLE_LIFE - timePassed;
             p->pos = pos;
-#if RAT || ROTU
-            p->pos.AddScale(p->pos, p->vel, timePassed);
+            xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, timePassed);
             p->pos.y -= 0.5f * timePassed * timePassed;
+#if RAT || ROTU
             timePassed += 0.005f;
 #else
-            xVec3AddScaled(p->pos, p->pos, p->vel, timePassed);
-            p->pos.y -= 0.5f * timePassed * timePassed;
             timePassed += 0.01f;
 #endif
             p++;
@@ -224,11 +218,7 @@ S32 zTurretSmokeSystem::Update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, vo
 
     while (p != end) {
         p->vel.y -= dt;
-#if RAT || ROTU
-        p->pos.AddScale(p->vel, dt);
-#else
-        p->pos += p->vel * dt;
-#endif
+        xVEC3ADDSCALETO(p->pos, p->vel, dt);
         p->life -= dt;
         if (p->life < 0.0f) {
             end--;

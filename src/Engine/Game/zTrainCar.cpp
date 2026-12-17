@@ -233,11 +233,7 @@ void IntersectLineWithCircle(const xVec3& line_origin, const xVec3& line_dir, co
     F32 under_sqrt_term = b * b - 4.0f * a * c;
 
     if (under_sqrt_term < 0.0f) {
-#if RAT || ROTU
-        intersection.AddScale(line_origin, line_dir, 1.0f);
-#else
-        xVec3AddScaled(intersection, line_origin, line_dir, 1.0f);
-#endif
+        xVEC3ADDSCALEDFN(intersection, line_origin, line_dir, 1.0f);
     } else {
         F32 temp1 = xsqrt(under_sqrt_term);
         F32 temp2 = 2.0f * a;
@@ -245,11 +241,7 @@ void IntersectLineWithCircle(const xVec3& line_origin, const xVec3& line_dir, co
         F32 int_t2 = (-b - temp1) / temp2;
 
         line_dist = xmin(int_t1, int_t2);
-#if RAT || ROTU
-        intersection.AddScale(line_origin, line_dir, line_dist);
-#else
-        xVec3AddScaled(intersection, line_origin, line_dir, line_dist);
-#endif
+        xVEC3ADDSCALEDFN(intersection, line_origin, line_dir, line_dist);
     }
 }
 
@@ -647,11 +639,7 @@ void zTrainCar::PositionCar(const xVec3& front_axle, const xVec3& rear_axle)
 {
     xVec3Sub(frame->mat.at, front_axle, rear_axle);
     frame->mat.at.safe_normalize(xVec3::m_UnitAxisZ);
-#if RAT || ROTU
-    frame->mat.pos.AddScale(rear_axle, frame->mat.at, train_asset->rear_axle_dist);
-#else
-    xVec3AddScaled(frame->mat.pos, rear_axle, frame->mat.at, train_asset->rear_axle_dist);
-#endif
+    xVEC3ADDSCALEDFN(frame->mat.pos, rear_axle, frame->mat.at, train_asset->rear_axle_dist);
     v3cross(frame->mat.right., xVec3::m_UnitAxisY., frame->mat.at.);
     frame->mat.right.normalize();
     v3cross(frame->mat.up., frame->mat.at., frame->mat.right.);

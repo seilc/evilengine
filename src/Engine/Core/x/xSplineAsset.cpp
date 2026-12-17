@@ -195,11 +195,7 @@ void xNurbs::evaluate(F32 u, xVec3& point) NURBS_CONST
 
     point = xVec3::m_Null;
     for (S32 i = 0; i <= degree; i++) {
-#if RAT || ROTU
-        point.AddScale(control[span - degree + i], N[i]);
-#else
-        point += control[span - degree + i] * N[i];
-#endif
+        xVEC3ADDSCALETO(point, control[span - degree + i], N[i]);
     }
 }
 
@@ -226,11 +222,7 @@ void xNurbs::evaluate(F32 u, S32 d, xVec3& point) NURBS_CONST
     find_derivative_basis_functions(u, span, d, ders);
 
     for (S32 j = 0; j <= degree; j++) {
-#if RAT || ROTU
-        point.AddScale(control[span - degree + j], ders[d][j]);
-#else
-        point += control[span - degree + j] * ders[d][j];
-#endif
+        xVEC3ADDSCALETO(point, control[span - degree + j], ders[d][j]);
     }
 }
 

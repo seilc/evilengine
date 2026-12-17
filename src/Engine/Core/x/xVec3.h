@@ -326,8 +326,20 @@ void xVec3AddScaled(xVec3& a, const xVec3& b, F32 scale);
 void xVec3AddScaled(xVec3& o, const xVec3& a, const xVec3& b, F32 scale);
 #if RAT || ROTU
 #define xVEC3ADDSCALED(a, b, scale) (a)->AddScale(*(b), scale) // ALIAS (evilengine)
+#define xVEC3ADD(o, a, b) (o).Add(a, b) // ALIAS (evilengine)
+#define xVEC3SUB(o, a, b) (o).Sub(a, b) // ALIAS (evilengine)
+#define xVEC3SCALE(o, a, scale) (o).Scale(a, scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALETO(o, a, scale) (o).AddScale(a, scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALE(o, a, b, scale) (o).AddScale(a, b, scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALEDFN(o, a, b, scale) (o).AddScale(a, b, scale) // ALIAS (evilengine)
 #else
 #define xVEC3ADDSCALED(a, b, scale) xVec3AddScaled(a, b, scale) // ALIAS (evilengine)
+#define xVEC3ADD(o, a, b) (o) = (a) + (b) // ALIAS (evilengine)
+#define xVEC3SUB(o, a, b) (o) = (a) - (b) // ALIAS (evilengine)
+#define xVEC3SCALE(o, a, scale) (o) = (a) * (scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALETO(o, a, scale) (o) += (a) * (scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALE(o, a, b, scale) (o) = (a) + (b) * (scale) // ALIAS (evilengine)
+#define xVEC3ADDSCALEDFN(o, a, b, scale) xVec3AddScaled(o, a, b, scale) // ALIAS (evilengine)
 #endif
 void xVec3Sub(xVec3* o, const xVec3* a, const xVec3* b);
 void xVec3Sub(xVec3& o, const xVec3& a, const xVec3& b);

@@ -436,13 +436,8 @@ void xSndMgrProcessSoundPosition(const xVec3* pActual, xVec3* pProcessed)
     case xSndListener_PLAYER:
     {
         xVec3 playerDelta, cameraDelta;
-#if RAT || ROTU
-        playerDelta.Sub(*pActual, gSnd.listenerMat[xSndListener_PLAYER].pos);
-        cameraDelta.Sub(*pActual, gSnd.listenerMat[xSndListener_CAMERA].pos);
-#else
-        playerDelta = *pActual - gSnd.listenerMat[xSndListener_PLAYER].pos;
-        cameraDelta = *pActual - gSnd.listenerMat[xSndListener_CAMERA].pos;
-#endif
+        xVEC3SUB(playerDelta, *pActual, gSnd.listenerMat[xSndListener_PLAYER].pos);
+        xVEC3SUB(cameraDelta, *pActual, gSnd.listenerMat[xSndListener_CAMERA].pos);
         F32 playerDist = xVec3Length(&playerDelta);
         F32 cameraDist = xVec3Length(&cameraDelta);
         if (cameraDist < playerDist) {
@@ -450,11 +445,7 @@ void xSndMgrProcessSoundPosition(const xVec3* pActual, xVec3* pProcessed)
             inwardShift *= 0.5f;
             F32 factor = (playerDist - inwardShift) / playerDist;
             playerDelta *= factor;
-#if RAT || ROTU
-            pProcessed->Add(playerDelta, gSnd.listenerMat[xSndListener_PLAYER].pos);
-#else
-            *pProcessed = playerDelta + gSnd.listenerMat[xSndListener_PLAYER].pos;
-#endif
+            xVEC3ADD(*pProcessed, playerDelta, gSnd.listenerMat[xSndListener_PLAYER].pos);
         }
 #if !IN_JUL19
         else if (xsqr(playerDelta.x) + xsqr(playerDelta.z) < 0.1f) {

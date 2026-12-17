@@ -233,11 +233,7 @@ void zFlameEmitter::refresh_mat()
 {
     xMat3x3Euler(&mat, &asset->dir);
     mat.pos = asset->loc;
-#if RAT || ROTU
-    mat.pos.AddScale(mat.up, 0.5f * asset->scale.y);
-#else
-    mat.pos += mat.up * (0.5f * asset->scale.y);
-#endif
+    xVEC3ADDSCALETO(mat.pos, mat.up, 0.5f * asset->scale.y);
 }
 
 void zFlameEmitter::refresh_properties()
@@ -380,13 +376,8 @@ void zFlameEmitter::create_flames(S32 flags)
         xVec3 v = corner;
         for (U32 iz = 0; iz < uz; iz++) {
             sd.loc = v;
-#if RAT || ROTU
-            sd.loc.AddScale(mat.right, rr * (xurand() - 0.5f));
-            sd.loc.AddScale(mat.at, rr * (xurand() - 0.5f));
-#else
-            sd.loc += mat.right * (rr * (xurand() - 0.5f));
-            sd.loc += mat.at * (rr * (xurand() - 0.5f));
-#endif
+            xVEC3ADDSCALETO(sd.loc, mat.right, rr * (xurand() - 0.5f));
+            xVEC3ADDSCALETO(sd.loc, mat.at, rr * (xurand() - 0.5f));
             *flame = zFire::emit(sd);
             if (flame->valid()) {
                 flame++;

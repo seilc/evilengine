@@ -661,13 +661,8 @@ void smoke_trail::emit(F32& emit_remaining, const xVec3 position, const xVec3& v
             p->rot_delta = xurand() * (cfg->SMOKE_ROTATION_DELTA_MAX - cfg->SMOKE_ROTATION_DELTA_MIN) + cfg->SMOKE_ROTATION_DELTA_MIN;
             p->cfg = cfg;
 
-#if RAT || ROTU
-            p->pos.AddScale(position, velocity, time_passed);
-            p->pos.AddScale(p->pos, p->vel, dt);
-#else
-            xVec3AddScaled(p->pos, position, velocity, time_passed);
-            xVec3AddScaled(p->pos, p->pos, p->vel, dt);
-#endif
+            xVEC3ADDSCALEDFN(p->pos, position, velocity, time_passed);
+            xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, dt);
 
             time_passed += 1.0f / emit_rate;
             dt -= 1.0f / emit_rate;

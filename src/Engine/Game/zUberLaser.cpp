@@ -325,11 +325,7 @@ void uber_laser::orient(const xVec3& start_pos, const xVec3& end_pos)
 {
     start = start_pos;
     end = end_pos;
-#if RAT || ROTU
-    direction.Sub(end, start);
-#else
-    direction = end - start;
-#endif
+    xVEC3SUB(direction, end, start);
     length = direction.length();
     if (length < 0.01f) {
         xFAIL_MSG("Uber laser start and end are at the same spot.");

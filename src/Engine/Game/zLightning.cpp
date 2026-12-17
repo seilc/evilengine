@@ -723,11 +723,7 @@ static void zLightningFunc_Render(zLightning* l)
             isFinishLoop = true;
         }
         xVec3SMul(&currPos, &l->func.endPoint[0], 1.0f - percent);
-#if RAT || ROTU
-        currPos.AddScale(l->func.endPoint[1], percent);
-#else
-        xVec3AddScaled(&currPos, &l->func.endPoint[1], percent);
-#endif
+        xVEC3ADDSCALED(&currPos, &l->func.endPoint[1], percent);
 
         for (i = 0; i < sNumStrips; i++) {
             F32 fParam = l->func.endParam[i] + percent * l->func.paramSpan[i];
@@ -1097,11 +1093,7 @@ void zLightningCollision(zLightning* l, xVec3& start, xVec3& end)
 
         bound.type = k_XBOUNDTYPE_OBB;
 
-#if RAT || ROTU
-        collisionInfo.hitDir.Sub(end, start);
-#else
-        collisionInfo.hitDir = end - start;
-#endif
+        xVEC3SUB(collisionInfo.hitDir, end, start);
         collisionInfo.l = l;
         xMat3x3LookVec3(mat, collisionInfo.hitDir);
         bound.mat = &mat;

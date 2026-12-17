@@ -460,11 +460,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
                 p->vel.x = rock_random_velocity * (xurand() - 0.5f);
                 p->vel.y = rock_random_velocity * (xurand() - 0.5f);
                 p->vel.z = rock_random_velocity * (xurand() - 0.5f);
-#if RAT || ROTU
-                p->vel.AddScale(dir, rock_velocity);
-#else
-                p->vel += dir * rock_velocity;
-#endif
+                xVEC3ADDSCALETO(p->vel, dir, rock_velocity);
 
                 p->vel.y = MAX(rock_min_y_vel, p->vel.y);
 
@@ -472,11 +468,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
                 p->life = rock_lifetime - time_passed;
 
                 p->pos = loc;
-#if RAT || ROTU
-                p->pos.AddScale(p->pos, p->vel, time_passed);
-#else
-                xVec3AddScaled(p->pos, p->pos, p->vel, time_passed);
-#endif
+                xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, time_passed);
                 p->pos.y -= 0.5f * rock_gravity * time_passed * time_passed;
 
                 time_passed += 1.0f / rock_emit_rate;
@@ -501,11 +493,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
             F32 bounce_y = system->bounce_y + p->size / 2.0f;
             p->vel.y -= rock_gravity * dt;
 
-#if RAT || ROTU
-            p->pos.AddScale(p->vel, dt);
-#else
-            p->pos += p->vel * dt;
-#endif
+            xVEC3ADDSCALETO(p->pos, p->vel, dt);
 
             if (p->pos.y < bounce_y) {
                 p->pos.y = bounce_y + (bounce_y - p->pos.y);
@@ -643,17 +631,13 @@ void zCombatEffects::SparkParticleSystem::emit(F32 dt)
             F32 vel_length = p->vel.length();
 #if RAT || ROTU
             p->vel.Scale(MAX(vel_length - cfg.spark_slow * dt, 0.0f) / vel_length);
-
-            p->pos = loc;
-
-            p->pos.AddScale(p->pos, p->vel, time_passed);
 #else
             p->vel = p->vel * (MAX(vel_length - cfg.spark_slow * dt, 0.0f) / vel_length);
+#endif
 
             p->pos = loc;
 
-            xVec3AddScaled(p->pos, p->pos, p->vel, time_passed);
-#endif
+            xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, time_passed);
 
             time_passed += 1.0f / cfg.spark_emit_rate;
             p++;
@@ -677,13 +661,11 @@ S32 zCombatEffects::SparkParticleSystem::update(U8* mem, S32 count, ptank_pool& 
         F32 vel_length = p->vel.length();
 #if RAT || ROTU
         p->vel.Scale(MAX(vel_length - p->cfg->spark_slow * dt, 0.0f) / vel_length);
-
-        p->pos.AddScale(p->vel, dt);
 #else
         p->vel = p->vel * (MAX(vel_length - p->cfg->spark_slow * dt, 0.0f) / vel_length);
-
-        p->pos += p->vel * dt;
 #endif
+
+        xVEC3ADDSCALETO(p->pos, p->vel, dt);
 
         p->life -= dt;
 
@@ -881,11 +863,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
 
                 p->pos = loc;
 
-#if RAT || ROTU
-                p->pos.AddScale(p->pos, p->vel, time_passed);
-#else
-                xVec3AddScaled(p->pos, p->pos, p->vel, time_passed);
-#endif
+                xVEC3ADDSCALEDFN(p->pos, p->pos, p->vel, time_passed);
                 p->pos.y -= 0.5f * bits_gravity * time_passed * time_passed;
                 p->vel.y -= bits_gravity * time_passed;
 
@@ -913,11 +891,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
 
             F32 bounce_y = system->bounce_y + p->size / 2.0f;
 
-#if RAT || ROTU
-            p->pos.AddScale(p->vel, dt);
-#else
-            p->pos += p->vel * dt;
-#endif
+            xVEC3ADDSCALETO(p->pos, p->vel, dt);
 
             if (p->pos.y < bounce_y) {
                 p->pos.y = bounce_y + (bounce_y - p->pos.y);
@@ -1047,11 +1021,7 @@ void emit_decal(const decal_data& decal, const xVec3& loc, const xVec3& dir)
 
     xMat4x3 mat;
     xMat3x3LookVec2(&mat, &dir);
-#if RAT || ROTU
-    mat.pos.AddScale(loc, dir, 0.05f);
-#else
-    mat.pos = loc + dir * 0.05f;
-#endif
+    xVEC3ADDSCALE(mat.pos, loc, dir, 0.05f);
 
     xVec3 decalsize;
     decalsize.assign(decal.size);
@@ -1063,11 +1033,7 @@ void emit_surface_decal(const xVec3& loc, const xVec3& dir, const zHitDecalData&
     xMat4x3 mat;
     xMat3x3LookVec2(&mat, &dir);
 
-#if RAT || ROTU
-    mat.pos.AddScale(loc, dir, 1.0f);
-#else
-    mat.pos = loc + dir * 1.0f;
-#endif
+    xVEC3ADDSCALE(mat.pos, loc, dir, 1.0f);
     xDecal::emit_context ec;
     memset(&ec, 0, sizeof(ec));
     ec.blend_mode = xDecal::BLEND_MODE_ADDITIVE;
@@ -1455,29 +1421,19 @@ void fix_punch_streak_ribbon(xFXRibbon* effect, const xVec3* volatile diff)
     for (xFXRibbon::joint_iterator it = effect->begin(); it != effect->end(); ++it) {
         xVec3 dir;
         if (effect->size() > 1) {
-#if RAT || ROTU
             if (it + 1 == effect->end()) {
-                dir.Sub(it->loc, (it - 1)->loc);
+                xVEC3SUB(dir, it->loc, (it - 1)->loc);
             }
             else if (it == effect->begin()) {
-                dir.Sub((it + 1)->loc, it->loc);
+                xVEC3SUB(dir, (it + 1)->loc, it->loc);
             } else {
-                dir.Sub((it + 1)->loc, (it - 1)->loc);
+                xVEC3SUB(dir, (it + 1)->loc, (it - 1)->loc);
             }
 
             dir.safe_normalize(xVec3::m_Null);
+#if RAT || ROTU
             it->norm.cross(dir, globals.cam->mat.at);
 #else
-            if (it + 1 == effect->end()) {
-                dir = it->loc - (it - 1)->loc;
-            }
-            else if (it == effect->begin()) {
-                dir = (it + 1)->loc - it->loc;
-            } else {
-                dir = (it + 1)->loc - (it - 1)->loc;
-            }
-
-            dir.safe_normalize(xVec3::m_Null);
             it->norm = dir.cross(globals.cam->mat.at);
 #endif
         }

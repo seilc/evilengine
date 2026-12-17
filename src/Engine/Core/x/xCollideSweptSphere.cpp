@@ -57,11 +57,7 @@ namespace {
         sws->init_collide = true;
         sws->worldPos = sws->start;
         sws->worldNormal = coll->norm;
-#if RAT || ROTU
-        sws->worldContact.Add(coll->tohit, sws->start);
-#else
-        sws->worldContact = coll->tohit + sws->start;
-#endif
+        xVEC3ADD(sws->worldContact, coll->tohit, sws->start);
         sws->optr = coll->optr;
         sws->mptr = coll->mptr;
         sws->oid = coll->oid;
@@ -124,11 +120,7 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
 #endif
 
     sws.start = start;
-#if RAT || ROTU
-    sws.end.AddScale(start, dir, dist);
-#else
-    xVec3AddScaled(sws.end, start, dir, dist);
-#endif
+    xVEC3ADDSCALEDFN(sws.end, start, dir, dist);
     sws.radius = radius;
     sws.optr = NULL;
     sws.mptr = NULL;
@@ -279,9 +271,7 @@ void xSweptSphereGetResults(xSweptSphere* sws)
     xVec3 tanplane;
     sws->hitIt = TRUE;
 
-#if RAT || ROTU
-    sws->worldPos.AddScale(sws->start, sws->dir, sws->curdist);
-#elif IN_JUL19
+#if IN_JUL19
     if (sws->contactInWorldSpace == true) {
         sws->worldContact = sws->worldSpaceContact;
     } else if (sws->contactInSphereSpace == true) {
@@ -290,7 +280,7 @@ void xSweptSphereGetResults(xSweptSphere* sws)
 
     xVec3AddScaled(sws->worldPos, sws->start, sws->basis.xm.at, sws->curdist);
 #else
-    xVec3AddScaled(sws->worldPos, sws->start, sws->dir, sws->curdist);
+    xVEC3ADDSCALEDFN(sws->worldPos, sws->start, sws->dir, sws->curdist);
 #endif
 
     sws->worldNormal.x = sws->worldPos.x - sws->worldContact.x;
@@ -1042,12 +1032,7 @@ S32 xSweptSphereToSphere(xSweptSphere& sws, const xVec3& center, F32 radius)
 
         F32 dist_between = Normalize(center_to_center);
 
-#if RAT || ROTU
-        sws.worldContact.AddScale(center, center_to_center,
-                                  -dist_between * (radius / combined_raidus));
-#else
-        xVec3AddScaled(sws.worldContact, center, center_to_center, -dist_between * (radius / combined_raidus));
-#endif
+        xVEC3ADDSCALEDFN(sws.worldContact, center, center_to_center, -dist_between * (radius / combined_raidus));
 
         return TRUE;
     }
