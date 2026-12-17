@@ -173,7 +173,7 @@ namespace zNPC
     public:
         bool invert;
         zFlameThrower* flamethrower;
-        const zFlameThrowerCfg* cfg;
+        xTWEAKABLE zFlameThrowerCfg* cfg;
 
         flame_bone()
         {
@@ -195,7 +195,7 @@ namespace zNPC
         void turn_on();
         void turn_off();
 
-        void set_config(const zFlameThrowerCfg& new_cfg)
+        void set_config(xTWEAKABLE zFlameThrowerCfg& new_cfg)
         {
             cfg = &new_cfg;
         }
@@ -495,7 +495,7 @@ namespace zNPC
         U32 uber_laser_handle;
         F32 max_laser_distance;
 #if IN_JUL19
-        const z::uber_laser::config* cfg;
+        xTWEAKABLE z::uber_laser::config* cfg;
 #else
         z::uber_laser::config cfg;
 #endif
@@ -523,7 +523,7 @@ namespace zNPC
         void stop_firing();
         bool is_firing() { return uber_laser_handle != 0; }
 #if IN_JUL19
-        void set_config(const z::uber_laser::config* new_cfg)
+        void set_config(xTWEAKABLE z::uber_laser::config* new_cfg)
         {
             cfg = new_cfg;
         }

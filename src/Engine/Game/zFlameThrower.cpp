@@ -373,7 +373,7 @@ xTWEAKABLE S32 NUM_ANIM_TEXTURES = 32;
 #endif
 xTWEAKABLE S32 DO_COLLISION = 1;
 
-const zFlameThrowerCfg FTCfgDefault = {
+xTWEAKABLE zFlameThrowerCfg FTCfgDefault = {
     100.0f, 100.0f, 25.0f, 100.0f, 5.0f, 0.2f, 0.0f, 0.0f, 0.0f, 0.07f, 0.02f, 0.05f, 2.7f, -4.0f, 1.1f, 255.0f, 0.0f,
     128, 40.5f, 15.0f, 1.6f, 1.4f, 0.0f, 0.0f, 0.1f, 0.4f, 0.4f, 0.5f, 2.0f, -1.5f, 0.75f, 255.0f
 };

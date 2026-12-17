@@ -194,7 +194,7 @@ public:
     static void EventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32);
 };
 
-extern const zFlameThrowerCfg FTCfgDefault;
+extern xTWEAKABLE zFlameThrowerCfg FTCfgDefault;
 
 class zFlameThrowerMgr
 {
