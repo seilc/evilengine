@@ -947,6 +947,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zBehavior.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zCamFP.cpp"),
             GameObject(Matching, "Engine/Game/in/zCamSwing.cpp"),
+            GameObject(Matching, "Engine/Game/in/zCombatLaser.cpp"),
             GameObject(Matching, "Engine/Game/in/zDashCam.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zDashPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zDashTrack.cpp", sym="on"),

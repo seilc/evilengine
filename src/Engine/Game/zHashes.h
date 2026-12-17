@@ -376,6 +376,7 @@
 #define HASH_JoinScreenManager                  0xC4826C9F // xStrHash("JoinScreenManager")
 #define HASH_Large                              0x3EDD71E3 // xStrHash("Large")
 #define HASH_Large_Splash                       0xE53E4988 // xStrHash("Large Splash")
+#define HASH_laser_beam_white_blue              0xA3C09818 // xStrHash("laser_beam_white_blue")
 #define HASH_leaf_palm_NJ                       0x62B75B88 // xStrHash("leaf_palm_NJ")
 #define HASH_leafclump_ft                       0x39166B00 // xStrHash("leafclump_ft")
 #define HASH_leafs_ground_nj                    0xA388625E // xStrHash("leafs_ground_nj")
