@@ -11,7 +11,9 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zShrapnelAsset.h"
+#if !DEBUG
 #include "xMathInlines.h"
+#endif
 #include "xCam.h"
 #include "xCollideSweptSphere.h"
 #include "zBomb.h"
