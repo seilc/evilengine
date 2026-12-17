@@ -959,6 +959,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zHudIncredimeter.cpp"),
             GameObject(Matching, "Engine/Game/in/zHudTextureFlasher.cpp"),
             GameObject(Matching, "Engine/Game/in/zIncrediBallCam.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zIncrediBallEffect.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zInteraction.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zKaboomMinigame.cpp"),

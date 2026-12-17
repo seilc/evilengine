@@ -152,6 +152,7 @@
 #define HASH_ENE_OneLiner_PickedUp              0xBF0B4297 // xStrHash("ENE_OneLiner_PickedUp")
 #define HASH_ENE_OneLiner_Retreating            0x9711EE9F // xStrHash("ENE_OneLiner_Retreating")
 #define HASH_ENE_OneLiner_TakingDamage          0x7919F84F // xStrHash("ENE_OneLiner_TakingDamage")
+#define HASH_energyCloud                        0x73D2DB8D // xStrHash("energyCloud")
 #define HASH_energyCloud_white                  0xFBAE8B23 // xStrHash("energyCloud_white")
 #define HASH_ExplosionFlash_Smoke_tan_64        0x453C0740 // xStrHash("ExplosionFlash_Smoke_tan_64")
 #define HASH_FIRE_SGRP                          0x2163A1BF // xStrHash("FIRE_SGRP")
