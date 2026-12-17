@@ -975,6 +975,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCWaterhose.cpp"),
             GameObject(Matching, "Engine/Game/in/zshell.cpp"),
             GameObject(Matching, "Engine/Game/in/zSlide.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zSlideTrack.cpp"),
             GameObject(Matching, "Engine/Game/in/zVioletPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB111.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in2/zCineFXTableSceneB211.cpp", sym="on"),
