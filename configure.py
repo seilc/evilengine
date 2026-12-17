@@ -982,6 +982,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCNavigationMeshDriven.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCOracle.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCPlayers.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zNPCRobotBehavior.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCSenses.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCShooter.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCSmoke.cpp", sym="on"),
