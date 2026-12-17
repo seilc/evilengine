@@ -1213,6 +1213,7 @@ config.libs = [
             GameObject(MatchingExcept("INCREDIBLES"), "Engine/Game/zInteraction.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zJSPExtraData.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/zLaserBeam.cpp"),
+            GameObject(Matching, "Engine/Game/zLight.cpp"),
             GameObject(Matching, "Engine/Game/zLightEffect.cpp"),
             GameObject(Matching, "Engine/Game/zLightning.cpp"),
             GameObject(Matching, "Engine/Game/zLightWeight.cpp"),
