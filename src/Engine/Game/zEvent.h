@@ -53,8 +53,13 @@ enum en_xEventTags
     eEventNPCDetectOff,
     eEventNPCChaseOn,
     eEventNPCChaseOff,
+#if RAT || ROTU
     eEventNPCAttackOn,
     eEventNPCAttackOff,
+#else
+    eEventNPCGoToSleep,
+    eEventNPCWakeUp,
+#endif
     UNUSED_eEventNPCRespawn,
     eEventPlayerDeath,
     UNUSED_eEventGiveChance,
