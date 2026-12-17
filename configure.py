@@ -945,6 +945,7 @@ config.libs = [
             GameObject(Matching, "Engine/Core/x/xVec3.cpp"),
             GameObject(Matching, "Engine/Core/x/xVolume.cpp"),
             GameObject(Matching, "Engine/Game/in/zBehavior.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zCamFP.cpp"),
             GameObject(Matching, "Engine/Game/in/zDashPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zElastiGirlPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zIncrediBallPlayer.cpp"),
