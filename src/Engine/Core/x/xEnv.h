@@ -30,7 +30,7 @@ inline bool xEnvIsJSPActive(const xEnv* env, S32 which)
     return iEnvIsJSPActive(env->geom, which);
 }
 
-inline xBox* xEnvGetBBox(xEnv* env)
+inline xBox* const xEnvGetBBox(xEnv* env)
 {
     return (xBox*)iEnvGetBBox(env->geom);
 }

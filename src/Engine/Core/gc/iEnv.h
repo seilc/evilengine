@@ -97,9 +97,9 @@ inline bool iEnvIsJSPVisible(const iEnv* env, S32 which)
 #endif
 }
 
-inline RwBBox* iEnvGetBBox(const iEnv* env)
+inline const RwBBox* const iEnvGetBBox(const iEnv* env)
 {
-    return &env->world->boundingBox;
+    return RpWorldGetBBox(env->world);
 }
 
 #endif
