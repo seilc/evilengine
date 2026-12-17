@@ -1950,16 +1950,23 @@ void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels)
             iBoxBoundVec(&o, &o, (xVec3*)&mtgt->verts[idx]);
         }
     }
-#if RAT || ROTU
+#if !RAT && !ROTU
+        curModel = curModel->Next;
+    } while (curModel && childModels);
+
+    o.upper.x = MAX(o.lower.x + 0.01f, o.upper.x);
+    o.upper.y = MAX(o.lower.y + 0.01f, o.upper.y);
+    o.upper.z = MAX(o.lower.z + 0.01f, o.upper.z);
+#endif
 }
 
+#if RAT || ROTU
 void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels)
 {
     const xModelInstance* curModel = m;
     do {
         xASSERT_L(2834, curModel);
         xBoxForIModelLocal(o, curModel->Data, curModel == m);
-#endif
         curModel = curModel->Next;
     } while (curModel && childModels);
 
@@ -1967,6 +1974,7 @@ void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels)
     o.upper.y = MAX(o.lower.y + 0.01f, o.upper.y);
     o.upper.z = MAX(o.lower.z + 0.01f, o.upper.z);
 }
+#endif
 
 void xSphereForModel(xSphere& o, const xModelInstance* model, bool childModels)
 {
