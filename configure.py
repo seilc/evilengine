@@ -70,6 +70,7 @@ MODES = ["CONFIGURE", "PROGRESS"]
 # Each uses the game's target splits, with the library objects a predicate picks taken from another version's split.
 # With `libraries`, the other version's whole library list replaces the game's.
 # With it, the other version's game units the tree builds for this game also join the link (link_order, below).
+# An optional fourth field, `extra`, lists more such units by source path, ones the other version's MASTER links too.
 #
 # RotU's unofficial builds are the same for each of its versions, each over its own MASTER split.
 UNOFFICIAL_ROTU = {
@@ -99,6 +100,24 @@ UNOFFICIAL_ROTU = {
 UNOFFICIAL_INCREDIBLES = {
     # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
     "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
+    # Incredibles RELEASE: every library object from Rat R, as RotU's, except four units.
+    # Rat R has FMOD 3.74 too, and the Apr 2004 Dolphin SDK, whose OSAlloc.c has the heap checks R calls.
+    # RotU's two exceptions hold here. RenderWare's nbtGen.c and baclump.c are Incredibles' own objects.
+    # Rat R's copies lack CalcNBT and RpAtomicStreamRead/Write, and the RenderWare build is the same.
+    # xDraw.cpp joins the link, since Rat MASTER links it and Incredibles' MASTER only has its inline stubs.
+    "RELEASE": (
+        "RAT/PROTO/RELEASE",
+        lambda name: not name.startswith("in/")
+        and name
+        not in (
+            "dolphin/src/pad/Padclamp.c",
+            "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c",
+            "rwsdk/plugin/matfx/gcn/nbtGen.c",
+            "rwsdk/world/baclump.c",
+        ),
+        True,
+        ["Engine/Core/x/xDraw.cpp"],
+    ),
 }
 UNOFFICIAL = {
     **{f"ROTU/{v}/{c}": build for v in VERSIONS["ROTU"] for c, build in UNOFFICIAL_ROTU.items()},
@@ -322,7 +341,7 @@ config.check_sha_path = config_dir / "build.sha1"
 config.compile_only = COMPILE_ONLY
 config.link_only = not TARGET and not COMPILE_ONLY
 if config.link_only:
-    foreign, picks, libraries = UNOFFICIAL[config.version]
+    foreign, picks, libraries = UNOFFICIAL[config.version][:3]
     f_game, _, f_config = foreign.split("/")
     config.foreign_libs = {
         "config": Path("config") / foreign / "config.yml",
@@ -2079,7 +2098,7 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
     """An unofficial build's DOL link (UNOFFICIAL's `libraries`), in this order:
     - the game's own units
     - the other version's game units its game's MASTER doesn't link (its debug-only units), when the tree builds them
-      for this game from shared source, each after its predecessor there
+      for this game from shared source, and UNOFFICIAL's `extra` units, each after its predecessor there
     - the other version's libraries, with the game's own library units the predicate leaves to the game's split and
       the other one lacks, each after its predecessor"""
     if module_id != 0:
@@ -2090,15 +2109,24 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
     f_units = split_units(foreign)
     f_master = set(split_units(f"{f_game}/{f_version}/MASTER"))
     shared = {obj.name for obj in config.libs[0]["objects"] if f"Game/{f_root}" not in obj.options["source"]}
+    extra = UNOFFICIAL[config.version][3] if len(UNOFFICIAL[config.version]) > 3 else []
+    extra = {obj.name for obj in config.libs[0]["objects"] if obj.options["source"] in extra}
+    # Each of this game's units under the other game's unit name, which GameObject gives it there
+    names = {}
+    for obj in config.libs[0]["objects"]:
+        parts = obj.options["source"].split("/")
+        if parts[1] == "Game" and len(parts) == 4:
+            parts.pop(2)
+        names[f_root + "/".join(parts)] = obj.name
     order = [name for name in objects if name.startswith(f"{game_root}/")]
     at = 0
     for name in f_units:
         if not name.startswith(f_root):
             continue
-        mine = f"{game_root}/{name[len(f_root):]}"
+        mine = names.get(name)
         if mine in order:
             at = order.index(mine) + 1
-        elif mine in shared and name not in f_master:
+        elif mine in shared and (name not in f_master or mine in extra):
             order.insert(at, mine)
             at += 1
     libs = [name for name in f_units if not name.startswith(f_root)]
