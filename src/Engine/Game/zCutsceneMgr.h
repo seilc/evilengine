@@ -68,4 +68,9 @@ void zCutsceneMgrFinishExit(xBase* to);
 void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt);
 void zCutsceneMgr_Started();
 
+inline bool zCutsceneMgrRunning(zCutsceneMgr* t)
+{
+    return t && t->csn && t->csn->Ready;
+}
+
 #endif
