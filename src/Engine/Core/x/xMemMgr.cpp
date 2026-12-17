@@ -79,6 +79,7 @@ static void xMemDebugModeCB()
 {
     iMemMgrXPrintDebugInfo();
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         xMemHeap* heap = gxHeap;
         for (S32 i = 0; i < XMEM_MAX_HEAPS; i++, heap++) {
@@ -90,6 +91,7 @@ static void xMemDebugModeCB()
     if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
         iMemMgrDumpActiveList();
     }
+#endif
 #endif
 }
 #endif
@@ -482,6 +484,7 @@ static void xMemMgrUsageTrackerPrintTotals()
 }
 static void xMemMgrUsageTrackerGetInput()
 {
+#if RAT || ROTU
     if (zPad::GetDebugPad()->On(k_XPAD_UP) && sMemMgrUsageTrackerTopLine > 0) {
         sMemMgrUsageTrackerTopLine--;
     }
@@ -492,6 +495,7 @@ static void xMemMgrUsageTrackerGetInput()
         xMemMgrUsageTrackerDumpLog("Dumped by request at tweak menu\n");
         sMemMgrTrckLogDisplayDumpedDelay = 100;
     }
+#endif
 }
 
 void xMemMgrUsageTrackerSetDumpFile(char* filename)

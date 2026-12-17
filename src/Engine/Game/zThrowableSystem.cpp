@@ -520,6 +520,7 @@ void ThrowDebugCallback()
     if (!runningThrows) {
         return;
     }
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_LEFT)) {
         if (--throwDebugCurrent < 0)
             throwDebugCurrent = runningThrowsMaxCount - 1;
@@ -529,6 +530,7 @@ void ThrowDebugCallback()
             throwDebugCurrent = 0;
         }
     }
+#endif
 
     const RunningThrow& rt = runningThrows[throwDebugCurrent];
 

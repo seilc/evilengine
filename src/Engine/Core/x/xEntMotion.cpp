@@ -38,7 +38,9 @@ static void xEntMotionDebugAdd(xEntMotion* xem);
 static void xEntMotionDebugCB();
 static void xEntMotionDebugWrite(const xEntMotion* xem);
 static void xEntMotionDebugDraw(const xEntMotion* xem);
+#if RAT || ROTU
 static void xEntMotionDebugIPad(xEntMotion* xem);
+#endif
 #endif
 
 void xEntMotionInit(xEntMotion* motion, xEnt* owner, xEntMotionAsset* asset)
@@ -1269,7 +1271,9 @@ static void xEntMotionDebugCB()
 
     xEntMotionDebugDraw(xem);
 
+#if RAT || ROTU
     xEntMotionDebugIPad(xem);
+#endif
 }
 
 static void xEntMotionDebugWrite(const xEntMotion* xem)
@@ -1516,6 +1520,7 @@ static void xEntMotionDebugDraw(const xEntMotion* xem)
     }
 }
 
+#if RAT || ROTU
 static void xEntMotionDebugIPad(xEntMotion* xem)
 {
     if (zPad::GetDebugPad()->Pressed(k_XPAD_RIGHT)) {
@@ -1544,6 +1549,7 @@ static void xEntMotionDebugIPad(xEntMotion* xem)
         }
     }
 }
+#endif
 
 DECOMP_FORCEACTIVE("motion->asset->type == k_XENTMOTIONTYPE_MP", "Must call this macro on a movepoint motion type", "motion->asset", "Motion must have an asset", "mp", "The movepoint %X is invalid", "mp->start_point_of_id == id || mp->start_point_of_id == 0", "You are using movepoint id: %X the start position for two different things: %X and %X")
 #endif

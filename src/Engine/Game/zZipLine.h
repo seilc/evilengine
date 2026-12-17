@@ -41,8 +41,10 @@ struct zZipLineCam : xCam
     inline virtual xCamConfigFollow* config_follow();
 
 #if DEBUG || RELEASE
+#if RAT || ROTU
     virtual void debug_render(); // UNUSED
     virtual void add_tweaks(const char* prefix); // UNUSED
+#endif
 #endif
 
 private:

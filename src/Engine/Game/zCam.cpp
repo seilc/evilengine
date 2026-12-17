@@ -219,6 +219,7 @@ bool update_debug_cam(F32 dt)
         dt *= (F32)(1 << globals.slowdown);
     }
 
+#if RAT || ROTU
     if (debug_cam_active && !zPad::GetDebugPad()->Active()) {
         debug_cam_group.remove(*debug_cam, true);
         debug_cam_active = false;
@@ -234,6 +235,7 @@ bool update_debug_cam(F32 dt)
             debug_cam_group.reset();
         }
     }
+#endif
 
     if (!debug_cam_active) {
         return false;

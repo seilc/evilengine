@@ -141,8 +141,11 @@ static char* g_strz_basetypes[eBaseTypeCount + 1] = {
     "NPCShield",
     "CamPreset",
     "Spark Emitter",
+#if !IN_JUL19
     "Timed Splash",
     "Rubble Chunk",
+#endif
+#if RAT || ROTU
     "Camera Curve",
     "Light Effect Flicker",
     "Light Effect Strobe",
@@ -199,6 +202,7 @@ static char* g_strz_basetypes[eBaseTypeCount + 1] = {
     "Raft Track",
     "NPC Gate",
     "Pour Stream",
+#endif
 #endif
     NULL
 };

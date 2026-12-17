@@ -1170,11 +1170,16 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
 
 #if DEBUG
 static S32 myDebugID;
+#if RAT || ROTU
 static U8 showUsage;
 static U8 drawWire = TRUE;
+#endif
 static U8 cameraSnap;
+#if RAT || ROTU
 static xEntBoulder* lastBoulder;
+#endif
 static xEntBoulder* selectedBoulder;
+#if RAT || ROTU
 static xVec3 snapPos;
 static xVec3 snapRot;
 
@@ -1352,6 +1357,7 @@ void xEntBoulderDebugModeCB()
         }
     }
 }
+#endif
 
 void xEntBoulder_DebugID(S32 id)
 {

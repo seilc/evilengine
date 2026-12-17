@@ -93,8 +93,10 @@ static S16 dbg_idx = -1;
 static S32 dbg_mode;
 static S32 dbg_holding_inc;
 static S32 dbg_holding_dec;
+#if RAT || ROTU
 static F32 dbg_tmr;
 static F32 dbg_ltm;
+#endif
 
 struct xModCollRec
 {
@@ -124,7 +126,9 @@ static eModCollMode mcmode;
 static void xEntDebugCB();
 static void xEntDebugWrite(const xEnt* xent);
 static void xEntDebugDraw(const xEnt* xent);
+#if RAT || ROTU
 static void xEntDebugIPad(xEnt* xent);
+#endif
 static void xModCollInit();
 static void xModCollExit();
 static void xModCollAdd(xEnt* xent);
@@ -2434,7 +2438,9 @@ static void xEntDebugCB()
 
     xEntDebugDraw(xent);
 
+#if RAT || ROTU
     xEntDebugIPad(xent);
+#endif
 }
 
 static char* xEntCollTypeStrSingle(U8 type)
@@ -2677,6 +2683,7 @@ static void xEntDebugDraw(const xEnt* xent)
     xBoundDraw(&xent->bound);
 }
 
+#if RAT || ROTU
 static void xEntDebugIPad(xEnt* xent)
 {
     F32 now = iTimeDiffSec(iTimeGet());
@@ -2752,6 +2759,7 @@ static void xEntDebugIPad(xEnt* xent)
         }
     }
 }
+#endif
 
 static void xModCollCB();
 static void xModCollInit()
@@ -2882,8 +2890,10 @@ static void xModCollCB()
             xprintf("0x%08x %3d %6dK %7d %6.4f %s\n", mc->owner->model->Data, mc->nusing,
                     mc->ctime >> 10, mc->ltime, mc->frac, xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_LTime;
+#endif
     }
     else if (mcmode == eModCollMode_LTime) {
         qsort(smcrecs, num_mcrecs, sizeof(xModCollRec), CmpModCollLtime);
@@ -2894,12 +2904,16 @@ static void xModCollCB()
             xprintf("0x%08x %3d %6dK %7d %6f %s\n", mc->owner->model->Data, mc->nusing,
                     (S32)(mc->ctime >> 10), (S32)mc->ltime, mc->frac, xSceneID2Name(globals.sceneCur, mc->owner->id));
         }
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_C))
             mcmode = eModCollMode_None;
+#endif
     } else {
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) {
             mcmode = eModCollMode_CTime;
         }
+#endif
     }
     for (i = 0, mc = mcrecs; i < num_mcrecs; i++, mc++) {
         mc->ltime = 0;

@@ -3892,6 +3892,7 @@ void DoDamageTweakCB(const tweak_info&)
 }
 #endif
 
+#if RAT || ROTU
 void DebugLightOnCB(const tweak_info& info)
 {
     zCommonPlayer* player = (zCommonPlayer*)info.context;
@@ -3911,6 +3912,7 @@ void DebugLightOnCB(const tweak_info& info)
         xLightDestroyTemp_L(player->light, 2704);
     }
 }
+#endif
 } // namespace
 
 #if RAT || ROTU
@@ -3933,7 +3935,9 @@ void zCommonPlayer::SetupTweaks()
 #endif
 
     xAUTOTWEAK(prefix, "Carry|Sphere correction", &CARRY_SPHERE_CORRECTION, 0.01f, 1000.0f, NULL, NULL, 0, false);
+#if RAT || ROTU
     zFX::light_dust::add_tweaks(prefix, &grab_dust_config);
+#endif
 
     xAUTOTWEAK(prefix, "Jaw|Camera Dist Far", &JAW_CAMERA_DIST_FAR, 0.0f, 1000.0f, NULL, NULL, 0, false);
     xAUTOTWEAK(prefix, "Jaw|Camera Dist Near", &JAW_CAMERA_DIST_NEAR, 0.0f, 1000.0f, NULL, NULL, 0, false);
@@ -4080,8 +4084,10 @@ void zCommonPlayer::SetupTweaks()
     xAUTOTWEAK(prefix, "Move Speeds|Skid stop time", &skidStopDecelTime, 0.0f, 10000.0f, NULL, NULL, 0, false);
     xAUTOTWEAK(prefix, "Move Speeds|Skid stop lerp time", &skidStopLerpTime, 0.0f, 10000.0f, NULL, NULL, 0, false);
 
+#if RAT || ROTU
     static const tweak_callback debugLightOn = { DebugLightOnCB };
     xAUTOTWEAK_BOOL(prefix, "DebugLight", &lightOn, &debugLightOn, this, 0, false);
+#endif
 
     sprintf(prefix, "Player|%s|Combat", xSceneID2Name(xglobals->sceneCur, id));
     GetCombat()->SetupTweaks(prefix, this, GetBoneNames(), model->BoneCount);

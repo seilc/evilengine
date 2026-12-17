@@ -5387,7 +5387,9 @@ static void zSceneRenderPostFX()
 #endif
 
 #if DEBUG
+#if RAT || ROTU
     xLightDebugRender();
+#endif
 #endif
 
     if (zGameModeGet() == eGameMode_Intro) {
@@ -5676,6 +5678,7 @@ void zSceneDebugModeCB()
 
         xprintf("[Sq]  = LoadTime - Dump full stats\n");
 
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
             iprintf("...restart game\n");
             show_loadtime = FALSE;
@@ -5690,6 +5693,7 @@ void zSceneDebugModeCB()
         else if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) {
             xSTReportLoadTimes(0, FALSE);
         }
+#endif
 
         if (show_loadtime && show_allscene) xSTReportLoadTimes(0, TRUE);
         else if (show_loadtime) xSTReportLoadTimes(scnid, TRUE);

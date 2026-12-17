@@ -78,7 +78,9 @@ void xBoulderGenerator_EventCB(xBase*, xBase* to, U32 toEvent, const F32* toPara
 void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg);
 
 #if DEBUG
+#if RAT || ROTU
 void xEntBoulderDebugModeCB();
+#endif
 void xEntBoulder_DebugID(S32 id);
 S32 xEntBoulder_AllowL3(); // UNUSED
 void xEntBoulder_SetSnapCamera();

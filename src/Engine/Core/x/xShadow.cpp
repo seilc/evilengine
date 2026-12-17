@@ -1221,6 +1221,7 @@ xTWEAKABLE F32 zamt = 0.05f;
 #if DEBUG || RELEASE
 void xShadowDebug()
 {
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         shadow_tri_outline ^= 1;
     }
@@ -1236,6 +1237,7 @@ void xShadowDebug()
         SHADOW_BIAS_AMT *= -1.0f;
         shadow_normal_flip ^= 1;
     }
+#endif
 
     if (shadow_normal_flip)
         xprintf("shadow normals flipped\n");
@@ -1243,11 +1245,13 @@ void xShadowDebug()
         xprintf("shadowmap pipeline enabled\n");
     }
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->On(k_XPAD_LEFT))
         zlim -= zamt;
     if (zPad::GetDebugPad()->On(k_XPAD_RIGHT)) {
         zlim += zamt;
     }
+#endif
 
     F32 f = 100.0f / MAX(gStats.shadow, 1);
     xStats* st = &gStats;

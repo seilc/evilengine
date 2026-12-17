@@ -363,7 +363,9 @@ namespace {
         void on_collapse(const value_type& v);
         void convert_mem_to_tweak(const value_type& v, void* value);
         void convert_tweak_to_mem(const value_type& v, void* value);
+#if RAT || ROTU
         S32 timed_move(F32 dt);
+#endif
         void expand_all(size_t at);
         U16 get_index(const value_type& v);
         void load_tweaks();
@@ -613,6 +615,7 @@ namespace {
         {
             flush_and_relink();
             if (!values_size) return;
+#if RAT || ROTU
             bool edit_pad = zPad::GetDebugPad()->Pressed(k_XPAD_A);
             value_type& sv = values[selected];
 
@@ -767,6 +770,7 @@ namespace {
                 }
                 else moving = false;
             }
+#endif
         }
 
         tweak_info* find(const substr& name)
@@ -1375,10 +1379,14 @@ namespace {
             fit_value(value_box, v, y, 0.6f, 0.98f, 0.0f, DTF_NO_SCALE_VALUE);
 #endif
 
+#if RAT || ROTU
             if ((v.flags & DTF_SELECTED) && zPad::GetDebugPad()->Pressed(k_XPAD_A) &&
                 !(v.flags & DTF_READ_ONLY))
                 value_box.font.color = tweak_box_value_press_color[v.type];
             else if ((v.flags & DTF_SELECTED) && editting)
+#else
+            if ((v.flags & DTF_SELECTED) && editting)
+#endif
                 value_box.font.color = tweak_box_value_edit_color[v.type];
             else if (v.flags & DTF_READ_ONLY)
                 value_box.font.color = tweak_box_value_read_only_color[v.type];
@@ -2021,6 +2029,7 @@ namespace {
             return true;
         }
 
+#if RAT || ROTU
         S32 timed_move(F32 dt)
         {
             if (!moving) {
@@ -2040,6 +2049,7 @@ namespace {
             move_time -= inc * inc_time;
             return inc;
         }
+#endif
 
         void refresh_dump_file()
         {

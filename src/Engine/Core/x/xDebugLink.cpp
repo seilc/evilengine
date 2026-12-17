@@ -95,6 +95,7 @@ eError xDebugLink::UpdateSceneObject(char* receivedBuffer)
         switch (baseAsset->baseType) {
         case eBaseTypeSpline: {
             memcpy(asset, receivedBuffer, mAssetDataReceivedSize);
+#if RAT || ROTU
             asset = (char*)Spline_Read(NULL, 0, asset, mAssetDataReceivedSize, &mAssetDataReceivedSize);
 
             xDebugLinkPrintf("Updating Camera Curves. Searching for Curve: (0x%X)\n", mAssetToUpdate);
@@ -131,14 +132,19 @@ eError xDebugLink::UpdateSceneObject(char* receivedBuffer)
                     }
                 }
             }
+#else
+            asset = (char*)x::Spline_Read(NULL, 0, asset, mAssetDataReceivedSize, &mAssetDataReceivedSize);
+#endif
 
             break;
         }
+#if RAT || ROTU
         case eBaseTypeUnknown:
             if (zNPCAsset_IsNPC(*(xDynAsset*)asset)) {
                 xDebugLinkPrintf("Unable to update scene object (0x%X) because it's an NPC\n", mAssetToUpdate);
                 return eUnableToFindAsset;
             }
+#endif
 
         default:
             sceneObject = zSceneFindObject(mAssetToUpdate);

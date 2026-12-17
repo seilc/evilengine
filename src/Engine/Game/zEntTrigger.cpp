@@ -463,9 +463,11 @@ void zEntTriggerReset(zEntTrigger* ent)
     }
     }
 #if DEBUG || RELEASE
+#if RAT || ROTU
     if ((ent->Asset().flags & eCameraTransitionVolume) && ent->camTransition) {
         ent->camTransition->Reset();
     }
+#endif
 #endif
 }
 
@@ -526,6 +528,7 @@ static void zEntTriggerDMUsage()
 
 static void zEntTriggerDMKeystroke()
 {
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_UP)) {
         g_dblog_solidtrig = (g_dblog_solidtrig + 1) % 3;
     }
@@ -543,6 +546,7 @@ static void zEntTriggerDMKeystroke()
         g_dblog_listtrig = !g_dblog_listtrig;
     }
     else if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) sDebugTriggerIdx--;
+#endif
 
     if (sDebugTriggerIdx >= globals.sceneCur->numTrigs) {
         sDebugTriggerIdx = -1;

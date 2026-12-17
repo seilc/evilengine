@@ -3259,8 +3259,10 @@ void debug_mode_fontperf()
     F32 dbloop_fps = gRealTimeElapsed != 0.0f ? 1.0f / gRealTimeElapsed : 0.0f;
     xprintf("FPS=%2.2f CPU(ms) %2.2f (%%) %2.2f%%\n", dbloop_fps, avg_cpu_time, avg_frame_percent);
     static bool on = true;
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A))
         on = !on;
+#endif
     if (on) {
         xprintf("The following text loads up the font rendering with lots of work\n");
         char buf[512] = "0mow0owo0mwo0mw0omw0omw0omw0omw0omw0owm0wom0x"

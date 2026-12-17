@@ -1167,6 +1167,7 @@ void xCamDebug::start()
 
 void xCamDebug::update(xScene&, F32 dt)
 {
+#if RAT || ROTU || !(DEBUG || RELEASE)
     F32 turn_mult = 1.0f + (cfg.slow_turn - 1.0f) * slow_input;
     F32 move_mult = 1.0f + (cfg.slow_move - 1.0f) * slow_input;
 
@@ -1192,6 +1193,7 @@ void xCamDebug::update(xScene&, F32 dt)
     spatial.coord.cart += dat;
 
     coord_to_world(mat.pos, spatial.coord.cart);
+#endif
 }
 
 void xCamDebug::refresh_input()
@@ -1206,6 +1208,7 @@ void xCamDebug::refresh_input()
     }
 #endif
 
+#if RAT || ROTU || !(DEBUG || RELEASE)
     if (zPad::GetDebugPad()->On(k_XPAD_LEFT))
         dpad.x = -1.0f;
     else if (zPad::GetDebugPad()->On(k_XPAD_RIGHT))
@@ -1217,6 +1220,7 @@ void xCamDebug::refresh_input()
     else if (zPad::GetDebugPad()->On(k_XPAD_DOWN))
         dpad.y = 1.0f;
     else dpad.y = 0.0f;
+#endif
 }
 
 #if DEBUG || RELEASE

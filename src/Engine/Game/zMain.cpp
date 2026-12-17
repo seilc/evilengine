@@ -1222,8 +1222,10 @@ static void zMainRegisterDebugModeCallbacks()
 #if DEBUG
     xDebugModeAdd("DM_TIMER", zTimerDebugModeCB);
     xDebugModeAdd("DM_SCENE", zSceneDebugModeCB);
+#if RAT || ROTU
     S32 DM_BOULDER = xDebugModeAdd("DM_BOULDER", xEntBoulderDebugModeCB);
     xEntBoulder_DebugID(DM_BOULDER);
+#endif
     xDebugModeAdd("DM_QUICKCULL", xQuickCullDebugCB);
 #endif
 #endif

@@ -521,9 +521,11 @@ U32 xDebugBoing()
         }
     } while (!SkipButtonPressedAnyPad());
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_B)) {
         return 1;
     }
+#endif
     return 0;
 }
 #endif
@@ -928,7 +930,9 @@ static void NextNameScreenShotCallback(const tweak_info&, void* value)
     *str = it;
 }
 
+#if RAT || ROTU
 static S32 envmode;
+#endif
 #endif
 
 void xDebugModeService()
@@ -995,6 +999,7 @@ void xDebugModeService()
     } else if (gScreenDump == exSD_MASSIVE_RESET) {
         gScreenDump = exSD_NONE;
     }
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Active()) {
         if (xglobals->PlaybackMode <= 2) {
             if (zPad::GetDebugPad()->Pressed(k_XPAD_START)) {
@@ -1012,7 +1017,6 @@ void xDebugModeService()
         }
         xSBReset(&screenSB);
 
-#if RAT || ROTU
         if (xglobals->sceneCur) {
             if (CURPLAYERS[0]->model && CURPLAYERS[0]->model->Mat) {
                 char str[8];
@@ -1033,7 +1037,6 @@ void xDebugModeService()
                 }
             }
         }
-#endif
 
         static S32 delay_switch = 0;
         if (zPad::GetDebugPad()->Pressed(k_XPAD_L1) && zPad::GetDebugPad()->Pressed(k_XPAD_R1)) {
@@ -1261,6 +1264,7 @@ void xDebugModeService()
     }
 #endif
 #endif
+#endif
 }
 
 #if DEBUG || RELEASE
@@ -1483,6 +1487,7 @@ void xDebugGraphService()
     F32 x, y, angle, mag, scale;
     U32 stack, val, stack_it, n;
     if (xDebugModeGet() == 9) {
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_R2)) g_xgdb_usage = !g_xgdb_usage;
 
         if (zPad::GetDebugPad()->Pressed(k_XPAD_L2)) {
@@ -1527,6 +1532,7 @@ void xDebugGraphService()
             if (zPad::GetDebugPad()->Pressed(k_XPAD_C)) gDG.flags ^= 0x2;
             if (zPad::GetDebugPad()->Pressed(k_XPAD_D)) gDG.flags ^= 0x1;
         }
+#endif
 
         if (gDG.flags & 0x2)
             xprintf("additive\n");
@@ -1827,6 +1833,7 @@ void debug_mode_page()
         page = 0;
     }
 
+#if RAT || ROTU
     static S32 delay_switch = 0;
     if (zPad::GetDebugPad()->Pressed(k_XPAD_UP)) {
         selected--;
@@ -1865,6 +1872,7 @@ void debug_mode_page()
         delay_switch = 0;
     }
     else delay_switch = 0;
+#endif
 
     while (selected < 0) {
         selected += 20;
@@ -1897,11 +1905,13 @@ void debug_mode_page()
         page = numPages - 1;
     }
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         S32 mode = selected + page * 20;
         xDebugModeSet(sDebugModeData[mode].virtualID);
         return;
     }
+#endif
 
     xprintf("\n");
 

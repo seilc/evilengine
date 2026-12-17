@@ -1488,7 +1488,11 @@ static F32 graph_path_dist;
 void zCamPlayer::debug_update(F32)
 {
     graph_ydelta = last_result.loc.y - result.loc.y;
+#if RAT
     graph_height = result.loc.y - result.origin.y - (get_current_default_height() + zone.cur.dist * isin(tweak::zone_rest::phi));
+#else
+    graph_height = result.loc.y - result.origin.y - (tweak::pivot_height + zone.cur.dist * isin(tweak::zone_rest::phi));
+#endif
     graph_path_dist = path.total_distance();
 }
 
@@ -1499,11 +1503,19 @@ void zCamPlayer::debug_render()
     losbar.debug_render();
 
     if (xCam::debug.flags & 0x1) {
+#if RAT
         xVec3 origin = { result.origin.x, result.origin.y + get_current_default_height(), result.origin.z };
         xDrawSetColor(xCam::debug.color[2]);
         xDrawSphere2(&origin, 0.25f, 7);
 
         xVec3 mount_loc = { result.origin.x, result.origin.y + mount_offset + get_current_default_height(), result.origin.z };
+#else
+        xVec3 origin = { result.origin.x, result.origin.y + tweak::pivot_height, result.origin.z };
+        xDrawSetColor(xCam::debug.color[2]);
+        xDrawSphere2(&origin, 0.25f, 7);
+
+        xVec3 mount_loc = { result.origin.x, result.origin.y + mount_offset + tweak::pivot_height, result.origin.z };
+#endif
         xDrawSetColor(xCam::debug.color[0]);
         xDrawSphere(&mount_loc, 0.2f);
     }

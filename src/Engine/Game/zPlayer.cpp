@@ -646,10 +646,12 @@ void zPlayer::SetupTweaks()
 
     const char* prefix = "Player|Controls|";
     char buffer[128];
+#if RAT || ROTU
     xAUTOTWEAK_SELECT_VAR(prefix, BUTTON_JUMP, BUTTON_NAMES, BUTTON_DEFINITIONS, BUTTON_COUNT, NULL, NULL, 0, true);
     xAUTOTWEAK_SELECT_VAR(prefix, BUTTON_ACTION_MOVE, BUTTON_NAMES, BUTTON_DEFINITIONS, BUTTON_COUNT, NULL, NULL, 0, true);
     xAUTOTWEAK_SELECT_VAR(prefix, BUTTON_OTHER_MOVE, BUTTON_NAMES, BUTTON_DEFINITIONS, BUTTON_COUNT, NULL, NULL, 0, true);
     xAUTOTWEAK_SELECT_VAR(prefix, BUTTON_CONTEXT_MOVE, BUTTON_NAMES, BUTTON_DEFINITIONS, BUTTON_COUNT, NULL, NULL, 0, true);
+#endif
 
     tweak::add_tweaks();
 
@@ -1319,6 +1321,7 @@ void zPlayer::Update_SlowMotion(F32)
         return;
     }
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_DOWN)) {
         if (++globals.slowdown > 6) {
             globals.slowdown = 0;
@@ -1341,6 +1344,7 @@ void zPlayer::Update_SlowMotion(F32)
         iprintf("Disabling Motion Blur");
         iCameraMotionBlurActivate(0);
     }
+#endif
 }
 #endif
 
@@ -2213,11 +2217,13 @@ void zPlayer::EndUpdate(F32 dt)
     zCamGetDebugMode(&pDebugCamMtx);
     if (pDebugCamMtx) {
         DECOMP_FORCEVREGS(0, 0);
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Pressed(k_XPAD_L2 | k_XPAD_R2)) {
             xVec3 vCameraPos = pDebugCamMtx->pos, vDropPos;
             vDropPos.AddScale(vCameraPos, pDebugCamMtx->at, 6.0f);
             frame->mat.pos = vDropPos;
         }
+#endif
     }
 #endif
 

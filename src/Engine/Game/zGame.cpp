@@ -1321,8 +1321,10 @@ void zGameLoop()
         xDebugUpdate();
 
 #if DEBUG || RELEASE
+#if RAT || ROTU
         if (zPad::GetDebugPad()->Active() && xDebugModeGet() == 2)
             xDebugTweakRender();
+#endif
 #endif
 
         xDebugGraphRender();
@@ -1954,12 +1956,14 @@ static void zGameUpdateMode()
 #endif
 
 #if DEBUG || RELEASE
+#if RAT || ROTU
             if (zPad::GetDebugPad()->Active() && (g_hiphopResetOnly || (zPad::GetDebugPad()->On(k_XPAD_E) && zPad::GetDebugPad()->Pressed(k_XPAD_A)))) {
                 iprintf("resetting scene\n");
                 g_hiphopResetOnly = FALSE;
 
                 zSceneBlastDoorReset();
             }
+#endif
 #endif
         }
         else if (gGameState == eGameState_GameStats) {
@@ -2462,6 +2466,7 @@ static void zGame_DM_reloadCB()
         return;
     }
 
+#if RAT || ROTU
     if (zPad::GetDebugPad()->Pressed(k_XPAD_A)) {
         g_hiphopReloadHIP = TRUE;
         zGame_hiphop_setupPending(zscn, &fakePortal, &fakePortalAsset);
@@ -2477,6 +2482,7 @@ static void zGame_DM_reloadCB()
         zGame_hiphop_setupPending(zscn, &fakePortal, &fakePortalAsset);
         DBprintf(DBML_DBG, "zGame: HIP-HOP full reload triggered\n");
     }
+#endif
 }
 #endif
 
