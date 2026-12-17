@@ -222,9 +222,9 @@ struct xCam
     static void blend(xQuat& o, const xQuat& a, const xQuat& b, F32 s);
     static void blend(xCamOrientEuler& o, const xCamOrientEuler& a, const xCamOrientEuler& b, F32 s);
     static void blend3(F32& o, F32 i0, F32 i1, F32 i2, F32 s);
-    static void blend3(xVec3& o, const xVec3& i0, const xVec3& i1, const xVec3& i2, F32 s); // UNUSED
+    static void blend3(xVec3& o, const xVec3& i0, const xVec3& i1, const xVec3& i2, F32 s);
     static void blend3(xCamConfigFollow::zone_data& o, const xCamConfigFollow::zone_data& i0,
-                       const xCamConfigFollow::zone_data& i1, const xCamConfigFollow::zone_data& i2, F32 s); // UNUSED
+                       const xCamConfigFollow::zone_data& i1, const xCamConfigFollow::zone_data& i2, F32 s);
     static void spring_interp(F32& s, F32& v, F32 s0, F32 s1, F32 dt, F32 speed, F32 e);
     static void spring_interp(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e);
     static inline void spring_interp(xVec3& s, xVec3& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e);
@@ -669,7 +669,6 @@ inline void xCam::blend3(F32& o, F32 i0, F32 i1, F32 i2, F32 s)
     o = i1 + s * (s >= 0.0f ? i2 - i1 : i1 - i0);
 }
 
-// UNUSED (code from Incredibles GC)
 inline void xCam::blend3(xVec3& o, const xVec3& i0, const xVec3& i1, const xVec3& i2, F32 s)
 {
     blend3(o.x, i0.x, i1.x, i2.x, s);
@@ -677,7 +676,6 @@ inline void xCam::blend3(xVec3& o, const xVec3& i0, const xVec3& i1, const xVec3
     blend3(o.z, i0.z, i1.z, i2.z, s);
 }
 
-// UNUSED (code from Incredibles GC)
 inline void xCam::blend3(xCamConfigFollow::zone_data& o, const xCamConfigFollow::zone_data& i0,
                          const xCamConfigFollow::zone_data& i1, const xCamConfigFollow::zone_data& i2, F32 s)
 {

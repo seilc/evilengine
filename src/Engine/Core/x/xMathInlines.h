@@ -75,7 +75,6 @@ inline F32 xasin(F32 x)
     return std::asinf(x);
 }
 
-// UNUSED (code from RotU GC)
 inline F32 xatan(F32 x)
 {
     return std::atanf(x);
