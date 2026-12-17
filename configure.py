@@ -93,7 +93,17 @@ UNOFFICIAL_ROTU = {
         True,
     ),
 }
-UNOFFICIAL = {f"ROTU/{v}/{c}": build for v in VERSIONS["ROTU"] for c, build in UNOFFICIAL_ROTU.items()}
+# Incredibles' unofficial builds, each over its version's own MASTER split.
+# Its RenderWare (3.7.0.2 build 10), MSL, and Bink are the builds Rat links.
+# Its Dolphin SDK, from 2003, and its FMOD 3.73 are older than Rat's.
+UNOFFICIAL_INCREDIBLES = {
+    # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
+    "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
+}
+UNOFFICIAL = {
+    **{f"ROTU/{v}/{c}": build for v in VERSIONS["ROTU"] for c, build in UNOFFICIAL_ROTU.items()},
+    **{f"INCREDIBLES/{v}/{c}": build for v in ["US"] for c, build in UNOFFICIAL_INCREDIBLES.items()},
+}
 
 ALL_VERSIONS = sorted({v for versions in VERSIONS.values() for v in versions})
 # The bare words name one list each
