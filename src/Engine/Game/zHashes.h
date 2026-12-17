@@ -41,6 +41,7 @@
 #define HASH_BOIL2                              0x9132385E // xStrHash("BOIL2")
 #define HASH_BOIL3                              0x9132385F // xStrHash("BOIL3")
 #define HASH_BOIL4                              0x91323860 // xStrHash("BOIL4")
+#define HASH_boss_bombvoyage_BV_bind_MINF       0x5246FF4A // xStrHash("boss_bombvoyage_BV_bind.MINF")
 #define HASH_BOSS_BRAIN_EFFECT                  0xD6F58330 // xStrHash("BOSS_BRAIN_EFFECT")
 #define HASH_boss_crust_dome                    0xEFABF071 // xStrHash("boss_crust_dome")
 #define HASH_boss_crust_head                    0xF032825E // xStrHash("boss_crust_head")
