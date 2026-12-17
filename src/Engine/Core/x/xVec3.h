@@ -343,6 +343,7 @@ void xVec3AddScaled(xVec3& o, const xVec3& a, const xVec3& b, F32 scale);
 #endif
 void xVec3Sub(xVec3* o, const xVec3* a, const xVec3* b);
 void xVec3Sub(xVec3& o, const xVec3& a, const xVec3& b);
+void xVec3SubXZ(xVec3& o, const xVec3& a, const xVec3& b);
 void xVec3SubFrom(xVec3* a, const xVec3* b);
 void xVec3SubFrom(xVec3& a, const xVec3& b);
 void xVec3SMul(xVec3* o, const xVec3* v, F32 s);
