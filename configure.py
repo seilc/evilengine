@@ -995,6 +995,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCTurret.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCWaterhose.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCWeapon.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zRubbleSystem.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zshell.cpp"),
             GameObject(Matching, "Engine/Game/in/zSlide.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zSlideTrack.cpp"),
