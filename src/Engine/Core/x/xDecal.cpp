@@ -161,7 +161,9 @@ namespace
             xAUTOTWEAK_VAR(prefix, debug::cast_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::cast_test::dist_min, 0, true);
             xAUTOTWEAK_VAR(prefix, debug::cast_test::sweep_arc, 0.0f, 180.0f, &cb_tweak_convert_degrees, NULL, 0, true);
             xAUTOTWEAK_VAR(prefix, debug::cast_test::sweep_speed, 0.0f, 100.0f, NULL, NULL, 0, true);
+#if !IN_JUL19
             xAUTOTWEAK_SELECT_VAR(prefix, debug::cast_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
+#endif
             xAUTOTWEAK_SELECT_VAR(prefix, debug::cast_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
 
             xAUTOTWEAK_BOOL_VAR(prefix, debug::emit_test::cycle, NULL, NULL, 0, true);
@@ -169,7 +171,9 @@ namespace
             xAUTOTWEAK_VAR(prefix, debug::emit_test::size, 0.0f, 100.0f, NULL, NULL, 0, true);
             xAUTOTWEAK_VAR(prefix, debug::emit_test::dist_min, 0.0f, 100.0f, &cb_tweak_force_lteq, &debug::emit_test::dist_max, 0, true);
             xAUTOTWEAK_VAR(prefix, debug::emit_test::dist_max, 0.0f, 100.0f, &cb_tweak_force_gteq, &debug::emit_test::dist_min, 0, true);
+#if !IN_JUL19
             xAUTOTWEAK_SELECT_VAR(prefix, debug::emit_test::blend_mode, (const char**)blend_mode_labels, (S32*)NULL, MAX_BLEND_MODE, NULL, NULL, 0, true);
+#endif
             xAUTOTWEAK_SELECT_VAR(prefix, debug::emit_test::texture, all_texture_labels, all_texture_ids, all_texture_count, NULL, NULL, 0, true);
             xAUTOTWEAK_MESSAGE(prefix, "debug|emit_test|\001Emit from Camera", "Go!", &cb_emit_from_camera, NULL, 0, false);
             xAUTOTWEAK_MESSAGE(prefix, "debug|emit_test|\001Clear", "Go!", &cb_emit_clear, NULL, 0, false);

@@ -747,7 +747,9 @@ bool iSndPlay(xSndVoiceInfo* vp)
         xASSERT_L(870, pSndInfo && (pSndInfo->isStreamed()==false));
         xASSERT_L(871, pSoundBankInfo->pFMusicMod);
         xASSERT_L(872, FMUSIC_GetOpenState(pSoundBankInfo->pFMusicMod) == 0);
+#if !IN_JUL19
         xASSERT_L(873, pSndInfo->uAudioSampleIndex < FMUSIC_GetNumSamples(pSoundBankInfo->pFMusicMod));
+#endif
         pSample = FMUSIC_GetSample(pSoundBankInfo->pFMusicMod, pSndInfo->uAudioSampleIndex);
         xASSERT_L(875, pSample);
         if (!pSample) {

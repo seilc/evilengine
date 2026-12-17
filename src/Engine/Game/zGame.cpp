@@ -1312,8 +1312,10 @@ void zGameLoop()
         zRenderState(SDRS_Font);
 #endif
 
+#if !IN_JUL19
         if (globals.PlaybackMode && !globals.ForceCutscene && globals.PlaybackFlashDemo)
             zGameDemoText(iTimeGetGame());
+#endif
 #endif
 
         xFontPrintTopText();
