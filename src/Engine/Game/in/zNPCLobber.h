@@ -1,7 +1,7 @@
 #ifndef ZNPCLOBBER_H
 #define ZNPCLOBBER_H
 
-#include "xEvent.h"
+#include "zEvent.h"
 #include "zNPCCommon.h"
 #include "zNPCBehavior.h"
 #include "zNPCMelee.h"
@@ -91,7 +91,7 @@ namespace zNPC
                                   xBase* to_param_widget, U32 to_param_widget_id)
         {
             switch (to_event) {
-            case eEventSetShotDelay:
+            case UNUSED_eEventSetShotDelay:
                 delay = *to_param;
                 break;
             }

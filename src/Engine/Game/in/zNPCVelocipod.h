@@ -323,7 +323,7 @@ namespace zNPC
             const char* noise_name;
             get_parameter("FlyingNoiseGroup", &noise_name, "FlyingNoise");
             flying_noise_group = xSndMgrGetSoundGroup(xStrHash(noise_name));
-            flying_noise = ISNDHANDLE_INVALID;
+            flying_noise = XSNDMGR_INVALID_SND_HANDLE;
             T::setup();
         }
 
@@ -341,7 +341,7 @@ namespace zNPC
 #endif
                 if (!started) {
                     started = true;
-                    if (flying_noise == ISNDHANDLE_INVALID) {
+                    if (flying_noise == XSNDMGR_INVALID_SND_HANDLE) {
                         flying_noise = xSndMgrPlay(flying_noise_group, xSnd_FOLLOW, NULL, NULL, this);
                     }
                 } else if (get_current_behavior() == &death_state) {
@@ -359,9 +359,9 @@ namespace zNPC
 #if !IN_JUL19
         void stop_sound()
         {
-            if (flying_noise != ISNDHANDLE_INVALID) {
+            if (flying_noise != XSNDMGR_INVALID_SND_HANDLE) {
                 xSndMgrStop(flying_noise);
-                flying_noise = ISNDHANDLE_INVALID;
+                flying_noise = XSNDMGR_INVALID_SND_HANDLE;
             }
         }
 #endif
