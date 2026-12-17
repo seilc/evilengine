@@ -202,6 +202,9 @@ struct xResponseCurve
         return _values;
     }
 
+    U32 nodes() const { return _nodes; }
+    const void* get_curve() const { return curve; }
+
     F32 start_t() const { xASSERT_L(1007, valid()); return curve->t; }
 
     F32 end_t() const { xASSERT_L(1010, valid()); return get_node(_nodes - 1)->t; }

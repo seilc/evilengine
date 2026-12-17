@@ -652,7 +652,18 @@ inline void xQuatToLookVec(const xQuat* q, xVec3* v)
     v->z = 1.0f - txx - tyy;
 }
 
-inline F32 xQuatGetAngle(const xQuat* q); // UNUSED
+inline F32 xQuatGetAngle(const xQuat* q)
+{
+    if (q->s > 0.99999f) {
+        return 0.0f;
+    }
+
+    if (q->s < -0.99999f) {
+        return 2.0f * M_PI;
+    }
+
+    return 2.0f * xacos(q->s);
+}
 
 inline F32 xQuatGetAngleDiff(const xQuat* q0, const xQuat* q1)
 {
