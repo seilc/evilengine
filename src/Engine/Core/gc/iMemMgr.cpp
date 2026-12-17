@@ -771,7 +771,7 @@ void iMemMgrDumpActiveList()
 
 U32 iMemMgrTotalArenaUsage()
 {
-#if DEBUG
+#ifdef RWDEBUG
     U32 totalAllocated = 0, totalFree = 0, largestAllocated = 0, largestFree = 0, smallestAllocated = 0, smallestFree = 0;
     if (hackResourceArenaPointer) {
         _rwResHeapGetStats(hackResourceArenaPointer, &totalAllocated, &totalFree, &largestAllocated, &largestFree, &smallestAllocated, &smallestFree);
