@@ -993,6 +993,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCSmoke.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCStreamer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCTurret.cpp"),
+            GameObject(Matching, "Engine/Game/in/zNPCVelocipod.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCWaterhose.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCWeapon.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zRubbleSystem.cpp", sym="on"),
