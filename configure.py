@@ -107,6 +107,7 @@ UNOFFICIAL_INCREDIBLES = {
     # RenderWare is RELEASE's, release objects from Rat R with Incredibles' own nbtGen.c and baclump.c.
     # Rat D's RenderWare is built with RWDEBUG, and it lacks RpWorldGetBBox and RpAtomicStreamRead/Write.
     # So Incredibles' DEBUG game code is built without RWDEBUG (cflags_game).
+    # GX is Rat R's too (release_gx), since release RenderWare's GXEnd leaves debug GX's GXBegin state set.
     # The runtime's runtime.c is Incredibles' own, with the _savegpr_14 that release RenderWare calls.
     # OSFatal.c is the Sep 2004 builds' own, as in RELEASE.
     # xDraw.cpp joins the link, as RELEASE's.
@@ -122,7 +123,7 @@ UNOFFICIAL_INCREDIBLES = {
         ),
         True,
         ["Engine/Core/x/xDraw.cpp"],
-        ("RAT/PROTO/RELEASE", ("rwsdk/",)),
+        ("RAT/PROTO/RELEASE", ("rwsdk/", "dolphin/src/gx/")),
     ),
     # Incredibles RELEASE: every library object from Rat R, as RotU's, except five units.
     # Rat R has FMOD 3.74 too, and the Apr 2004 Dolphin SDK, whose OSAlloc.c has the heap checks R calls.
@@ -541,8 +542,12 @@ sdk_char_signed = ["-char signed"]
 # SDK_REVISION is each library's build date (YYYYMMDD), read from its version string.
 # A library without one gets the date most libraries carry.
 # OS and GX are the Nov 10 2004 patch, except in RELEASE, which has the unpatched Apr 5 2004 ones.
+# A DEBUG build that links release GX (UNOFFICIAL's fifth field, Rat R's units) builds it as Rat R does.
+release_gx = (
+    config.link_only and len(UNOFFICIAL[config.version]) > 4 and "dolphin/src/gx/" in UNOFFICIAL[config.version][4][1]
+)
 sdk_dates = {
-    "gx": [20041110, 20040405, 20041110, 20041110][version_num],
+    "gx": [20041110, 20040405, 20041110, 20041110][1 if release_gx else version_num],
     "os": [20041110, 20040405, 20041110, 20041110][version_num],
     "vi": 20040407,
 }
@@ -760,6 +765,10 @@ cflags_game = [
     for f in cflags_cfg_list[version_num]
     if not (GAME == "INCREDIBLES" and f == "-DRWDEBUG")
 ] + cflags_game_extra[GAME]
+# A DEBUG build that links release GX defines GX_RELEASE for its game code.
+# The GX headers then give it the release inlines, and GXSetVerifyLevel and GXSetVerifyCallback do nothing.
+if release_gx:
+    cflags_game.append("-DGX_RELEASE")
 # The game flags, each passed once, with the version's game at 1 and the others at 0.
 # A redefinition is an error where cpp_extensions is off.
 cflags_game += [f"-D{g}={int(g == GAME)}" for g in GAME_FLAGS]
@@ -785,7 +794,7 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.2.5n",
-        "cflags": [*cflags_sdk, sdk_revision(lib_name)],
+        "cflags": [*(cflags_sdk_release if lib_name == "gx" and release_gx else cflags_sdk), sdk_revision(lib_name)],
         "progress_category": "sdk",
         "objects": objects,
     }
