@@ -950,6 +950,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zDashCam.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zDashPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zDashTrack.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zDuplicator.cpp"),
             GameObject(Matching, "Engine/Game/in/zElastiGirlPlayer.cpp"),
             GameObject(Matching, "Engine/Game/in/zHudBossMeter.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zHudDashMeter.cpp", sym="on"),
