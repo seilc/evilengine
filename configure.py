@@ -71,6 +71,8 @@ MODES = ["CONFIGURE", "PROGRESS"]
 # With `libraries`, the other version's whole library list replaces the game's.
 # With it, the other version's game units the tree builds for this game also join the link (link_order, below).
 # An optional fourth field, `extra`, lists more such units by source path, ones the other version's MASTER links too.
+# An optional fifth field, a third version and unit path prefixes, takes those libraries from the third version's
+# split, its units in its own order in place of the other version's.
 #
 # RotU's unofficial builds are the same for each of its versions, each over its own MASTER split.
 UNOFFICIAL_ROTU = {
@@ -100,6 +102,28 @@ UNOFFICIAL_ROTU = {
 UNOFFICIAL_INCREDIBLES = {
     # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
     "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
+    # Incredibles DEBUG: every library object from Rat D, as RotU's, except RenderWare and three units.
+    # Rat D has the only debug Dolphin SDK (Nov 2004) and FMOD 3.74, whose FMUSIC_GetNumSamples an assert calls.
+    # RenderWare is RELEASE's, release objects from Rat R with Incredibles' own nbtGen.c and baclump.c.
+    # Rat D's RenderWare is built with RWDEBUG, and it lacks RpWorldGetBBox and RpAtomicStreamRead/Write.
+    # So Incredibles' DEBUG game code is built without RWDEBUG (cflags_game).
+    # The runtime's runtime.c is Incredibles' own, with the _savegpr_14 that release RenderWare calls.
+    # OSFatal.c is the Sep 2004 builds' own, as in RELEASE.
+    # xDraw.cpp joins the link, as RELEASE's.
+    "DEBUG": (
+        "RAT/PROTO/DEBUG",
+        lambda name: not name.startswith("in/")
+        and name
+        not in (
+            "rwsdk/plugin/matfx/gcn/nbtGen.c",
+            "rwsdk/world/baclump.c",
+            "PowerPC_EABI_Support/Runtime/Src/runtime.c",
+            "dolphin/src/os/OSFatal.c",
+        ),
+        True,
+        ["Engine/Core/x/xDraw.cpp"],
+        ("RAT/PROTO/RELEASE", ("rwsdk/",)),
+    ),
     # Incredibles RELEASE: every library object from Rat R, as RotU's, except five units.
     # Rat R has FMOD 3.74 too, and the Apr 2004 Dolphin SDK, whose OSAlloc.c has the heap checks R calls.
     # RotU's two exceptions hold here. RenderWare's nbtGen.c and baclump.c are Incredibles' own objects.
@@ -123,10 +147,19 @@ UNOFFICIAL_INCREDIBLES = {
 }
 # The Jul 19 prototype links older libraries than the other versions.
 # Its MASTERDEBUG keeps its own s_rint.c, which Rat MD doesn't link.
-# Its RELEASE keeps its own FMOD, an older build than Rat's, with the DTK, rint, and __cvt_ull_flt it calls.
-# It keeps its own RenderWare matfx and skin plugins too, from the same RenderWare build as Rat's.
+# Its DEBUG and RELEASE keep its own FMOD, an older build than Rat's, with the DTK, rint, and __cvt_ull_flt it calls.
+# They keep its own RenderWare matfx and skin plugins too, from the same RenderWare build as Rat's.
 # Rat R's copies lack RpMatFXGetGameCubePipeline, which only July's iModel.cpp calls.
 UNOFFICIAL_INCREDIBLES_JUL19 = {
+    "DEBUG": (
+        UNOFFICIAL_INCREDIBLES["DEBUG"][0],
+        lambda name: UNOFFICIAL_INCREDIBLES["DEBUG"][1](name)
+        and not name.startswith(("fmod/", "rwsdk/plugin/matfx/", "rwsdk/plugin/skin2/"))
+        and not name.endswith(("/dtk.c", "/s_rint.c")),
+        True,
+        UNOFFICIAL_INCREDIBLES["DEBUG"][3],
+        UNOFFICIAL_INCREDIBLES["DEBUG"][4],
+    ),
     "MASTERDEBUG": (
         UNOFFICIAL_INCREDIBLES["MASTERDEBUG"][0],
         lambda name: UNOFFICIAL_INCREDIBLES["MASTERDEBUG"][1](name) and not name.endswith("/s_rint.c"),
@@ -365,12 +398,17 @@ config.compile_only = COMPILE_ONLY
 config.link_only = not TARGET and not COMPILE_ONLY
 if config.link_only:
     foreign, picks, libraries = UNOFFICIAL[config.version][:3]
-    f_game, _, f_config = foreign.split("/")
-    config.foreign_libs = {
-        "config": Path("config") / foreign / "config.yml",
-        "elf": rat_elf(f_config) if f_game == "RAT" else None,
-        "objects": picks,
-    }
+    swap, prefixes = UNOFFICIAL[config.version][4] if len(UNOFFICIAL[config.version]) > 4 else (None, ())
+    for version, objects in [
+        (foreign, lambda name: picks(name) and not name.startswith(prefixes)),
+        *([(swap, lambda name: picks(name) and name.startswith(prefixes))] if swap else []),
+    ]:
+        f_game, _, f_config = version.split("/")
+        config.foreign_libs.append({
+            "config": Path("config") / version / "config.yml",
+            "elf": rat_elf(f_config) if f_game == "RAT" else None,
+            "objects": objects,
+        })
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -391,8 +429,8 @@ if args.map:
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = []
-if config.foreign_libs:
-    config.reconfig_deps.append(config.foreign_libs["config"])  # project.py copies it at configure time
+for foreign in config.foreign_libs:
+    config.reconfig_deps.append(foreign["config"])  # project.py copies it at configure time
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects
@@ -716,9 +754,11 @@ cflags_rat_extra_list = [
 cflags_game_extra = {"RAT": cflags_rat_extra_list[version_num], "ROTU": ["-DBUILDNUM=135"], "INCREDIBLES": ["-DBUILDNUM=0"]}
 # Each game's Game subfolder (its HI root's name), searched before Game
 game_root = {"RAT": "rt", "ROTU": "in2", "INCREDIBLES": "in"}[GAME]
+# Incredibles' DEBUG links release RenderWare (UNOFFICIAL_INCREDIBLES), so its game code is built without RWDEBUG.
 cflags_game = [
     "-i src/Engine/Game/" + game_root if f == "-i src/Engine/Game/rt" else f
     for f in cflags_cfg_list[version_num]
+    if not (GAME == "INCREDIBLES" and f == "-DRWDEBUG")
 ] + cflags_game_extra[GAME]
 # The game flags, each passed once, with the version's game at 1 and the others at 0.
 # A redefinition is an error where cpp_extensions is off.
@@ -2123,7 +2163,8 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
     - the other version's game units its game's MASTER doesn't link (its debug-only units), when the tree builds them
       for this game from shared source, and UNOFFICIAL's `extra` units, each after its predecessor there
     - the other version's libraries, with the game's own library units the predicate leaves to the game's split and
-      the other one lacks, each after its predecessor"""
+      the other one lacks, each after its predecessor, and UNOFFICIAL's fifth field's library in the third
+      version's order"""
     if module_id != 0:
         return objects
     foreign = UNOFFICIAL[config.version][0]
@@ -2153,6 +2194,11 @@ def unofficial_link_order(module_id: int, objects: List[str]) -> List[str]:
             order.insert(at, mine)
             at += 1
     libs = [name for name in f_units if not name.startswith(f_root)]
+    swap, prefixes = UNOFFICIAL[config.version][4] if len(UNOFFICIAL[config.version]) > 4 else (None, ())
+    for prefix in prefixes:
+        block = [i for i, name in enumerate(libs) if name.startswith(prefix)]
+        assert block == list(range(block[0], block[-1] + 1)), f"{prefix} isn't one run in {foreign}'s link order"
+        libs[block[0] : block[-1] + 1] = [name for name in split_units(swap) if name.startswith(prefix)]
     at = 0
     for name in objects:
         if name.startswith(f"{game_root}/"):
