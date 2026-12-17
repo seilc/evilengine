@@ -128,16 +128,8 @@ void iSndInit()
 
     iSystemARAMInit();
 
-#if RAT || ROTU
     if (FSOUND_GetVersion() < FMOD_VERSION) {
         iprintf("Error : You are using the wrong LIB version!  You should be using FMOD %.02f\n", FMOD_VERSION);
-#elif IN_JUL19
-    if (FSOUND_GetVersion() < 3.72f) {
-        iprintf("Error : You are using the wrong LIB version!  You should be using FMOD %.02f\n", 3.72f);
-#else
-    if (FSOUND_GetVersion() < 3.73f) {
-        iprintf("Error : You are using the wrong LIB version!  You should be using FMOD %.02f\n", 3.73f);
-#endif
         return;
     }
 

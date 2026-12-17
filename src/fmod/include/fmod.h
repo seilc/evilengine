@@ -1,7 +1,13 @@
 #ifndef _FMOD_H_
 #define _FMOD_H_
 
+#if IN_JUL19
+#define FMOD_VERSION 3.72f
+#elif INCREDIBLES
+#define FMOD_VERSION 3.73f
+#else
 #define FMOD_VERSION 3.74f
+#endif
 
 typedef struct FSOUND_SAMPLE FSOUND_SAMPLE;
 typedef struct FSOUND_STREAM FSOUND_STREAM;
