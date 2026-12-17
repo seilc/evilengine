@@ -365,6 +365,11 @@ private:
     motive_node** _motive_temp_tail;
 };
 
+struct widget_chunk : xBase
+{
+    widget w;
+};
+
 void init();
 void setup(); // UNUSED
 void destroy();

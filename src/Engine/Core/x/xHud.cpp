@@ -168,10 +168,6 @@ struct motive_node
     motive_node* next;
 };
 
-struct widget_chunk : xBase
-{
-    widget w;
-};
 void widget::init_base(xBase& data, const xBaseAsset& asset, size_t chunk_size)
 {
     widget_chunk& wc = (widget_chunk&)data;
