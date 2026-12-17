@@ -991,6 +991,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zshell.cpp"),
             GameObject(Matching, "Engine/Game/in/zSlide.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zSlideTrack.cpp"),
+            GameObject(Matching, "Engine/Game/in/zTurret.cpp"),
             GameObject(Matching, "Engine/Game/in/zUICustomBattleModeSelectPlayer.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zUICustomBattleModeSelectScene.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zVioletPlayer.cpp"),
