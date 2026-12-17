@@ -971,6 +971,7 @@ config.libs = [
             GameObject(Matching, "Engine/Game/in/zNPCBehavior.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCBehaviorFX.cpp"),
             GameObject(Matching, "Engine/Game/in/zNPCBossBombChopper.cpp", sym="on"),
+            GameObject(Matching, "Engine/Game/in/zNPCBossOmnidroid10.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCBotLeap.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCBotLob.cpp", sym="on"),
             GameObject(Matching, "Engine/Game/in/zNPCCar.cpp"),

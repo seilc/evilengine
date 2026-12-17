@@ -103,11 +103,13 @@ namespace zNPC
         bool clawHit; // GUESSED NAME
 #endif
 
+#if !IN_JUL19
         static zIncrediSlam::config claw_pound_config;
+#endif
 
         Om10Arm();
 #if !IN_JUL19
-        void DebugRender(); // UNUSED
+        void DebugRender(); // UNUSED, GUESSED NAME
 #endif
         void SetChkby(U8 value);
         void Reset();
@@ -353,7 +355,9 @@ namespace zNPC
         common* frozone;
         common* elastigirl;
 
+#if !IN_JUL19
         static zIncrediSlam::config body_pound_config;
+#endif
 
         Om10();
         virtual void init_npc(xEntAsset* asset);
@@ -411,14 +415,18 @@ namespace zNPC
         xVec3 PredictTarget(xEnt* target, F32 time) const;
 #endif
         bool ProcessEventAction(F32 dt);
+#if !IN_JUL19
         void damage(F32 amount);
+#endif
         void SetStageHp(S32 hp);
         void SetupStageTable();
         void NextStage();
         void SetYaw(F32 yaw);
         void TeleportTo(pointer_asset* pointer);
         void PlayerLosesStage();
+#if !IN_JUL19
         S32 FindClosestAvailableArm(const xVec3& pos) const;
+#endif
 
         xMat4x3* BaseMat() { return &frame->mat; }
         const xMat4x3* BaseMat() const { return &frame->mat; }
