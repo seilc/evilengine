@@ -426,7 +426,9 @@ void zInteraction_AddTweaks();
 void zLaunch_SceneInit(zScene* zsc);
 void zLaunch_SceneReset(zScene* zsc);
 #if INCREDIBLES
+void zInteraction_Ready(zInteraction* action);
 void zLaunch_Init(xBase& data, xDynAsset& asset, size_t asset_size);
+void zLaunch_GotoLiftState(zLaunch* launch);
 xAnimTable* zLaunch_CreateAnimTable();
 void zLift_Init(xBase& data, xDynAsset& asset, size_t asset_size);
 void zTurn_Init(xBase& data, xDynAsset& asset, size_t asset_size);
