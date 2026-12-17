@@ -35,6 +35,7 @@ namespace stats
     void add(const char* name, F32 value);
     void set(const char* name, F32 value);
     F32 get(const char* name);
+    S32 get_index_by_name(const char* name);
 }
 
 class zUICustomLevelManager : public zUICustom
@@ -85,7 +86,11 @@ private:
 
 bool zUIIncrediblesIsSceneCompleted(S32 idx);
 bool zUIIncrediblesIsSceneUnlocked(S32 idx);
+#if RAT || ROTU
 bool zUIIncrediblesAdvanceStage();
+#else
+void zUIIncrediblesAdvanceStage();
+#endif
 bool zUIIncrediblesAllGoalsCompleted(U32 i);
 bool zUIIncrediblesAllGoalsCompleted();
 S32 zUIIncrediblesGoalsCompletedInPercent();
@@ -117,12 +122,15 @@ void zUIIncrediblesSetPauseType(S32 type);
 #else
 ePauseType zUIIncrediblesGetPauseType();
 void zUIIncrediblesSetPauseType(ePauseType type);
-#endif
 void zUIIncrediblesUnlockUpToLatest(); // UNUSED
+#endif
 #if !RAT && !ROTU
 void zUIIncrediblesSetUpdateUnlock();
 #endif
 void zUIIncrediblesLoad(xSerial* serial);
+#if IN_JUL19
+void zUIIncrediblesSetLatestSceneToCur();
+#endif
 U32 zUIIncrediblesGetGameProgress();
 U32 zUIIncrediblesGetAutoSaveStage();
 
