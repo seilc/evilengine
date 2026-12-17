@@ -149,6 +149,7 @@ RwBool xRenderStateCheckState(RwRenderState state, void* desiredValue)
     return FALSE;
 }
 
+#if RAT || ROTU
 void RwRenderStateSetWrapper(RwRenderState state, void* value)
 {
     if (state == rwRENDERSTATESRCBLEND ||
@@ -179,6 +180,7 @@ RwBool RwRenderStateGetWrapper(RwRenderState state, void* value)
     }
     return ret;
 }
+#endif
 #endif
 
 void xRenderStateBlendModesSet(RwBlendFunction srcBlend, RwBlendFunction destBlend)

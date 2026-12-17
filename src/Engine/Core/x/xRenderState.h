@@ -54,10 +54,12 @@ void xRenderFixClampEnd(RpAtomic*); // UNUSED
 RwBool xRenderStateCheckBlendModes(RwBlendFunction desiredSrcBlend, RwBlendFunction desiredDestBlend);
 RwBool xRenderStateCheckState(RwRenderState state, void* desiredValue);
 void xRenderStateSetState(RwRenderState state, void* value); // UNUSED
+#if RAT || ROTU
 void RwRenderStateSetWrapper(RwRenderState state, void* value);
 #define RwRenderStateSet RwRenderStateSetWrapper
 RwBool RwRenderStateGetWrapper(RwRenderState state, void* value);
 #define RwRenderStateGet RwRenderStateGetWrapper
+#endif
 #else
 #define xRenderStateCheckBlendModes(desiredSrcBlend, desiredDestBlend) FALSE
 #define xRenderStateCheckState(state, desiredValue) FALSE
