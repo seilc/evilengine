@@ -209,7 +209,7 @@ struct xCam
     static xVec3& convert(xVec3& o, const xCamCoordCylinder& i);
     static xVec3& convert(xVec3& o, const xCamCoordSphere& i);
     static xVec3& convert(xVec3& o, const xCamCoordPolar& i);
-    static inline xCamCoordPolar& convert(xCamCoordPolar& o, const xVec3& i); // UNUSED
+    static inline xCamCoordPolar& convert(xCamCoordPolar& o, const xVec3& i);
     static xCamCoordCylinder& convert(xCamCoordCylinder& o, const xCamCoordSphere& i);
     static xCamCoordSphere& convert(xCamCoordSphere& o, const xCamCoordCylinder& i);
     static xQuat& convert(xQuat& o, const xCamOrientEuler& i);
@@ -599,7 +599,6 @@ inline xCamCoordSphere& xCam::convert(xCamCoordSphere& o, const xCamCoordCylinde
     return o;
 }
 
-// UNUSED (code from Incredibles GC)
 inline xCamCoordPolar& xCam::convert(xCamCoordPolar& o, const xVec3& i)
 {
     F32 dx = i.x - o.origin.x, dy = i.y - o.origin.y, dz = i.z - o.origin.z;
