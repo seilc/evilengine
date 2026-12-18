@@ -22,16 +22,15 @@ class group : public xBase
 public:
     static void init(xBase& data, xDynAsset& asset, size_t asset_size);
 
-#if RAT || ROTU
-    inline bool can_attack(); // UNUSED
-    inline void attack();
-    inline void finished_attack();
-#else
     bool can_attack()
     {
         return attacking_count < asset->max_attackers;
     }
 
+#if RAT || ROTU
+    inline void attack();
+    inline void finished_attack();
+#else
     void attack()
     {
         attacking_count++;

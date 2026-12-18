@@ -653,6 +653,16 @@ bool zNPCCommon::CanHelperAITarget()
     return true;
 }
 
+// UNUSED (code from Incredibles GC)
+bool zNPCCommon::can_attack_cinematic()
+{
+    if (group_data) {
+        return group_data->can_attack();
+    }
+
+    return true;
+}
+
 xEnt* zNPCCommon::GetAttackingPlayerEnt()
 {
     if (attackingPlayerTimer > 0.0f) {
@@ -1721,6 +1731,16 @@ bool zNPCCommon::grabbable(GrabType grabType)
         return manager.getCurrentBehavior()->grabbable(grabType);
     }
     return false;
+}
+
+// UNUSED (code from Incredibles GC)
+S32 zNPCCommon::grabOffset(xVec3* offset)
+{
+    if (offset) {
+        xVec3Copy(offset, &grab_offset);
+    }
+
+    return grab_bone;
 }
 
 bool zNPCCommon::punchable()
