@@ -11,23 +11,24 @@
 [Rat-specific]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat-specific.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
-A decompilation of [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' game engine for the
-PlayStation 2, GameCube, and Xbox. The modding community named the engine after Heavy Iron's internal level editor,
-EvilEditor. One source tree builds three of Heavy Iron's games so far, and each build that has an original executable
-matches it byte for byte.
+This project aims to merge the decompilations of all [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine) games by
+Heavy Iron Studios into one shared source tree, for easy building and modding of any of the games.
+
+EvilEngine is the modding community's name for the codebase shared across Heavy Iron's games on the PlayStation 2,
+GameCube, and Xbox. It is named after Heavy Iron's internal level editor, EvilEditor.
 
 The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
 other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
+Every game still matches its original executables.
 
 ![Progress treemap][treemap]
 
 This repository does **not** contain any game assets or assembly whatsoever. Existing copies of the games are
 required.
 
-Code matched before October 21, 2026 was decompiled by hand. Since then, new code has been decompiled with the help
-of an LLM, then reviewed and checked against the original binaries. Matching code is byte-for-byte identical to the
-original. Names, types, and the layout of the source may still be guesses where the binaries and their debug info
-don't show them.
+Code matched before October 21, 2026 was decompiled by hand. Since then, new code has been decompiled with the help of
+an LLM, then reviewed and checked against the original binaries. Names, types, and the layout of the source may still be
+guesses where the binaries and their debug info don't show them.
 
 ## Supported games
 
@@ -71,9 +72,9 @@ code is decompiled.
   that game:
   - `rt` - Ratatouille
   - `in2` - The Incredibles: Rise of the Underminer
+  - `in` - The Incredibles
 
   The next games will use these folders:
-  - `in` - The Incredibles
   - `sb04` - The SpongeBob SquarePants Movie
   - `SB` - SpongeBob SquarePants: Battle for Bikini Bottom
   - `SD2` - Scooby-Doo! Night of 100 Frights
