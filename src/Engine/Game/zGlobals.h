@@ -39,7 +39,7 @@ struct zCheckPoint
     F32 rot;
 #endif
     U32 initCamID;
-    U8* jsp_active;
+    bool* jsp_active;
     xSndEffect currentEffect;
 };
 

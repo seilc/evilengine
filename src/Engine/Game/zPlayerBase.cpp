@@ -181,7 +181,7 @@ void zPlayer_StoreCheckPoint(const zPlayerCheckPoint* checkPoints, U32 initialCa
 {
     globals.checkPoint.initCamID = initialCameraID;
     if (!globals.checkPoint.jsp_active) {
-        globals.checkPoint.jsp_active = (U8*)xMEMALLOC_L(globals.sceneCur->env->geom->jsp_count, 0, eMemMgrTag_Player, 0, 195);
+        globals.checkPoint.jsp_active = (bool*)xMEMALLOC_L(globals.sceneCur->env->geom->jsp_count, 0, eMemMgrTag_Player, 0, 195);
     }
 
     globals.checkPoint.currentEffect = xSndMgrGetEffect();
@@ -198,7 +198,7 @@ void zPlayer_StoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID)
     globals.player.checkpoint.initCamID = initialCameraID;
 
     if (!globals.player.checkpoint.jsp_active) {
-        globals.player.checkpoint.jsp_active = (U8*)xMEMALLOC_L(globals.sceneCur->env->geom->jsp_count, 0, eMemMgrTag_Player, 0, 195);
+        globals.player.checkpoint.jsp_active = (bool*)xMEMALLOC_L(globals.sceneCur->env->geom->jsp_count, 0, eMemMgrTag_Player, 0, 195);
     }
 
     globals.player.checkpoint.currentEffect = xSndMgrGetEffect();
