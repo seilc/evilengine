@@ -918,22 +918,15 @@ zPickup::TableEntry* zPickup::FindTableEntry(U32 typeHash)
     return NULL;
 }
 
-#if RAT
-#if DEBUG || RELEASE
-DECOMP_FORCEACTIVE(
-    "(U32)zEconomics::lastUpgradeValue >= currentExp",
-    "zPlayerContainer.h",
-    "index >= 0 && index < numPlayers")
-#else
-DECOMP_FORCEACTIVE(zPickup::InstanceAsset::type_name())
-#endif
-#elif ROTU
+#if RAT || ROTU
 bool zPickup::GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 points, zPlayer* toPlayer)
 {
     CheckIntegrity();
 
     F32 delay = 0.0f;
+#if ROTU
     bool flyToRight = toPlayer->IsUsingRightHUD();
+#endif
     S32 pointsMultiplier = 2;
     U32 oddPoints = points & 1;
     points = (points + 1) / 2;
@@ -973,7 +966,8 @@ bool zPickup::GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 poi
             if (etype == eHealth) {
                 toPlayer->GiveHealth(tableEntry->healthGain * pointsMultiplier, true);
             } else {
-                ((zCommonPlayer*)toPlayer)->GiveExperiencePoints(tableEntry->powerGain * pointsMultiplier);
+                ((zCommonPlayer*)toPlayer)->GiveExperiencePoints(
+                    tableEntry->powerGain * pointsMultiplier);
             }
             continue;
         }
@@ -985,7 +979,11 @@ bool zPickup::GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 poi
                 pickup.state = eFlyingToInterface;
                 pickup.timer = 0.0f;
                 pickup.delay = delay;
+#if RAT
+                pickup.flyToRight = false;
+#else
                 pickup.flyToRight = flyToRight;
+#endif
                 pickup.etype = etype;
             } else {
                 pickup.state = eOff;
@@ -993,13 +991,26 @@ bool zPickup::GenerateExtra(U32 typeHash, eType etype, const xVec3& loc, U32 poi
             }
         }
 
+#if RAT
+        delay += 0.1f;
+#else
         delay += SpawnDelayTime;
+#endif
     }
 
     CheckIntegrity();
     return true;
 }
+#endif
 
+#if RAT
+#if DEBUG || RELEASE
+DECOMP_FORCEACTIVE(
+    "(U32)zEconomics::lastUpgradeValue >= currentExp",
+    "zPlayerContainer.h",
+    "index >= 0 && index < numPlayers")
+#endif
+#elif ROTU
 bool zPickup::SpawnExtra(U32 type, eType etype, const xVec3& loc, xEnt* killer, FlyToHUD flyToHUD, U32 points, SplitXP splitXP)
 {
     CheckIntegrity();
