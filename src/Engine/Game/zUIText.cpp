@@ -19,12 +19,11 @@ namespace
 {
     bool isCJK;
 #if IN_JUL19
-    F32 CJK_HSCALE;
-    F32 CJK_VSCALE;
-#else
+#define HSCALE CJK_HSCALE // ALIAS (evilengine)
+#define VSCALE CJK_VSCALE // ALIAS (evilengine)
+#endif
     F32 HSCALE;
     F32 VSCALE;
-#endif
 } // namespace
 
 #if ROTU && JAPANESE
@@ -160,9 +159,9 @@ void zUIText::setup_textbox(xtextbox& tb, const zUITextAsset* asset) const
 
 #if IN_JUL19
     if (isCJK && (asset->textFlags & 0x1)) {
-        tb.font.width *= CJK_HSCALE;
-        tb.font.height *= CJK_VSCALE;
-        tb.font.space = 1.0f / SCREEN_WIDTH * (asset->fontSpacingX * CJK_HSCALE) - tb.font.width;
+        tb.font.width *= HSCALE;
+        tb.font.height *= VSCALE;
+        tb.font.space = 1.0f / SCREEN_WIDTH * (asset->fontSpacingX * HSCALE) - tb.font.width;
     }
 
     tb.set_text(text);
@@ -375,20 +374,15 @@ void zUITextInitSystem()
     case eRegionCH:
     case eRegionTW:
         isCJK = true;
-#if IN_JUL19
-        CJK_HSCALE = 1.2f;
-        CJK_VSCALE = 1.2f;
-#else
         HSCALE = 1.2f;
         VSCALE = 1.2f;
-#endif
         break;
 
     case eRegionJP:
         isCJK = true;
 #if IN_JUL19
-        CJK_HSCALE = 1.1f;
-        CJK_VSCALE = 1.1f;
+        HSCALE = 1.1f;
+        VSCALE = 1.1f;
 #else
         HSCALE = 1.15f;
         VSCALE = 1.15f;
@@ -400,13 +394,8 @@ void zUITextInitSystem()
         isCJK = false;
 #else
         isCJK = true;
-#if IN_JUL19
-        CJK_HSCALE = 1.2f;
-        CJK_VSCALE = 1.2f;
-#else
         HSCALE = 1.2f;
         VSCALE = 1.2f;
-#endif
 #endif
         break;
 
@@ -418,8 +407,8 @@ void zUITextInitSystem()
     }
 
 #if IN_JUL19
-    xTWEAK("Widgets|UI|CJK_HSCALE", &CJK_HSCALE, 0.0f, 100.0f, NULL, NULL, 0);
-    xTWEAK("Widgets|UI|CJK_VSCALE", &CJK_VSCALE, 0.0f, 100.0f, NULL, NULL, 0);
+    xTWEAK("Widgets|UI|CJK_HSCALE", &HSCALE, 0.0f, 100.0f, NULL, NULL, 0);
+    xTWEAK("Widgets|UI|CJK_VSCALE", &VSCALE, 0.0f, 100.0f, NULL, NULL, 0);
 #endif
 #if DEBUG || RELEASE
 #if !IN_JUL19
