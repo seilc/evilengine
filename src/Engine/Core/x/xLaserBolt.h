@@ -198,7 +198,8 @@ struct xLaserBoltEmitter
     void update_fx(bolt& b, F32 prev_dist, F32 dt);
 
 #if IN_JUL19
-    void emit_fx(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
+#define emit_fx(when, effect, b, from_dist, to_dist, dt) emit_fx(effect, b, from_dist, to_dist, dt) // ALIAS (evilengine)
+    void (emit_fx)(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
 #else
     void emit_fx(fx_when_enum when, effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
 #endif

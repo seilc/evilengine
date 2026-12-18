@@ -66,11 +66,7 @@ void xLaserBoltEmitter::reset()
         effect_data* itfx = fx[FX_WHEN_KILL];
         effect_data* endfx = itfx + fxsize[FX_WHEN_KILL];
         for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-            emit_fx(*itfx, b, b.hit_dist, b.hit_dist, SECS_PER_VBLANK);
-#else
             emit_fx(FX_WHEN_KILL, *itfx, b, b.hit_dist, b.hit_dist, SECS_PER_VBLANK);
-#endif
         }
     }
 
@@ -121,11 +117,7 @@ void xLaserBoltEmitter::emit(const xVec3& loc, const xVec3& dir)
     effect_data* itfx = fx[FX_WHEN_LAUNCH];
     effect_data* endfx = itfx + fxsize[FX_WHEN_LAUNCH];
     for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-        emit_fx(*itfx, b, 0.0f, 0.0f, SECS_PER_VBLANK);
-#else
         emit_fx(FX_WHEN_LAUNCH, *itfx, b, 0.0f, 0.0f, SECS_PER_VBLANK);
-#endif
     }
 }
 
@@ -163,11 +155,7 @@ void xLaserBoltEmitter::update(F32 dt)
             effect_data* itfx = fx[FX_WHEN_KILL];
             effect_data* endfx = itfx + fxsize[FX_WHEN_KILL];
             for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-                emit_fx(*itfx, b, b.hit_dist, b.hit_dist, dt);
-#else
                 emit_fx(FX_WHEN_KILL, *itfx, b, b.hit_dist, b.hit_dist, dt);
-#endif
             }
 
             bolts.erase(it, bolts.end());
@@ -194,11 +182,7 @@ void xLaserBoltEmitter::update(F32 dt)
             effect_data* itfx = fx[FX_WHEN_IMPACT];
             effect_data* endfx = itfx + fxsize[FX_WHEN_IMPACT];
             for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-                emit_fx(*itfx, b, b.hit_dist, b.hit_dist, dt);
-#else
                 emit_fx(FX_WHEN_IMPACT, *itfx, b, b.hit_dist, b.hit_dist, dt);
-#endif
             }
 
 #if !IN_JUL19
@@ -712,11 +696,7 @@ void xLaserBoltEmitter::update_fx(bolt& b, F32 prev_dist, F32 dt)
         effect_data* itfx = fx[FX_WHEN_BIRTH];
         effect_data* endfx = itfx + fxsize[FX_WHEN_BIRTH];
         for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-            emit_fx(*itfx, b, 0.0f, 0.0f, dt);
-#else
             emit_fx(FX_WHEN_BIRTH, *itfx, b, 0.0f, 0.0f, dt);
-#endif
         }
     } else if (tail_dist < b.hit_dist) {
         effect_data* itfx = fx[FX_WHEN_TAIL];
@@ -728,11 +708,7 @@ void xLaserBoltEmitter::update_fx(bolt& b, F32 prev_dist, F32 dt)
         }
 
         for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-            emit_fx(*itfx, b, from_dist, to_dist, dt);
-#else
             emit_fx(FX_WHEN_TAIL, *itfx, b, from_dist, to_dist, dt);
-#endif
         }
     }
 
@@ -745,7 +721,7 @@ void xLaserBoltEmitter::update_fx(bolt& b, F32 prev_dist, F32 dt)
         effect_data* endfx = itfx + fxsize[FX_WHEN_HEAD];
         for (; itfx != endfx; ++itfx) {
 #if IN_JUL19
-            emit_fx(*itfx, b, prev_dist, b.dist, dt);
+            emit_fx(FX_WHEN_HEAD, *itfx, b, prev_dist, b.dist, dt);
 #else
             emit_fx(FX_WHEN_HEAD, *itfx, b, prev_dist, head_dist, dt);
 #endif
@@ -759,11 +735,7 @@ void xLaserBoltEmitter::update_fx(bolt& b, F32 prev_dist, F32 dt)
         effect_data* itfx = fx[FX_WHEN_DEATH];
         effect_data* endfx = itfx + fxsize[FX_WHEN_DEATH];
         for (; itfx != endfx; ++itfx) {
-#if IN_JUL19
-            emit_fx(*itfx, b, b.hit_dist, b.hit_dist, dt);
-#else
             emit_fx(FX_WHEN_DEATH, *itfx, b, b.hit_dist, b.hit_dist, dt);
-#endif
         }
 
 #if !IN_JUL19
