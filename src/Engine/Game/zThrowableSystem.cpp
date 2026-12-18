@@ -1234,13 +1234,8 @@ void zThrowableSystemAddTarget(const xVec3* target, U8 priority, bool lobAtMe)
 
 namespace {
 
-#if RAT || ROTU
-template <class T>
-void swap(T& data1, T& data2)
-#else
 template <class T>
 inline void swap(T& data1, T& data2)
-#endif
 {
     T temp = data1;
     data1 = data2;
