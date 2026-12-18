@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a Discord message (JSON payload) with the whole tree's, each game's and the shared engine's progress.
+"""Print a Discord message (JSON payload) with the whole tree's and each game's progress.
 
 Usage:
     progress.py CUR_DIR [PREV_DIR]
@@ -8,18 +8,20 @@ Usage:
 Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as downloaded from the Build workflow's artifacts.
 An older run's reports keep their older names (LEGACY).
 
-Every number in the first 3 lines sums every build, each build's copy of a file counted, as its bytes and as a file.
+Every byte and file count in the first 2 lines sums every build, each build's copy of a file counted, as its bytes
+and as a file.
 Files without code are left out.
 The first line is every game together. It shows:
-- the code matched (objdiff's fuzzy_match_percent), as fuzzy-matched code over all code
-- the matched and total files
-- the change in each since PREV_DIR, when it moved
+- the number of games
+- the code merged (objdiff's fuzzy_match_percent), as fuzzy-matched code over all code
+- the merged and total bytes, then the merged and total files
+- the change in each since PREV_DIR, next to its own count, when it moved
 - a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
+- the number of builds summed
+It starts like `EvilEngine has 3 games **100.00%** merged (+12.06%) 🎉`, and the counts follow in a code span.
 The second line lists each game's percentage, oldest first, the names in bold, with its change and the same 🎉.
-The third line lists the percentage of the shared engine (the files two or more games have) and of each game's
-specific code. It reads like `**Shared engine** 90.11% · **Rat-specific** 100.00%`.
+It reads like `**Incredibles** 100.00% (+23.94%) 🎉 · **RotU** 100.00% · **Rat** 100.00%`.
 A change is shown only when every build that a line sums has a PREV_DIR report.
-On the third line that is every build, since which files are shared depends on every game.
 A line follows for each build new since PREV_DIR, which had no report there while the others did.
 It reads like `Added **RotU EU** (GIQX78) · 430 / 430 files matched`, counting the files with code.
 
@@ -42,8 +44,8 @@ The line naming who pushed what reads these optional environment variables:
 - HEAD_SHA and PREV_SHA
 - COMMITS, the number of commits pushed
 
-With --badges, it writes a shields.io endpoint badge for each part of the third line instead.
-Each goes to OUT_DIR/<part name>.json (`shared-engine.json`, `rat-specific.json`).
+With --badges, it writes a shields.io endpoint badge for each game instead, with its percentage from the second line.
+Each goes to OUT_DIR/<game>.json (`incredibles.json`, `rotu.json`, `rat.json`).
 They are published to GitHub Pages with treemap.py's image, for the README.
 """
 import json
@@ -157,8 +159,9 @@ def games_of(sizes):
 
 
 def summed(d):
-    """({line name: fuzzy_code, total_code, files, matched_files}, the versions with a report) for each line of
-    the post's first 3: TOTAL, each game, "Shared engine" and each "<game>-specific", the games oldest first.
+    """({line name: fuzzy_code, total_code, files, matched_files}, the versions with a report) for each part of
+    the post's first 2 lines and treemap.py's panels: TOTAL, each game, "Shared engine" and each "<game>-specific",
+    the games oldest first.
     Every version's copy of a file with code counts, as its bytes and as a file."""
     loaded = {ver: load(d, ver) for ver in VERSIONS}
     loaded = {ver: l[1] for ver, l in loaded.items() if l}
@@ -245,11 +248,11 @@ def contributor():
 
 
 def badges(out_dir, cur_dir):
-    """Write OUT_DIR/<part name>.json for each part of the post's third line.
-    Each badge holds the post's percentage for that part, labelled with the part's name."""
+    """Write OUT_DIR/<game>.json for each game.
+    Each badge holds the game's percentage from the post's second line, labelled with the game's name."""
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     lines = summed(cur_dir)[0]
-    for name in [SHARED] + [f"{game}-specific" for game in reversed(GAMES)]:
+    for name in reversed(GAMES):
         cur = lines[name]
         cur_pct = f"{pct(cur, 'fuzzy_code', 'total_code'):.2f}"
         badge = {"schemaVersion": 1, "label": name, "message": f"{cur_pct}%",
@@ -296,19 +299,20 @@ def main():
     game_vers = {game: cur_vers & set(GAMES[game]) for game in games}
     cur, prev = compare(TOTAL, cur_vers)
     cur_pct, moved, gained, party = pct_change(cur, prev)
-    stats = f"{cur['fuzzy_code']:,} / {cur['total_code']:,}"
-    stats = f"({moved:+.2f}% {gained:+,}), {stats}" if moved is not None else stats
+    n_games = len({GAME_OF[ver] for ver in cur_vers})
+    head = f"{TOTAL} has {n_games} game{'s' if n_games != 1 else ''} **{cur_pct:.2f}%** merged"
+    head += (f" ({moved:+.2f}%)" if moved is not None else "") + party
+    stats = f"{cur['fuzzy_code']:,} / {cur['total_code']:,} bytes" + (f" ({gained:+,})" if moved is not None else "")
     files = cur["matched_files"] - prev["matched_files"] if prev else 0
     stats += f" · {cur['matched_files']:,} / {cur['files']:,} files" + (f" ({files:+})" if files else "")
-    lines = [f"{TOTAL} is **{cur_pct:.2f}%** decompiled{party or '.'} `{stats}`"]
-    for listed in ([(game, game_vers[game]) for game in games],
-                   [(SHARED, cur_vers)] + [(f"{game}-specific", cur_vers) for game in games]):
-        shown = []
-        for name, vers in listed:
-            if cur_lines[name]["total_code"]:
-                cur_pct, moved, _, party = pct_change(*compare(name, vers))
-                shown.append(f"**{name}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "") + party)
-        lines.append(" · ".join(shown))
+    stats += f" across {len(cur_vers)} build{'s' if len(cur_vers) != 1 else ''}"
+    lines = [f"{head} `{stats}`"]
+    shown = []
+    for game in games:
+        if cur_lines[game]["total_code"]:
+            cur_pct, moved, _, party = pct_change(*compare(game, game_vers[game]))
+            shown.append(f"**{game}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "") + party)
+    lines.append(" · ".join(shown))
     if any(prev for _, _, prev in rows):  # a build new since PREV_DIR (not every build: a first run)
         for ver, _, prev in rows:
             if prev is None:

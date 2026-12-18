@@ -8,7 +8,7 @@ Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as for progre
 
 There are two panels in a row, "Shared engine" and "Game-specific code", each as wide as its own code.
 The shared engine is the files two or more games have, by file name as progress.py decides it.
-Each panel is headed by its name and, smaller, its code's match, as progress.py's third line sums it over every build.
+Each panel is headed by its name and, smaller, its code's match, summed over every build as progress.py sums its counts.
 
 There is one box per file, merging every game's and version's copy of it.
 A box is sized by one copy's code bytes, the average over the copies.
