@@ -218,7 +218,7 @@ public:
     void Init(S32 size)
     {
         zLightweightManager::RegisterLightweight(this);
-        list.create(size, xMEMTAG(eMemMgrTag_Lightweight,) NULL);
+        pool_list_create(list, size, eMemMgrTag_Lightweight, NULL);
     }
 
     void Reset()

@@ -335,8 +335,8 @@ static st_PACKER_READ_DATA* PKR_ReadInit(void* userdata, const char* pkgfile, U3
 
     PKR_alloc_chkidx();
 
-    tocbuf_aligned = (char*)PKR_getmem('PTOC', 0x8000, 'PTOC', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE,
-                                       &tocbuf_RAW);
+    tocbuf_aligned = (char*)PKR_getmem_ex('PTOC', 0x8000, 'PTOC', 64, eMemMgrTag_Packer, TRUE,
+                                          &tocbuf_RAW);
     xASSERT_L(507, tocbuf_aligned);
     xASSERT_L(508, tocbuf_RAW);
 
@@ -604,10 +604,10 @@ static S32 PKR_parse_TOC(st_HIPLOADDATA* pkg, st_PACKER_READ_DATA* pr)
             xASSERT_L(971, pr->laycnt>0);
             if (is_ok) {
                 if (pr->asscnt > 0) {
-                    XOrdInit(&pr->asstoc, pr->asscnt xMEMTAG(, eMemMgrTag_PackerTOC));
+                    XOrdInit(&pr->asstoc, pr->asscnt, eMemMgrTag_PackerTOC);
                     PKR_makepool_anode(pr, pr->asscnt);
                 }
-                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt xMEMTAG(, eMemMgrTag_PackerTOC));
+                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt, eMemMgrTag_PackerTOC);
             }
             break;
         case 'DICT':
@@ -778,17 +778,17 @@ static char* PKR_LayerMemReserve(st_PACKER_READ_DATA* pr, st_PACKER_LTOC_NODE* l
         xFAIL_MSG_L(1853, "Huh?");
         break;
     case PKR_LDDEST_KEEPSTATIC:
-        mem = (char*)PKR_getmem('LYR\0', layer->laysize, 0x8000 + layer->laytyp,
-                                64 xMEMTAG(, PKR_lookupMemtag(layer->laytyp)));
+        mem = (char*)PKR_getmem('LYR\0', layer->laysize, 0x8000 + layer->laytyp, 64,
+                                PKR_lookupMemtag(layer->laytyp));
         break;
     case PKR_LDDEST_KEEPMALLOC:
-        mem = (char*)PKR_getmem('LYR\0', layer->laysize, 0x8000 + layer->laytyp, 64,
-                                xMEMTAG(PKR_lookupMemtag(layer->laytyp),) TRUE, &layer->laytru);
+        mem = (char*)PKR_getmem_ex('LYR\0', layer->laysize, 0x8000 + layer->laytyp, 64,
+                                   PKR_lookupMemtag(layer->laytyp), TRUE, &layer->laytru);
         break;
     case PKR_LDDEST_RWHANDOFF:
         PKR_push_memmark();
-        mem = (char*)PKR_getmem('LYR\0', layer->laysize, 0x8000 + layer->laytyp,
-                                64 xMEMTAG(, PKR_lookupMemtag(layer->laytyp)));
+        mem = (char*)PKR_getmem('LYR\0', layer->laysize, 0x8000 + layer->laytyp, 64,
+                                PKR_lookupMemtag(layer->laytyp));
         break;
     default:
         xFAIL_MSG_L(1913, "Unknown layer allocate type");
@@ -1595,7 +1595,7 @@ static S32 PKR_makepool_anode(st_PACKER_READ_DATA* pr, S32 cnt)
     xVALIDATE_L(3228, pr->asscnt == cnt);
 
     amount = cnt * sizeof(st_PACKER_ATOC_NODE);
-    asspool = (st_PACKER_ATOC_NODE*)PKR_getmem('ANOD', amount, 'FAKE', 64 xMEMTAG(, eMemMgrTag_PackerAssetPool));
+    asspool = (st_PACKER_ATOC_NODE*)PKR_getmem('ANOD', amount, 'FAKE', 64, eMemMgrTag_PackerAssetPool);
 
     if (asspool) {
         pr->pool_anode = asspool;
@@ -1648,12 +1648,12 @@ static st_PACKER_LTOC_NODE* PKR_newlaynode(en_LAYER_TYPE laytyp, S32 refcnt)
     st_PACKER_LTOC_NODE* laynode = NULL;
 
     laynode = (st_PACKER_LTOC_NODE*)PKR_getmem('LNOD', sizeof(st_PACKER_LTOC_NODE), 0x8000 + laytyp,
-                                               64 xMEMTAG(, PKR_lookupMemtag(laytyp)));
+                                               64, PKR_lookupMemtag(laytyp));
     xVALIDATE_L(3324, laynode);
     memset(laynode, 0, sizeof(st_PACKER_LTOC_NODE));
 
     laynode->laytyp = laytyp;
-    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2 xMEMTAG(, PKR_lookupMemtag(laytyp)));
+    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2, PKR_lookupMemtag(laytyp));
 
     return laynode;
 }
@@ -2387,7 +2387,7 @@ static void PKR_bld_typecnt(st_PACKER_READ_DATA* pr)
         DBprintf(DBML_VDBG, "PKR: Asset Type List %3d had %6d entries\n", i, typcnt[i]);
 
         tmplist = &pr->typelist[i];
-        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2 xMEMTAG(, PKR_lookupMemtag((en_LAYER_TYPE)i)));
+        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2, PKR_lookupMemtag((en_LAYER_TYPE)i));
     }
 
     for (j = 0; j < pr->laytoc.cnt; j++) {
@@ -2467,12 +2467,20 @@ void PKR_alloc_chkidx()
              g_memalloc_runtot, g_memalloc_runfree, g_memalloc_runtot - g_memalloc_runfree);
 }
 
-void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align xMEMTAG(, U32 memtag))
+#if RAT || ROTU
+void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, U32 memtag)
+#else
+void* (PKR_getmem)(U32 id, S32 amount, U32 aid, S32 align)
+#endif
 {
-    return PKR_getmem(id, amount, aid, align, xMEMTAG(memtag,) FALSE, NULL);
+    return PKR_getmem_ex(id, amount, aid, align, memtag, FALSE, NULL);
 }
 
-void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, xMEMTAG(U32 memtag,) S32 isTemp, char** memtru)
+#if RAT || ROTU
+void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, U32 memtag, S32 isTemp, char** memtru)
+#else
+void* (PKR_getmem)(U32 id, S32 amount, U32 aid, S32 align, S32 isTemp, char** memtru)
+#endif
 {
     void* memptr = NULL;
 
@@ -2689,20 +2697,20 @@ static void PKR_r_rpt_typeTally(st_PACKER_READ_DATA* pr)
     DBprintf(DBML_USER, "Following types are defined using indicated byte totals\n\n");
 
     alloc_size = (num_types + 1) * sizeof(S32);
-    cnt_tally = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE,
-                                 &tru_tally);
+    cnt_tally = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE,
+                                    &tru_tally);
 
-    cnt_bytes = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE,
-                                 &tru_bytes);
+    cnt_bytes = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE,
+                                    &tru_bytes);
 
-    cnt_padin = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE,
-                                 &tru_padin);
+    cnt_padin = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE,
+                                    &tru_padin);
 
-    cnt_load = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE, &tru_load);
+    cnt_load = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE, &tru_load);
 
-    cnt_dump = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE, &tru_dump);
+    cnt_dump = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE, &tru_dump);
 
-    cnt_skip = (S32*)PKR_getmem('PRPT', alloc_size, 'PRPT', 64, xMEMTAG(eMemMgrTag_Packer,) TRUE, &tru_skip);
+    cnt_skip = (S32*)PKR_getmem_ex('PRPT', alloc_size, 'PRPT', 64, eMemMgrTag_Packer, TRUE, &tru_skip);
 
     DBprintf(DBML_USER, "processing\n");
     for (i = 0; i < pr->asstoc.cnt; i++) {
@@ -3053,8 +3061,8 @@ static void PKR_r_rpt_kosher(st_PACKER_READ_DATA* pr)
         if (curass->d_size < 1) {
             continue;
         }
-        memptr = (char*)PKR_getmem('PRPT', curass->d_size, curass->aid, 64, xMEMTAG(eMemMgrTag_Packer,) TRUE,
-                                   &memtru);
+        memptr = (char*)PKR_getmem_ex('PRPT', curass->d_size, curass->aid, 64, eMemMgrTag_Packer, TRUE,
+                                      &memtru);
 
         xVALIDATE_L(5987, memptr);
 

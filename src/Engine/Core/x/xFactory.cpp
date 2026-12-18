@@ -14,7 +14,7 @@ xFactory::xFactory(S32 maxTypes)
     infopool = (XGOFTypeInfo*)xMEMALLOC(amt, 0, 0, 0);
 
     memset(infopool, 0, amt);
-    XOrdInit(&infolist, maxTypes);
+    XOrdInit(&infolist, maxTypes, 0);
 }
 #endif
 

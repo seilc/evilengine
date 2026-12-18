@@ -68,7 +68,11 @@ struct holder
 
 enum { MAGIC_ID = 'BKAR' };
 
-void block_allocator::create(S32 block_size, S32 max_blocks xMEMTAG(, U32 memtag))
+#if RAT || ROTU
+void block_allocator::create(S32 block_size, S32 max_blocks, U32 memtag)
+#else
+void block_allocator::create(S32 block_size, S32 max_blocks)
+#endif
 {
     xASSERT_L(64, max_blocks > 0);
     this->block_size = ((block_size + 3) & ~3) + sizeof(header);
@@ -241,7 +245,7 @@ void widget::dispatcher(xBase*, U32 event, const F32*, xBase*, U32)
 
 void widget::scene_enter()
 {
-    motive_allocator.create(sizeof(motive_node), 100 xMEMTAG(, eMemMgrTag_HUD));
+    block_allocator_create(motive_allocator, sizeof(motive_node), 100, eMemMgrTag_HUD);
 }
 
 bool widget::valid_type(S32 base_type)

@@ -429,7 +429,7 @@ static void xSER_init_buffers(S32 count, st_SERIAL_PERCID_SIZE* sizeinfo)
 
     xVALIDATE_L(961, (s=sizeof(S32)) == XSER_BITOP_ELESIZE);
 
-    XOrdInit(&g_xserdata.cltlist, count xMEMTAG(, eMemMgrTag_Serializer));
+    XOrdInit(&g_xserdata.cltlist, count, eMemMgrTag_Serializer);
     xsd->cltbuf = (st_SERIAL_CLIENTINFO*)xMEMALLOC_L((U32)count * sizeof(st_SERIAL_CLIENTINFO), 0, // FAKEMATCH: cast
                                                      eMemMgrTag_Serializer, 'SERC', 967);
     memset(xsd->cltbuf, 0, count * sizeof(st_SERIAL_CLIENTINFO));

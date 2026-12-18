@@ -527,8 +527,8 @@ namespace z
 #else
         set_config(config);
 #endif
-        rubble_bombs.create(MAX_RUBBLE_BOMBS, xMEMTAG(eMemMgrTag_Rubble,) NULL);
-        rubble_chunks.create(MAX_RUBBLE_CHUNKS, xMEMTAG(eMemMgrTag_Rubble,) NULL);
+        pool_list_create(rubble_bombs, MAX_RUBBLE_BOMBS, eMemMgrTag_Rubble, NULL);
+        pool_list_create(rubble_chunks, MAX_RUBBLE_CHUNKS, eMemMgrTag_Rubble, NULL);
 
         bomb_list::node_type* rb = rubble_bombs.get_buffer();
         bomb_list::node_type* end_rb = rb + rubble_bombs.max_size();

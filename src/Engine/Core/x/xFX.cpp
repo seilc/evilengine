@@ -770,7 +770,7 @@ void xFXRibbon::insert(const xVec3& loc, const xVec3& norm, F32 scale, F32 alpha
     }
     while (act->joints.front_full() && !act->joints.empty()) act->joints.pop_back();
     if (act->joints.front_full()) return;
-    act->joints.push_front(xMEMTAG(eMemMgrTag_FXRibbon));
+    tier_queue_push_front(act->joints, eMemMgrTag_FXRibbon);
     joint_data& joint = act->joints.front();
     joint.flags = flags & 0x1;
     joint.loc = loc;
@@ -1431,7 +1431,7 @@ void xFXRibbon::on_change_texture(const tweak_info& info)
 
 void xFXRibbon::scene_enter()
 {
-    joint_alloc.init(sizeof(joint_data), 32, 32 xMEMTAG(, eMemMgrTag_FXRibbon));
+    tier_queue_allocator_init(joint_alloc, sizeof(joint_data), 32, 32, eMemMgrTag_FXRibbon);
 
     activities_used = 0;
 

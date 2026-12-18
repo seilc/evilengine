@@ -123,7 +123,7 @@ void zNPCMgr::SceneInit()
 
 void zNPCMgr::ScenePrepare(S32 cnt)
 {
-    XOrdInit(&npclist, cnt);
+    XOrdInit(&npclist, cnt, eMemMgrTag_Enemy);
 
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
     for (; npctype->id; npctype++) {

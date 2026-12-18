@@ -31,7 +31,7 @@ void zNPCManagerStartup()
         return;
     }
 
-    gNPCManager = new ('NPCM', xMEMTAG(eMemMgrTag_Enemy,) NULL) zNPCManager;
+    gNPCManager = new ('NPCM', eMemMgrTag_Enemy, NULL) zNPCManager;
     xASSERT_L(67, gNPCManager);
 
     gNPCManager->Startup();

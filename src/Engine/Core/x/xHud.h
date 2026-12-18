@@ -24,7 +24,11 @@ struct holder;
 class block_allocator
 {
 public:
-    void create(S32 block_size, S32 max_blocks xMEMTAG(, U32 memtag));
+#if RAT || ROTU
+    void create(S32 block_size, S32 max_blocks, U32 memtag);
+#else
+    void create(S32 block_size, S32 max_blocks);
+#endif
     void* alloc();
     void free(void* mem);
     void reset();
@@ -35,6 +39,12 @@ private:
     holder* head;
     void* buffer;
 };
+
+#if RAT || ROTU
+#define block_allocator_create(alloc, block_size, max_blocks, memtag) (alloc).create(block_size, max_blocks, memtag) // ALIAS (evilengine)
+#else
+#define block_allocator_create(alloc, block_size, max_blocks, memtag) (alloc).create(block_size, max_blocks) // ALIAS (evilengine)
+#endif
 
 struct render_context
 {

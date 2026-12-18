@@ -2354,7 +2354,7 @@ void xDecal::scene_enter()
 #endif
     immediate_buffer = xMEMNEW(eMemMgrTag_Decal, 0) immediate_mode_data[MAX_IMMEDIATE];
 #if !IN_JUL19
-    owner_groups.create(MAX_OWNER_GROUPS, xMEMTAG(eMemMgrTag_Decal,) NULL);
+    pool_list_create(owner_groups, MAX_OWNER_GROUPS, eMemMgrTag_Decal, NULL);
 #endif
     debug_init();
     decals_used = 0;
@@ -3198,7 +3198,7 @@ void xDecalEmitter::init(S32 max_size, const char* debug_name)
 {
     xASSERT_L(3778, max_size > 0);
     register_emitter(this);
-    units.init(max_size xMEMTAG(, eMemMgrTag_Decal));
+    static_queue_init(units, max_size, eMemMgrTag_Decal);
     debug_init(debug_name);
 }
 

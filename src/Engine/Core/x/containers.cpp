@@ -25,7 +25,11 @@ void pool_list_base::push_back()
 
 DECOMP_FORCEACTIVE("n != 0")
 
-void pool_list_base::create(S32 node_size, S32 max_size, xMEMTAG(U32 memtag,) void* buffer)
+#if RAT || ROTU
+void pool_list_base::create(S32 node_size, S32 max_size, U32 memtag, void* buffer)
+#else
+void pool_list_base::create(S32 node_size, S32 max_size, void* buffer)
+#endif
 {
     xASSERT_L(41, node_size > sizeof(node_base));
     xASSERT_L(42, (node_size % 4) == 0);

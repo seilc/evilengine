@@ -232,12 +232,6 @@ extern U32 gActiveHeap;
 extern xMemHeap gxHeap[XMEM_MAX_HEAPS];
 extern U32 scratch_mem_used;
 
-#if RAT || ROTU
-#define xMEMTAG(...) __VA_ARGS__ // ALIAS (evilengine)
-#else
-#define xMEMTAG(...) // ALIAS (evilengine)
-#endif
-
 #if (DEBUG || RELEASE) && (RAT || ROTU)
 #define xMEMGROWALLOC(size, tag) xMemGrowAlloc(gActiveHeap, (size), (tag)) // GUESSED NAME
 #else

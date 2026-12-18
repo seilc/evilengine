@@ -36,7 +36,7 @@ void xLaserBoltEmitter::init(size_t max_bolts, const char* debug_name, bool)
 #endif
     bolt_raster = NULL;
     memset(fxsize, 0, sizeof(fxsize));
-    bolts.init(max_bolts xMEMTAG(, eMemMgrTag_LaserBolt));
+    static_queue_init(bolts, max_bolts, eMemMgrTag_LaserBolt);
     debug_init(debug_name);
 }
 

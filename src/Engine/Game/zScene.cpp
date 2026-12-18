@@ -786,7 +786,7 @@ static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U
 
     count = s->baseCount[desc->baseType];
 
-    zMovePoint* movpBlock = zMovePoint_GetMemPool(count xMEMTAG(, eMemMgrTag_Scene));
+    zMovePoint* movpBlock = zMovePoint_GetMemPool(count, eMemMgrTag_Scene);
     if (movpBlock) {
         s->baseList[desc->baseType] = movpBlock;
 

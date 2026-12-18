@@ -19,9 +19,9 @@ static st_XORDEREDARRAY g_modlistRenderSort;
 
 void zModule::Mgr_Startup()
 {
-    XOrdInit(&g_modlist, MAX_MODULES xMEMTAG(, eMemMgrTag_OrdArrayMgr));
-    XOrdInit(&g_modlistUpdateSort, MAX_MODULES xMEMTAG(, eMemMgrTag_OrdArrayMgr));
-    XOrdInit(&g_modlistRenderSort, MAX_MODULES xMEMTAG(, eMemMgrTag_OrdArrayMgr));
+    XOrdInit(&g_modlist, MAX_MODULES, eMemMgrTag_OrdArrayMgr);
+    XOrdInit(&g_modlistUpdateSort, MAX_MODULES, eMemMgrTag_OrdArrayMgr);
+    XOrdInit(&g_modlistRenderSort, MAX_MODULES, eMemMgrTag_OrdArrayMgr);
 
     zModuleMgr_Registry_Startup();
 }

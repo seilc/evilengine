@@ -5,7 +5,11 @@
 
 #include "decomp.h"
 
-void XOrdInit(st_XORDEREDARRAY* array, S32 size, xMEMTAG(U32 memtag,) S32 tempAlloc)
+#if RAT || ROTU
+void XOrdInit(st_XORDEREDARRAY* array, S32 size, U32 memtag, S32 tempAlloc)
+#else
+void (XOrdInit)(st_XORDEREDARRAY* array, S32 size, S32 tempAlloc)
+#endif
 {
     xVALIDATE_L(63, size>0);
     if (size<2) {

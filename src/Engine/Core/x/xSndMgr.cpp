@@ -163,7 +163,7 @@ namespace
 
     void setup_faders()
     {
-        faders.create(XSND_TOTAL_VOICES xMEMTAG(, eMemMgrTag_Audio));
+        linear_pool_create(faders, XSND_TOTAL_VOICES, eMemMgrTag_Audio);
     }
 
     void reset_faders()

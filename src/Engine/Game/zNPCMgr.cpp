@@ -468,7 +468,7 @@ void zNPCMgr_Startup()
         return;
     }
 
-    g_npcmgr = new (IDTAG('N','P','C','M'), xMEMTAG(eMemMgrTag_Enemy,) NULL) zNPCMgr;
+    g_npcmgr = new (IDTAG('N','P','C','M'), eMemMgrTag_Enemy, NULL) zNPCMgr;
     xASSERT_L(404, g_npcmgr);
 #if !RAT
     zNPCBlurFXSetup();
@@ -797,7 +797,7 @@ void zNPCMgr::ScenePrepare(S32 cnt)
     gzNPCDrillerMgr.Reset(true);
 #endif
 
-    XOrdInit(&npclist, cnt xMEMTAG(, eMemMgrTag_Enemy));
+    XOrdInit(&npclist, cnt, eMemMgrTag_Enemy);
 
     const zNPCTypeInfo* npctype = zNPCTypesGetInfo();
     for (; npctype->id; npctype++) {
