@@ -596,10 +596,9 @@ void xRayHitsEntFlags(xScene*, xRay3* r, xCollis* coll, xQCData* qcr, xEnt* ent,
 
 namespace {
 #if RAT || ROTU
-    struct cbRayHitsEnt
-#else
-    struct cb_ray_hits_ent
+#define cb_ray_hits_ent cbRayHitsEnt // ALIAS (evilengine)
 #endif
+    struct cb_ray_hits_ent
     {
         const xRay3* ray;
         xCollis* coll;
@@ -607,11 +606,7 @@ namespace {
         U8 collType;
         S32 hitCalc;
 
-#if RAT || ROTU
-        cbRayHitsEnt(const xRay3& ray, xCollis& coll, U8 chkby, U8 collType) : ray(&ray), coll(&coll), chkby(chkby), collType(collType), hitCalc(coll.flags & ~k_HIT_IT)
-#else
         cb_ray_hits_ent(const xRay3& ray, xCollis& coll, U8 chkby, U8 collType) : ray(&ray), coll(&coll), chkby(chkby), collType(collType), hitCalc(coll.flags & ~k_HIT_IT)
-#endif
         {
         }
         bool operator()(xEnt& ent)
@@ -777,11 +772,7 @@ void xRayHitsSceneFlags(xScene* sc, xRay3* r, xCollis* coll, U8 collType, U8 chk
 
     coll->dist = HUGE;
     coll->flags = coll->flags & ~k_HIT_IT | k_HIT_CALC_DIST;
-#if RAT || ROTU
-    cbRayHitsEnt cb(*r, *coll, collType, chk);
-#else
     cb_ray_hits_ent cb(*r, *coll, collType, chk);
-#endif
 
     xBound bound;
     bound.type = k_XBOUNDTYPE_BOX;
