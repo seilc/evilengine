@@ -1208,9 +1208,14 @@ void LeadCalcTrajectory(xEnt* thrower, xEnt* ent, const xEnt* target, const xVec
     }
 }
 #endif
-
+template <class T>
+inline void swap(T& data1, T& data2)
+{
+    T temp = data1;
+    data1 = data2;
+    data2 = temp;
+}
 } // namespace
-
 #if RAT || ROTU
 void zThrowableSystemAddTarget(const xVec3* target, U8 priority)
 #else
@@ -1223,7 +1228,6 @@ void zThrowableSystemAddTarget(const xVec3* target, U8 priority, bool lobAtMe)
     }
 #endif
     xASSERT_FMT(addedTargetsCount < addedTargetsMaxCount, "Increase the max count for throwable added targets");
-
     addedTargets[addedTargetsCount].target = target;
     addedTargets[addedTargetsCount].priority = priority;
 #if !RAT && !ROTU
@@ -1231,19 +1235,6 @@ void zThrowableSystemAddTarget(const xVec3* target, U8 priority, bool lobAtMe)
 #endif
     addedTargetsCount++;
 }
-
-namespace {
-
-template <class T>
-inline void swap(T& data1, T& data2)
-{
-    T temp = data1;
-    data1 = data2;
-    data2 = temp;
-}
-
-} // namespace
-
 void zThrowableSystemRemoveTarget(const xVec3* target)
 {
     for (S32 i = 0; i < addedTargetsCount; i++) {
