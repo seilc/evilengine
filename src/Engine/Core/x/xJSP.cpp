@@ -142,9 +142,7 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
     RwBool rwresult;
     xJSPHeaderEx* hdr;
 
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
 
     if (!*jsp) {
         hdr = (xJSPHeaderEx*)RwMallocL(sizeof(xJSPHeaderEx), rwMEMHINTDUR_NADURATION, 371);
@@ -161,14 +159,10 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
     memmove(&mark, mp, _size);
     RwMemNative32(&mark, _size);
 
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 
     if (mark.type == rwID_HI_COLLTREE) {
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
 
         data = mp + 1;
         colltree = xClumpColl_StaticBufferInit(data, mark.length);
@@ -187,14 +181,10 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
         hdr->jspNodeCount = tmphdr->jspNodeCount;
         hdr->colltree = colltree;
 
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
 
         if (tmphdr->version < 5) {
-#if !IN_JUL19
             iAsyncLockRW();
-#endif
 
             hdr->jspNodeList = (xJSPNodeInfo*)((U8*)data + mark.length) - hdr->jspNodeCount;
 
@@ -232,13 +222,9 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
             RwFree(sAtomicStartVert);
             hdr->nodetree = xJSPNodeTreeBuild(hdr);
 
-#if !IN_JUL19
             iAsyncUnlockRW();
-#endif
         } else if (tmphdr->version == 5) {
-#if !IN_JUL19
             iAsyncLockRW();
-#endif
 
             hdr->vertDataFlags = tmphdr->vertDataFlags;
             hdr->vertDataStride = tmphdr->vertDataStride;
@@ -258,14 +244,10 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
                 colltree->triangles[i].v.p = &hdr->stripVecList[colltree->triangles[i].v.rawIdx];
             }
 
-#if !IN_JUL19
             iAsyncUnlockRW();
-#endif
         }
 
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
 
         __rwMark* mp2 = (__rwMark*)((U8*)data + mark.length);
         __rwMark mark2;
@@ -288,13 +270,9 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
 
         xJSPNodeLightBuild(hdr);
 
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
     } else {
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
 
         RwMemory rwmem;
         rwmem.start = (RwUInt8*)data;
@@ -305,11 +283,9 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
         clump = RpClumpStreamRead(stream);
         RwStreamClose(stream, NULL);
 
-#if !IN_JUL19
         iAsyncUnlockRW();
 
         iAsyncLockRW();
-#endif
 
         if (!hdr->clump) {
             hdr->clump = clump;
@@ -329,9 +305,7 @@ void xJSP_MultiStreamRead(void* data, U32 size, xJSPHeader** jsp, U32 assetID)
             }
             RpClumpDestroy(clump);
         }
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
     }
 }
 

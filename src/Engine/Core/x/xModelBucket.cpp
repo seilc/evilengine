@@ -17,9 +17,7 @@
 #include "iModel.h"
 #include "iCamera.h"
 #include "iDraw.h"
-#if !IN_JUL19
 #include "iAsync.h"
-#endif
 
 #include <rpmatfx.h>
 #include <rpskin.h>
@@ -211,23 +209,15 @@ void xModelBucket_PreCountAlloc(S32 maxAlphaModels)
     bbox.inf.x = -100000.0f;
     bbox.inf.y = -100000.0f;
     bbox.inf.z = -100000.0f;
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
     sBucketDummyWorld = RpWorldCreate(&bbox);
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 
     sBucketDummyCamera = iCameraCreate(0, 0);
 
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
     RpWorldAddCamera(sBucketDummyWorld, sBucketDummyCamera);
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 }
 
 static RpMaterial* s_pMaterial;
@@ -269,9 +259,7 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
 
     xASSERT_L(370, atomic->geometry->triangles);
 
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
     stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemA);
     xASSERT_L(375, stream);
     if (stream) {
@@ -288,14 +276,10 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
         atomic->inClumpLink = backupAtomic_inClumpLink;
         RwStreamClose(stream, &rwmemA);
     }
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 
     for (i = 0; i < count; i++) {
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &rwmemA);
         xASSERT_L(407, stream);
         RwBool result = RwStreamFindChunk(stream, rwID_CLUMP, NULL, NULL);
@@ -306,11 +290,9 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
         RwStreamClose(stream, &rwmemA);
         RpClumpForAllAtomics(tempClump, GimmeAtomicCallback, &tempAtom);
         xASSERT_L(419, tempAtom);
-#if !IN_JUL19
         iAsyncUnlockRW();
 
         iAsyncLockRW();
-#endif
         RwMemory rwmemB = { NULL, 0 };
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemB);
         xASSERT_L(473, stream);
@@ -341,14 +323,10 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
                 RpSkinAtomicSetHAnimHierarchy(output[i], pHier);
             }
         }
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
     }
 
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
     RwFree(rwmemA.start);
 
 #if DEBUG
@@ -362,18 +340,14 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
     }
 #endif
 
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 }
 
 void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
 {
     if (pipe.Flags & eMATFX_MASK) {
         while (model) {
-#if !IN_JUL19
             iAsyncLockRW();
-#endif
 
             RpMatFXAtomicEnableEffects(model);
             RpGeometry* geom = RpAtomicGetGeometry(model);
@@ -393,9 +367,7 @@ void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
                     RpMatFXMaterialSetEffects(material, rpMATFXEFFECTUVTRANSFORM);
                 }
             }
-#if !IN_JUL19
             iAsyncUnlockRW();
-#endif
 
             model = iModelFile_RWMultiAtomic(model);
         }
@@ -476,21 +448,13 @@ void xModelBucket_Init()
     xASSERT_L(816, sBucketClipCullCurr == sBucketClipCullCount);
 
     if (sBucketDummyCamera) {
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
         RpWorldRemoveCamera(sBucketDummyWorld, sBucketDummyCamera);
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
         iCameraDestroy(sBucketDummyCamera);
-#if !IN_JUL19
         iAsyncLockRW();
-#endif
         RpWorldDestroy(sBucketDummyWorld);
-#if !IN_JUL19
         iAsyncUnlockRW();
-#endif
         sBucketDummyCamera = NULL;
         sBucketDummyWorld = NULL;
     }

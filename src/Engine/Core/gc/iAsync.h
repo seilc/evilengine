@@ -20,6 +20,10 @@ inline void iAsyncUnlockRW()
         OSSignalSemaphore(&asyncSema);
     }
 }
+#if IN_JUL19
+#define iAsyncLockRW() // ALIAS (evilengine)
+#define iAsyncUnlockRW() // ALIAS (evilengine)
+#endif
 
 void iAsyncStart(void* (*func)(void*));
 S32 iAsyncIsDone();

@@ -110,9 +110,7 @@ void* RenderThread(void*)
 
             RwRGBA bg = { 0, 0, 0, 0 };
 
-#if !IN_JUL19
             iAsyncLockRW();
-#endif
 
             RwCamera* currentCamera = RwCameraGetCurrentCamera();
 
@@ -121,9 +119,7 @@ void* RenderThread(void*)
 #endif
 
             if (currentCamera || xMemScratchInUse()) {
-#if !IN_JUL19
                 iAsyncUnlockRW();
-#endif
                 iprintf("Async rendering thread interrupting render/scratch pad operation!\n");
                 iAsyncEndUpdate();
 
@@ -163,9 +159,7 @@ void* RenderThread(void*)
                 RwCameraBeginUpdateWrapper(currentCamera);
             }
 
-#if !IN_JUL19
             iAsyncUnlockRW();
-#endif
         }
 #if DEBUG || RELEASE
         else {

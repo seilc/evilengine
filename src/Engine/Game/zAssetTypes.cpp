@@ -419,15 +419,11 @@ static void* Model_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsi
     xASSERT_FMT_L(RT_FIRST_PLAYABLE ? 425 : 424, model != NULL, "Unable to find asset 0x%08X (%s)", assetid, xSceneID2Name(xglobals->sceneCur, assetid));
     *outsize = sizeof(RpAtomic);
 
-#if !IN_JUL19
     iAsyncLockRW();
-#endif
     RpClump* pClump = RpAtomicGetClump(model);
     RwFrame* pRootFrame = RpClumpGetFrame(pClump);
     RwFrameSetIdentity(pRootFrame);
-#if !IN_JUL19
     iAsyncUnlockRW();
-#endif
 
     return model;
 }
