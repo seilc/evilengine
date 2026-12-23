@@ -10,24 +10,17 @@
 [rat-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
-This project aims to merge the decompilations of all [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine) games by
-Heavy Iron Studios into one shared source tree, for easy building and modding of any of the games.
+This project aims to merge the decompilations of all [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine) games by Heavy Iron Studios into one shared source tree, for easy building and modding of any of the games.
 
-EvilEngine is the modding community's name for the codebase shared across Heavy Iron's games on the PlayStation 2,
-GameCube, and Xbox. It is named after Heavy Iron's internal level editor, EvilEditor.
+EvilEngine is the modding community's name for the codebase shared across Heavy Iron's games on the PlayStation 2, GameCube, and Xbox. It is named after Heavy Iron's internal level editor, EvilEditor.
 
-The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the
-other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first.
-Every game still matches its original executables.
+The tree started as a copy of the [Ratatouille prototype](https://github.com/seilc/rat) decompilation. Code from the other games is merged in one file at a time. Each game also has its own decompilation, where changes are made first. Every game still matches its original executables.
 
 ![Progress treemap][treemap]
 
-This repository does **not** contain any game assets or assembly whatsoever. Existing copies of the games are
-required.
+This repository does **not** contain any game assets or assembly whatsoever. Existing copies of the games are required.
 
-Code matched before October 21, 2026 was decompiled by hand. Since then, new code has been decompiled with the help of
-an LLM, then reviewed and checked against the original binaries. Names, types, and the layout of the source may still be
-guesses where the binaries and their debug info don't show them.
+Code matched before October 21, 2026 was decompiled by hand. Since then, new code has been decompiled with the help of an LLM, then reviewed and checked against the original binaries. Names, types, and the layout of the source may still be guesses where the binaries and their debug info don't show them.
 
 ## Supported games
 
@@ -54,21 +47,16 @@ The versions of The Incredibles:
 | `sep12` | GICE78 | Prototype, USA (Sep 12, 2004) |
 | `jul19` | GICE78 | Prototype, USA (Jul 19, 2004) |
 
-Only retail `MASTER` builds of Rise of the Underminer are known to exist. Its `DEBUG`, `RELEASE`, and
-`MASTERDEBUG` builds are unofficial, with no original to compare against. They use Ratatouille's compiler settings,
-debug code, and libraries.
+Only retail `MASTER` builds of Rise of the Underminer are known to exist. Its `DEBUG`, `RELEASE`, and `MASTERDEBUG` builds are unofficial, with no original to compare against. They use Ratatouille's compiler settings, debug code, and libraries.
 
-The goal is every game building in every config, so the engine's debug features (asserts, the tweak menu, the memory
-tracker, etc.) work in every game. A game that only shipped `MASTER` will get its other configs once all of its
-code is decompiled.
+The goal is every game building in every config, so the engine's debug features (asserts, the tweak menu, the memory tracker, etc.) work in every game. A game that only shipped `MASTER` will get its other configs once all of its code is decompiled.
 
 ## Layout
 
 - `src/Engine/Core/x` - engine code shared by every game.
 - `src/Engine/Core/gc` - the engine's GameCube-specific code.
 - `src/Engine/Game` - game code shared by two or more games.
-- `src/Engine/Game/<folder>` - code only one game has. Each folder is named after Heavy Iron's source folder for
-  that game:
+- `src/Engine/Game/<folder>` - code only one game has. Each folder is named after Heavy Iron's source folder for that game:
   - `rt` - Ratatouille
   - `in2` - The Incredibles: Rise of the Underminer
   - `in` - The Incredibles
@@ -89,8 +77,7 @@ Each build sets one flag per game. Its own game's flag is 1, and the others are 
 - `ROTU` - The Incredibles: Rise of the Underminer
 - `RAT` - Ratatouille
 
-Code that differs between games is separated at compile time with `#if` checks on these flags, such as `#if RAT` or
-`#if RAT || ROTU`:
+Code that differs between games is separated at compile time with `#if` checks on these flags, such as `#if RAT` or `#if RAT || ROTU`:
 
 ```cpp
 #if RAT
@@ -151,16 +138,13 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   - Ratatouille: `orig/RELSAB`
   - Rise of the Underminer:
     - US: `orig/GIQE78`
-    - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same
-      executable (`sys/main.dol`, a DOL file), so either one goes here.
+    - Europe: `orig/GIQX78`. The English/French disc (GIQX78) and the French/German disc (GIQY78) have the same executable (`sys/main.dol`, a DOL file), so either one goes here.
     - Japan: `orig/GIQJ8P`
   - The Incredibles:
     - US: `orig/GICE78`
-    - France: `orig/GICF78`. The French disc (GICF78) and the Sep 20, 2004 prototype (GICJ78) have the same
-      `sys/main.dol`, so either one goes here.
+    - France: `orig/GICF78`. The French disc (GICF78) and the Sep 20, 2004 prototype (GICJ78) have the same `sys/main.dol`, so either one goes here.
     - Europe: `orig/GICP78`
-    - Germany: `orig/GICD78`. The German disc (GICD78) and the Dutch disc (GICH78) have the same `sys/main.dol`, so
-      either one goes here.
+    - Germany: `orig/GICD78`. The German disc (GICD78) and the Dutch disc (GICH78) have the same `sys/main.dol`, so either one goes here.
     - Japan: `orig/GICJG9`
     - Japanese demo disc (Sep 13, 2004): `orig/GICJ78_20040913`
     - Prototype (Sep 12, 2004): `orig/GICE78_20040912`
@@ -175,8 +159,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
     - `sys/main.dol`
   - The Incredibles:
     - `sys/main.dol`
-- Rise of the Underminer's `DEBUG`, `RELEASE`, and `MASTERDEBUG` builds also need Ratatouille's files in
-  `orig/RELSAB`.
+- Rise of the Underminer's `DEBUG`, `RELEASE`, and `MASTERDEBUG` builds also need Ratatouille's files in `orig/RELSAB`.
 - Configure:
 
   ```sh
@@ -190,8 +173,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   python configure.py incredibles fr  # The Incredibles France, MASTER
   ```
 
-  The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's
-  default. Ratatouille has no default config, so always pass one.
+  The arguments are the game, version, and config, in any order. Leave out the version or config to get the game's default. Ratatouille has no default config, so always pass one.
 
 - Build:
 
@@ -203,19 +185,15 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
 
 ## Running
 
-To run a build, copy its DOL over `sys/main.dol` in an extracted copy of the game's disc, then open that file in
-Dolphin.
+To run a build, copy its DOL over `sys/main.dol` in an extracted copy of the game's disc, then open that file in Dolphin.
 
-Ratatouille's `RELEASE` build was made for a prototype Wii controller, but it also reads a GameCube controller. It
-only does so when all 4 controller ports have a controller, otherwise it ignores the controller and crashes on the
-loading screen. In Dolphin, set every port to Standard Controller (Options > Controller Settings).
+Ratatouille's `RELEASE` build was made for a prototype Wii controller, but it also reads a GameCube controller. It only does so when all 4 controller ports have a controller, otherwise it ignores the controller and crashes on the loading screen. In Dolphin, set every port to Standard Controller (Options > Controller Settings).
 
 ### Memory
 
 The `DEBUG` and `RELEASE` builds need more memory than a retail GameCube has. Set the memory size in two places:
 
-1. Dolphin's memory override. Right-click the game in Dolphin, open Properties > Game Config > Editor, and add this to
-   the User Config with the game's `MEM1Size` from the table below:
+1. Dolphin's memory override. Right-click the game in Dolphin, open Properties > Game Config > Editor, and add this to the User Config with the game's `MEM1Size` from the table below:
 
    ```ini
    [Core]
@@ -223,8 +201,7 @@ The `DEBUG` and `RELEASE` builds need more memory than a retail GameCube has. Se
    MEM1Size = 36700160
    ```
 
-2. The disc's memory size. Write the game's `bi2.bin` bytes from the table below at offset 4 of `sys/bi2.bin`. The
-   game takes its memory size from this file, not from Dolphin's setting.
+2. The disc's memory size. Write the game's `bi2.bin` bytes from the table below at offset 4 of `sys/bi2.bin`. The game takes its memory size from this file, not from Dolphin's setting.
 
 | Game | Memory | `MEM1Size` | `bi2.bin` bytes |
 | --- | --- | --- | --- |
@@ -235,16 +212,11 @@ Don't use more memory than this. From 36 MB up, Dolphin shows some textures and 
 
 ### Debug overlay
 
-In the `DEBUG` and `RELEASE` builds, press Z+Start to show the debug overlay. In Rise of the Underminer, map your
-controller to both port 1 and port 2 in Dolphin first. With port 1 alone, Z+Start turns the player's controls off and
-on instead of showing the overlay. Ratatouille needs both ports only if you set `ShowMenuOnBoot = 1` in
-`files/rats.ini`.
+In the `DEBUG` and `RELEASE` builds, press Z+Start to show the debug overlay. In Rise of the Underminer, map your controller to both port 1 and port 2 in Dolphin first. With port 1 alone, Z+Start turns the player's controls off and on instead of showing the overlay. Ratatouille needs both ports only if you set `ShowMenuOnBoot = 1` in `files/rats.ini`.
 
 ## Code style
 
-The game code is formatted by hand, not with clang-format. Ratatouille's `DEBUG` build records which source line each
-piece of code came from, and the layout follows it wherever it can. Some code looks inconsistent because of that, on
-purpose:
+The game code is formatted by hand, not with clang-format. Ratatouille's `DEBUG` build records which source line each piece of code came from, and the layout follows it wherever it can. Some code looks inconsistent because of that, on purpose:
 
 - **Two statements on one line.** The original had them on one line.
   ```cpp
@@ -273,8 +245,7 @@ purpose:
   xASSERT_FMT_L(142, 0==xSTFindAsset(assetID, NULL), "movie assets should NOT be in memory %X", assetID);
   ```
 
-Please don't run an auto-formatter over the C/C++ source. New code that has no line information to follow uses 4-space
-indents, puts function braces on their own line, and keeps control-statement braces on the same line.
+Please don't run an auto-formatter over the C/C++ source. New code that has no line information to follow uses 4-space indents, puts function braces on their own line, and keeps control-statement braces on the same line.
 
 ## Diffing
 
@@ -289,5 +260,4 @@ Select an object from the left sidebar to begin diffing. Changes to the project 
 ## Credits
 
 **[@encounter](https://github.com/encounter)** -
-Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit),
-[dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
+Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
