@@ -59,6 +59,9 @@ void RwRenderStateSetWrapper(RwRenderState state, void* value);
 #define RwRenderStateSet RwRenderStateSetWrapper
 RwBool RwRenderStateGetWrapper(RwRenderState state, void* value);
 #define RwRenderStateGet RwRenderStateGetWrapper
+#elif DEBUG
+#define RwRenderStateSet(state, value) RwRenderStateSetMacro(state, value)
+#define RwRenderStateGet(state, value) RwRenderStateGetMacro(state, value)
 #endif
 #else
 #define xRenderStateCheckBlendModes(desiredSrcBlend, desiredDestBlend) FALSE

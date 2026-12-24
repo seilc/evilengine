@@ -44,8 +44,11 @@ typedef struct RwLinkList RwLinkList;
 typedef struct RwMemory RwMemory;
 typedef struct RwMemoryFunctions RwMemoryFunctions;
 typedef struct RwMetrics RwMetrics;
+typedef struct RwModuleInfo RwModuleInfo;
 typedef struct RwObject RwObject;
 typedef struct RwPlane RwPlane;
+typedef struct RwPluginRegEntry RwPluginRegEntry;
+typedef struct RwPluginRegistry RwPluginRegistry;
 typedef struct RwRGBA RwRGBA;
 typedef struct RwRGBAReal RwRGBAReal;
 typedef struct RwRect RwRect;
@@ -704,6 +707,108 @@ struct RwObject
     void* parent;
 };
 
+enum RwErrorCodeCommon
+{
+    E_RW_NOERROR = (int)0x80000000,
+    E_RW_BADENGINESTATE,
+    E_RW_BADOPEN,
+    E_RW_BADPARAM,
+    E_RW_BADVERSION,
+    E_RW_DEBUGSTACK,
+    E_RW_DEFAULTPIPELINECREATION,
+    E_RW_FRAMENOMATRIX,
+    E_RW_INVIMAGEDEPTH,
+    E_RW_INVIMAGEFORMAT,
+    E_RW_INVIMAGEMASK,
+    E_RW_INVIMAGESIZE,
+    E_RW_INVRASTERDEPTH,
+    E_RW_INVRASTERFORMAT,
+    E_RW_INVRASTERLOCKREQ,
+    E_RW_INVRASTERMIPLEVEL,
+    E_RW_INVRASTERSIZE,
+    E_RW_INVRASTERUNLOCKREQ,
+    E_RW_NOFRAME,
+    E_RW_NOMEM,
+    E_RW_NOMIPMAPGENERATIONCALLBACK,
+    E_RW_NOTSSEENABLEDCPU,
+    E_RW_NULLP,
+    E_RW_PLUGININIT,
+    E_RW_PLUGINNOTINIT,
+    E_RW_RANGE,
+    E_RW_READ,
+    E_RW_REDUNDANT_FUNCTION,
+    E_RW_WRITE,
+    E_RX_MESHES_RANGES_OVERLAP,
+    E_RW_STRING_TRUNCATION,
+    E_RW_LASTERROR = RWFORCEENUMSIZEINT,
+};
+typedef enum RwErrorCodeCommon RwErrorCodeCommon;
+
+struct RwModuleInfo
+{
+    RwInt32 globalsOffset;
+    RwInt32 numInstances;
+};
+
+typedef void (*RwFreeListCallBack)(void* pMem, void* pData);
+
+struct RwFreeList
+{
+    RwUInt32 entrySize;
+#ifdef RWDEBUG
+    RwUInt32 nonAlignedEntrySize;
+#endif
+    RwUInt32 entriesPerBlock;
+    RwUInt32 heapSize;
+    RwUInt32 alignment;
+    RwLinkList blockList;
+    RwUInt32 flags;
+    RwLLLink link;
+#ifdef RWDEBUG
+    const RwChar* fileCreate;
+    RwUInt32 lineCreate;
+#endif
+};
+
+typedef void* (*RwPluginObjectConstructor)(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef void* (*RwPluginObjectDestructor)(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef void* (*RwPluginObjectCopy)(void* dstObject, const void* srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef RwStream* (*RwPluginDataChunkReadCallBack)(RwStream* stream, RwInt32 binaryLength, void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef RwStream* (*RwPluginDataChunkWriteCallBack)(RwStream* stream, RwInt32 binaryLength, const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef RwInt32 (*RwPluginDataChunkGetSizeCallBack)(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef RwBool (*RwPluginDataChunkAlwaysCallBack)(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+typedef RwBool (*RwPluginDataChunkRightsCallBack)(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject, RwUInt32 extraData);
+typedef void* (*RwPluginErrorStrCallBack)(void* object);
+
+struct RwPluginRegEntry
+{
+    RwInt32 offset;
+    RwInt32 size;
+    RwUInt32 pluginID;
+    RwPluginDataChunkReadCallBack readCB;
+    RwPluginDataChunkWriteCallBack writeCB;
+    RwPluginDataChunkGetSizeCallBack getSizeCB;
+    RwPluginDataChunkAlwaysCallBack alwaysCB;
+    RwPluginDataChunkRightsCallBack rightsCB;
+    RwPluginObjectConstructor constructCB;
+    RwPluginObjectDestructor destructCB;
+    RwPluginObjectCopy copyCB;
+    RwPluginErrorStrCallBack errStrCB;
+    RwPluginRegEntry* nextRegEntry;
+    RwPluginRegEntry* prevRegEntry;
+    RwPluginRegistry* parentRegistry;
+};
+
+struct RwPluginRegistry
+{
+    RwInt32 sizeOfStruct;
+    RwInt32 origSizeOfStruct;
+    RwInt32 maxSizeOfStruct;
+    RwInt32 staticAlloc;
+    RwPluginRegEntry* firstRegEntry;
+    RwPluginRegEntry* lastRegEntry;
+};
+
 #ifdef RWDEBUG
 #define RwMallocL(size, hint, line) \
     (_rwMemoryLastAllocFile = __FILE__, _rwMemoryLastAllocLine = line, (RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint)))
@@ -730,6 +835,7 @@ struct RwObject
 #endif
 
 #define GETCOORD(vect,y) (*(RwReal *)(((RwUInt8 *)(&((vect).x)))+(RwInt32)(y)))
+#define SETCOORD(vect,y,value) (((*(RwReal *)(((RwUInt8 *)(&((vect).x)))+(RwInt32)(y))))=(value))
 #define RWRGBALONG(r,g,b,a) ((RwUInt32) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
 
 #define RwIm2DVertexSetIntRGBA(vert, red, green, blue, alpha)  \
@@ -786,6 +892,9 @@ struct RwObject
     MACRO_STOP
 
 #define rwInvSqrtMacro(_recip, _input) ( *(_recip) = _rwInvSqrt(_input) )
+#define rwSqrtMacro(_root, _input) ( *(_root) = _rwSqrt(_input) )
+#define rwSqrt(_result, _x) rwSqrtMacro(_result, _x)
+#define rwLIBRARYBASEVERSION 0x35000
 #define rwLIBRARYCURRENTRWVERSION 3
 #define rwLIBRARYCURRENTMAJORREVISION 7
 #define rwLIBRARYCURRENTMINORREVISION 0
@@ -794,6 +903,21 @@ struct RwObject
 #define rwLIBRARYCURRENTVERSION \
     ((rwLIBRARYCURRENTRWVERSION << 16) | (rwLIBRARYCURRENTMAJORREVISION << 12) | (rwLIBRARYCURRENTMINORREVISION << 8) | (rwLIBRARYCURRENTBINARYREVISION))
 
+#define RWBUILDNUMBER 10
+
+#define rwCHUNKHEADERSIZE (sizeof(RwUInt32)*3)
+#define RwStreamWriteChunkHeader(stream, type, size) \
+    _rwStreamWriteVersionedChunkHeader(stream, type, size, rwLIBRARYCURRENTVERSION, RWBUILDNUMBER)
+
+#define RwFreeListAlloc(_f, _h) RWSRCGLOBAL(memoryAlloc)((_f), (_h))
+#define RwFreeListFree(_f, _p) RWSRCGLOBAL(memoryFree)(_f, _p)
+
+#define rwMAXTEXTURECOORDS 8
+#define rwSECTORATOMIC -1
+#define rwSECTORBUILD -2
+
+#define rwLinkListEmpty(list) (((list)->link.next) == (&(list)->link))
+#define rwLLLinkAttached(linkvar) ((linkvar)->next)
 #define rwLLLinkGetData(linkvar,type,entry) ((type *)(((RwUInt8 *)(linkvar))-offsetof(type,entry)))
 #define rwLLLinkGetNext(linkvar) ((linkvar)->next)
 #define rwLLLinkInitialize(linkvar) ( (linkvar)->prev = (RwLLLink *)NULL, (linkvar)->next = (RwLLLink *)NULL )
@@ -850,11 +974,28 @@ struct RwObject
     }                                  \
     MACRO_STOP
 
+#define RWASSERTISTYPE(_f, _t) RWASSERT((((const RwObject *)(_f))->type)==(_t))
 #define RWPLUGINOFFSET(_type, _base, _offset) ((_type *)((RwUInt8 *)(_base) + (_offset)))
 #define rwObjectGetFlags(o) (((const RwObject *)(o))->flags)
 #define rwObjectGetParent(object) (((const RwObject *)(object))->parent)
 #define rwObjectSetFlags(o, f) (((RwObject *)(o))->flags) = (RwUInt8)(f)
 #define rwObjectSetParent(c,p) (((RwObject *)(c))->parent) = (void *)(p)
+#define rwObjectGetPrivateFlags(c) (((const RwObject *)(c))->privateFlags)
+#define rwObjectSetPrivateFlags(c,f) (((RwObject *)(c))->privateFlags) = (RwUInt8)(f)
+#define rwObjectTestPrivateFlags(c,flag) ((((const RwObject *)(c))->privateFlags) & (RwUInt8)(flag))
+#define rwObjectTestFlags(o, f) ((((const RwObject *)(o))->flags) & (RwUInt8)(f))
+
+#define rwObjectInitialize(o, t, s)                 \
+    MACRO_START                                     \
+    {                                               \
+        ((RwObject *)(o))->type = (RwUInt8)(t);     \
+        ((RwObject *)(o))->subType = (RwUInt8)(s);  \
+        ((RwObject *)(o))->flags = 0;               \
+        ((RwObject *)(o))->privateFlags = 0;        \
+        ((RwObject *)(o))->parent = NULL;           \
+    }                                               \
+    MACRO_STOP
+
 #define RwRGBAAssign(_target, _source) ( *(_target) = *(_source) )
 #define RwSphereAssign(_target, _source) ( *(_target) = *(_source) )
 #define _RW_S2 ( (float) 8.3333337680e-03 )
@@ -893,6 +1034,8 @@ extern const RwChar* _rwMemoryLastAllocFile;
 extern RwUInt32 _rwMemoryLastAllocLine;
 RwDebugHandler RwDebugSetHandler(RwDebugHandler handler);
 void _rwDebugSendMessage(RwDebugType type, const RwChar* fileName, const RwInt32 line, const RwChar* funcName, const RwChar* message);
+RwChar* _rwdberrcommon(RwInt32 code, ...);
+RwChar* _rwdbsprintf(const RwChar* format, ...);
 #endif
 
 RwBool RwEngineClose(void);
@@ -900,16 +1043,22 @@ RwInt32 RwEngineGetCurrentVideoMode(void);
 RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* modeinfo, RwInt32 modeIndex);
 RwBool RwEngineInit(const RwMemoryFunctions* memFuncs, RwUInt32 initFlags, RwUInt32 resArenaSize);
 RwBool RwEngineOpen(RwEngineOpenParams* initParams);
+RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor initCB, RwPluginObjectDestructor termCB);
 RwBool RwEngineStart(void);
 RwBool RwEngineStop(void);
 RwBool RwEngineTerm(void);
 RwError* RwErrorGet(RwError* code);
+RwError* RwErrorSet(RwError* code);
+RwFreeList* RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment, RwInt32 numBlocksToPreallocate, RwFreeList* inPlaceSpaceForFreeListStruct, RwUInt32 hint);
+RwBool RwFreeListDestroy(RwFreeList* freeList);
+RwFreeList* RwFreeListForAllUsed(RwFreeList* freeList, RwFreeListCallBack fpCallBack, void* pData);
 RwMatrix* RwMatrixInvert(RwMatrix* dst, const RwMatrix* src);
 RwMatrix* RwMatrixMultiply(RwMatrix* dst, const RwMatrix* src1, const RwMatrix* src2);
 RwMatrix* RwMatrixOrthoNormalize(RwMatrix* dst, const RwMatrix* src);
 RwMatrix* RwMatrixScale(RwMatrix* matrix, const RwV3d* scale, RwOpCombineType combineOp);
 RwMatrix* RwMatrixTranslate(RwMatrix* matrix, const RwV3d* translation, RwOpCombineType combineOp);
 RwMatrix* RwMatrixUpdate(RwMatrix* matrix);
+void* RwMemLittleEndian32(void* mem, RwUInt32 size);
 void* RwMemNative32(void* mem, RwUInt32 size);
 RwResEntry* RwResourcesAllocateResEntry(void* owner, RwResEntry** ownerRef, RwInt32 size, RwResEntryDestroyNotify destroyNotify);
 RwBool RwResourcesFreeResEntry(RwResEntry* entry);
@@ -925,10 +1074,28 @@ RwStream* RwStreamReadInt16(RwStream* stream, RwInt16* ints, RwUInt32 numBytes);
 RwStream* RwStreamReadInt32(RwStream* stream, RwInt32* ints, RwUInt32 numBytes);
 RwStream* RwStreamReadReal(RwStream* stream, RwReal* reals, RwUInt32 numBytes);
 RwStream* RwStreamSkip(RwStream* stream, RwUInt32 offset);
+RwStream* RwStreamWrite(RwStream* stream, const void* buffer, RwUInt32 length);
+RwStream* RwStreamWriteInt32(RwStream* stream, const RwInt32* ints, RwUInt32 numBytes);
 RwReal RwV3dLength(const RwV3d* in);
 RwReal RwV3dNormalize(RwV3d* out, const RwV3d* in);
+RwV3d* RwV3dTransformPoint(RwV3d* pointOut, const RwV3d* pointIn, const RwMatrix* matrix);
 RwV3d* RwV3dTransformPoints(RwV3d* pointsOut, const RwV3d* pointsIn, RwInt32 numPoints, const RwMatrix* matrix);
 RwReal _rwInvSqrt(const RwReal num);
+RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry* reg, RwUInt32 pluginID, RwPluginDataChunkRightsCallBack rightsCB);
+RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry* reg, RwUInt32 pluginID, RwPluginDataChunkAlwaysCallBack alwaysCB);
+RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry* reg, RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry* reg, RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
+const RwPluginRegistry* _rwPluginRegistryDeInitObject(const RwPluginRegistry* reg, void* object);
+RwInt32 _rwPluginRegistryGetPluginOffset(const RwPluginRegistry* reg, RwUInt32 pluginID);
+RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry* reg, const void* object);
+const RwPluginRegistry* _rwPluginRegistryInitObject(const RwPluginRegistry* reg, void* object);
+const RwPluginRegistry* _rwPluginRegistryInvokeRights(const RwPluginRegistry* reg, RwUInt32 id, void* obj, RwUInt32 extraData);
+const RwPluginRegistry* _rwPluginRegistryReadDataChunks(const RwPluginRegistry* reg, RwStream* stream, void* object);
+RwBool _rwPluginRegistryValidateObject(const RwPluginRegistry* reg, const void* object);
+const RwPluginRegistry* _rwPluginRegistryWriteDataChunks(const RwPluginRegistry* reg, RwStream* stream, const void* object);
+RwReal _rwSqrt(const RwReal num);
+RwStream* _rwStreamWriteVersionedChunkHeader(RwStream* stream, RwInt32 type, RwInt32 size, RwUInt32 version, RwUInt32 buildNum);
+RwInt32 _rwerror(RwInt32 code, ...);
 
 #if (defined(RWDEBUG) || defined(RWSUPPRESSINLINE))
 RwReal RwIm2DGetFarScreenZ(void);
@@ -939,6 +1106,8 @@ RwBool RwIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex* vertices, R
 void RwMatrixCopy(RwMatrix* dst, const RwMatrix* src);
 RwV3d* RwMatrixGetAt(RwMatrix* matrix);
 RwV3d* RwMatrixGetPos(RwMatrix* matrix);
+RwV3d* RwMatrixGetRight(RwMatrix* matrix);
+RwV3d* RwMatrixGetUp(RwMatrix* matrix);
 void RwMatrixSetIdentity(RwMatrix* matrix);
 RwBool RwRenderStateGet(RwRenderState state, void* value);
 RwBool RwRenderStateSet(RwRenderState state, void* value);
@@ -970,6 +1139,8 @@ void RwV3dSub(RwV3d* out, const RwV3d* ina, const RwV3d* inb);
 
 #define RwMatrixCopy(dst, src) RwMatrixCopyMacro(dst, src)
 #define RwMatrixGetAt(m) (&(m)->at)
+#define RwMatrixGetRight(m) (&(m)->right)
+#define RwMatrixGetUp(m) (&(m)->up)
 #define RwMatrixGetPos(m) (&(m)->pos)
 #define RwMatrixSetIdentity(m) RwMatrixSetIdentityMacro(m)
 #define RwRenderStateGet(_state, _value) RwRenderStateGetMacro(_state, _value)

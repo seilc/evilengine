@@ -141,7 +141,9 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
         RpMaterial* material = rpMaterialListGetMaterial(matList, i);
         if (material && RpMatFXMaterialGetEffects(material)) {
             RpMatFXAtomicEnableEffects(atomic);
+#if !DEBUG
             RpAtomicSetPipeline(atomic, RpMatFXGetGameCubePipeline(rpMATFXGAMECUBEATOMICPIPELINE));
+#endif
             if (RpSkinGeometryGetSkin(pGeom)) {
                 RpSkinAtomicSetType(atomic, rpSKINTYPEMATFX);
             }
