@@ -48,7 +48,7 @@ void symbol::register_symbol(const char* name, const char* model_name)
         if (!imodel) {
             imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(xStrHash(model_name), ".dff"));
         }
-        node->model = xModelInstanceAlloc(imodel, NULL, 0, 0, NULL);
+        node->model = xModelInstanceAlloc(imodel, NULL, 0);
     }
 
     map = node;
