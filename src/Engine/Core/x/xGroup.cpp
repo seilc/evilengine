@@ -181,7 +181,6 @@ void xGroupEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBas
 #endif
             }
         }
-        break;
     }
 }
 
