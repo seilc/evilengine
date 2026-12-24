@@ -224,6 +224,7 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* 
 #endif
         break;
     }
+    return;
 }
 
 DECOMP_FORCEACTIVE(

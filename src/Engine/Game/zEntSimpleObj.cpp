@@ -1243,6 +1243,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         DBprintf(DBML_VDBG, "zEntSimpleObj: Unknown event %d\n", toEvent);
         break;
     }
+    return;
 }
 
 void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object)

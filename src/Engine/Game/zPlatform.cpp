@@ -2382,4 +2382,5 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     }
 #endif
     }
+    return;
 }

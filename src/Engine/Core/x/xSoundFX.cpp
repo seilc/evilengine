@@ -263,6 +263,7 @@ void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
     }
 #endif
     }
+    return;
 }
 
 #if RAT || ROTU
