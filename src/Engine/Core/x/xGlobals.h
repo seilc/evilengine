@@ -109,7 +109,7 @@ struct xGlobals
     bool NoCutscenes;
     bool NoPadCheck;
 #if !RAT && !ROTU
-    S8 currentActivePad;
+    char currentActivePad;
 #endif
     bool firstStartPressed;
     bool fromLauncher;
