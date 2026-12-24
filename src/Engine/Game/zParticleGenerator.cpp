@@ -305,9 +305,9 @@ void zParticleGenerator::create(zParticleSystem& system, zParticleAsset& asset)
     flags = 0;
     eventFunc = event_handler;
 #if RAT || ROTU
-    if (linkCount) link = (xLinkAsset*)((U8*)(&asset + 1) + max_system_asset_size);
+    if (linkCount > 0) link = (xLinkAsset*)((U8*)(&asset + 1) + max_system_asset_size);
 #else
-    if (linkCount) link = (xLinkAsset*)((U8*)&asset + system.get_asset_size());
+    if (linkCount > 0) link = (xLinkAsset*)((U8*)&asset + system.get_asset_size());
 #endif
     zSceneObjHashtableAdd(id, this);
 }
