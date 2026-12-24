@@ -75,9 +75,14 @@ void zCinFX_CycleOnce_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
 
     if (killit) {
         fxrec->flg_stat |= NCIN_FXF_DONE;
-    } else if (!(fxrec->flg_stat & NCIN_FXF_START)) {
+        return;
+    }
+
+    if (!(fxrec->flg_stat & NCIN_FXF_START)) {
         fxrec->flg_stat |= NCIN_FXF_DONE;
     }
+
+    return;
 }
 
 #if DEBUG || RELEASE
