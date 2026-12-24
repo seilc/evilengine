@@ -23,9 +23,9 @@ public:
     bool stopped_on_edge() const; // UNUSED
     bool PickRandomPos(const xVec3& centerPos, F32 minRadius, F32 maxRadius, xVec3& pointOnMesh) const;
 
-    bool PickRandomPos(const xVec3& center, F32 radius, xVec3& pos) const
+    bool PickRandomPos(const xVec3& centerPos, F32 radius, xVec3& pointOnMesh) const
     {
-        return PickRandomPos(center, 0.0f, radius, pos);
+        return PickRandomPos(centerPos, 0.0f, radius, pointOnMesh);
     }
 
 private:
