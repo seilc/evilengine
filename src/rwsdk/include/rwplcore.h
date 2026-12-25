@@ -41,6 +41,7 @@ typedef struct RwGlobals RwGlobals;
 typedef struct RwLLLink RwLLLink;
 typedef struct RwLine RwLine;
 typedef struct RwLinkList RwLinkList;
+typedef struct RwMatrixTolerance RwMatrixTolerance;
 typedef struct RwMemory RwMemory;
 typedef struct RwMemoryFunctions RwMemoryFunctions;
 typedef struct RwMetrics RwMetrics;
@@ -53,6 +54,8 @@ typedef struct RwRGBA RwRGBA;
 typedef struct RwRGBAReal RwRGBAReal;
 typedef struct RwRect RwRect;
 typedef struct RwResEntry RwResEntry;
+typedef struct RwSingleList RwSingleList;
+typedef struct RwSLLink RwSLLink;
 typedef struct RwSphere RwSphere;
 typedef union RwSplitBits RwSplitBits;
 typedef struct RwStream RwStream;
@@ -66,6 +69,7 @@ typedef struct RwTexCoords RwTexCoords;
 typedef struct RwV2d RwV2d;
 typedef struct RwV3d RwV3d;
 typedef struct RwVideoMode RwVideoMode;
+typedef union _rwIEEEFloatShapeType _rwIEEEFloatShapeType;
 typedef struct rwGameCube2DVertex rwGameCube2DVertex;
 typedef struct rxReq rxReq;
 
@@ -235,6 +239,16 @@ struct RwLinkList
     RwLLLink link;
 };
 
+struct RwSLLink
+{
+    RwSLLink* next;
+};
+
+struct RwSingleList
+{
+    RwSLLink link;
+};
+
 struct RwSurfaceProperties
 {
     RwReal ambient;
@@ -349,6 +363,19 @@ struct RwMatrixTag
     RwUInt32 pad2;
     RwV3d pos;
     RwUInt32 pad3;
+};
+
+struct RwMatrixTolerance
+{
+    RwReal Normal;
+    RwReal Orthogonal;
+    RwReal Identity;
+};
+
+union _rwIEEEFloatShapeType
+{
+    float value;
+    unsigned int word;
 };
 
 struct RwRGBAReal
@@ -838,6 +865,9 @@ struct RwPluginRegistry
 
 #define GETCOORD(vect,y) (*(RwReal *)(((RwUInt8 *)(&((vect).x)))+(RwInt32)(y)))
 #define SETCOORD(vect,y,value) (((*(RwReal *)(((RwUInt8 *)(&((vect).x)))+(RwInt32)(y))))=(value))
+#define rwPI ((RwReal)(3.1415926535f))
+#define rwPIOVER2 (rwPI / (RwReal)(2.0f))
+#define RwInt32FromRealMacro(x) ((RwInt32)(x))
 #define RWRGBALONG(r,g,b,a) ((RwUInt32) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
 
 #define RwIm2DVertexSetIntRGBA(vert, red, green, blue, alpha)  \
@@ -937,6 +967,19 @@ struct RwPluginRegistry
 #define rwLinkListRemoveLLLink(linkvar) \
     ( ((linkvar)->prev)->next = (linkvar)->next, ((linkvar)->next)->prev = (linkvar)->prev )
 
+#define rwSingleListInitialize(list) (list)->link.next= NULL;
+
+#define rwSingleListAddSLLink(list,linkvar) \
+    ( (linkvar)->next = (list)->link.next, (list)->link.next = (linkvar) )
+
+#define rwSingleListGetFirstSLLink(list) ((list)->link.next)
+#define rwSingleListGetTerminator(list) (NULL)
+
+#define rwsprintf RWSRCGLOBAL(stringFuncs).vecSprintf
+#define rwstrcmp RWSRCGLOBAL(stringFuncs).vecStrcmp
+#define rwstricmp RWSRCGLOBAL(stringFuncs).vecStricmp
+#define rwstrlen RWSRCGLOBAL(stringFuncs).vecStrlen
+
 #define RwObjectGetType(o) (((const RwObject *)(o))->type)
 #define RwIm2DGetFarScreenZMacro() (RWSRCGLOBAL(dOpenDevice).zBufferFar)
 #define RwIm2DGetNearScreenZMacro() (RWSRCGLOBAL(dOpenDevice).zBufferNear)
@@ -977,6 +1020,7 @@ struct RwPluginRegistry
     MACRO_STOP
 
 #define RWASSERTISTYPE(_f, _t) RWASSERT((((const RwObject *)(_f))->type)==(_t))
+#define RWASSERTISTYPE_L(_line, _f, _t) RWASSERT_L(_line, (((const RwObject *)(_f))->type)==(_t)) // GUESSED NAME
 #define RWPLUGINOFFSET(_type, _base, _offset) ((_type *)((RwUInt8 *)(_base) + (_offset)))
 #define rwObjectGetFlags(o) (((const RwObject *)(o))->flags)
 #define rwObjectGetParent(object) (((const RwObject *)(object))->parent)
@@ -1017,6 +1061,116 @@ struct RwPluginRegistry
     }                                                                                          \
     while(0)
 
+#define _RW_one ( (float) 1.0000000000e+00 )
+#define _RW_pS0 ( (float) 1.6666667163e-01 )
+#define _RW_pS1 ( (float)-3.2556581497e-01 )
+#define _RW_pS2 ( (float) 2.0121252537e-01 )
+#define _RW_pS3 ( (float)-4.0055535734e-02 )
+#define _RW_pS4 ( (float) 7.9153501429e-04 )
+#define _RW_pS5 ( (float) 3.4793309169e-05 )
+#define _RW_pi ( (float) 3.1415925026e+00 )
+#define _RW_pio2_hi ( (float) 1.5707962513e+00 )
+#define _RW_pio2_lo ( (float) 7.5497894159e-08 )
+#define _RW_qS1 ( (float)-2.4033949375e+00 )
+#define _RW_qS2 ( (float) 2.0209457874e+00 )
+#define _RW_qS3 ( (float)-6.8828397989e-01 )
+#define _RW_qS4 ( (float) 7.7038154006e-02 )
+
+#define _RW_GET_FLOAT_WORD(i,d)      \
+    do                               \
+    {                                \
+        _rwIEEEFloatShapeType gf_u;  \
+        gf_u.value = (d);            \
+        (i) = gf_u.word;             \
+    }                                \
+    while (0)
+
+#define _RW_SET_FLOAT_WORD(d,i)      \
+    do                               \
+    {                                \
+        _rwIEEEFloatShapeType sf_u;  \
+        sf_u.word = (i);             \
+        (d) = sf_u.value;            \
+    }                                \
+    while (0)
+
+#define RwIEEEACosfMacro(result, x)                                                                               \
+    do                                                                                                            \
+    {                                                                                                             \
+        float z, p, q, r, w, s, c, df;                                                                            \
+        int hx, ix;                                                                                               \
+                                                                                                                  \
+        _RW_GET_FLOAT_WORD(hx, x);                                                                                \
+        ix = hx & 0x7fffffff;                                                                                     \
+        if (ix >= 0x3f800000)                                                                                     \
+        {                                                                                                         \
+            if (hx > 0)                                                                                           \
+            {                                                                                                     \
+                result = (0.0);                                                                                   \
+            }                                                                                                     \
+            else                                                                                                  \
+            {                                                                                                     \
+                result = (_RW_pi + (float) 2.0 * _RW_pio2_lo);                                                    \
+            }                                                                                                     \
+        }                                                                                                         \
+        else if (ix < 0x3f000000)                                                                                 \
+        {                                                                                                         \
+            if (ix <= 0x23000000)                                                                                 \
+            {                                                                                                     \
+                result = (_RW_pio2_hi + _RW_pio2_lo);                                                             \
+            }                                                                                                     \
+            else                                                                                                  \
+            {                                                                                                     \
+                z = x * x;                                                                                        \
+                p = z * (_RW_pS0 + z * (_RW_pS1 + z * (_RW_pS2 + z * (_RW_pS3 + z * (_RW_pS4 + z * _RW_pS5)))));  \
+                q = _RW_one + z * (_RW_qS1 + z * (_RW_qS2 + z * (_RW_qS3 + z * _RW_qS4)));                        \
+                r = p / q;                                                                                        \
+                result = (_RW_pio2_hi - (x - (_RW_pio2_lo - x * r)));                                             \
+            }                                                                                                     \
+        }                                                                                                         \
+        else if (hx < 0)                                                                                          \
+        {                                                                                                         \
+            z = (_RW_one + x) * (float) 0.5;                                                                      \
+            p = z * (_RW_pS0 + z * (_RW_pS1 + z * (_RW_pS2 + z * (_RW_pS3 + z * (_RW_pS4 + z * _RW_pS5)))));      \
+            q = _RW_one + z * (_RW_qS1 + z * (_RW_qS2 + z * (_RW_qS3 + z * _RW_qS4)));                            \
+            rwSqrtMacro(&s, z);                                                                                   \
+            r = p / q;                                                                                            \
+            w = r * s - _RW_pio2_lo;                                                                              \
+            result = (_RW_pi - (float) 2.0 * (s + w));                                                            \
+        }                                                                                                         \
+        else                                                                                                      \
+        {                                                                                                         \
+            int idf;                                                                                              \
+                                                                                                                  \
+            z = (_RW_one - x) * (float) 0.5;                                                                      \
+            rwSqrtMacro(&s, z);                                                                                   \
+            df = s;                                                                                               \
+            _RW_GET_FLOAT_WORD(idf, df);                                                                          \
+            _RW_SET_FLOAT_WORD(df, idf & 0xfffff000);                                                             \
+            c = (z - df * df) / (s + df);                                                                         \
+            p = z * (_RW_pS0 + z * (_RW_pS1 + z * (_RW_pS2 + z * (_RW_pS3 + z * (_RW_pS4 + z * _RW_pS5)))));      \
+            q = _RW_one + z * (_RW_qS1 + z * (_RW_qS2 + z * (_RW_qS3 + z * _RW_qS4)));                            \
+            r = p / q;                                                                                            \
+            w = r * s + c;                                                                                        \
+            result = ((float) 2.0 * (df + w));                                                                    \
+        }                                                                                                         \
+    }                                                                                                             \
+    while (0)
+
+#ifdef RW_USE_SPF
+#define RwATan2(_x, _y) atan2f(_x, _y)
+#define RwCos(_x) cosf(_x)
+#define RwExp(_x) expf(_x)
+#define RwLog(_x) logf(_x)
+#define RwSin(_x) sinf(_x)
+#else
+#define RwATan2(_x, _y) atan2(_x, _y)
+#define RwCos(_x) cos(_x)
+#define RwExp(_x) exp(_x)
+#define RwLog(_x) log(_x)
+#define RwSin(_x) sin(_x)
+#endif
+
 #define RwV3dIncrementScaledMacro(o, a, s)  \
     MACRO_START                             \
     {                                       \
@@ -1042,6 +1196,7 @@ RwChar* _rwdbsprintf(const RwChar* format, ...);
 
 RwBool RwEngineClose(void);
 RwInt32 RwEngineGetCurrentVideoMode(void);
+RwBool RwEngineGetMatrixTolerances(RwMatrixTolerance* const tolerance);
 RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* modeinfo, RwInt32 modeIndex);
 RwBool RwEngineInit(const RwMemoryFunctions* memFuncs, RwUInt32 initFlags, RwUInt32 resArenaSize);
 RwBool RwEngineOpen(RwEngineOpenParams* initParams);
@@ -1054,10 +1209,16 @@ RwError* RwErrorSet(RwError* code);
 RwFreeList* RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment, RwInt32 numBlocksToPreallocate, RwFreeList* inPlaceSpaceForFreeListStruct, RwUInt32 hint);
 RwBool RwFreeListDestroy(RwFreeList* freeList);
 RwFreeList* RwFreeListForAllUsed(RwFreeList* freeList, RwFreeListCallBack fpCallBack, void* pData);
+RwMatrix* RwMatrixCreate(void);
+RwBool RwMatrixDestroy(RwMatrix* mpMat);
 RwMatrix* RwMatrixInvert(RwMatrix* dst, const RwMatrix* src);
 RwMatrix* RwMatrixMultiply(RwMatrix* dst, const RwMatrix* src1, const RwMatrix* src2);
+RwMatrix* RwMatrixOptimize(RwMatrix* matrix, const RwMatrixTolerance* tolerance);
 RwMatrix* RwMatrixOrthoNormalize(RwMatrix* dst, const RwMatrix* src);
+const RwMatrix* RwMatrixQueryRotate(const RwMatrix* matrix, RwV3d* unitAxis, RwReal* angle, RwV3d* center);
+RwMatrix* RwMatrixRotate(RwMatrix* matrix, const RwV3d* axis, RwReal angle, RwOpCombineType combineOp);
 RwMatrix* RwMatrixScale(RwMatrix* matrix, const RwV3d* scale, RwOpCombineType combineOp);
+RwMatrix* RwMatrixTransform(RwMatrix* matrix, const RwMatrix* transform, RwOpCombineType combineOp);
 RwMatrix* RwMatrixTranslate(RwMatrix* matrix, const RwV3d* translation, RwOpCombineType combineOp);
 RwMatrix* RwMatrixUpdate(RwMatrix* matrix);
 void* RwMemLittleEndian32(void* mem, RwUInt32 size);
@@ -1078,11 +1239,15 @@ RwStream* RwStreamReadReal(RwStream* stream, RwReal* reals, RwUInt32 numBytes);
 RwStream* RwStreamSkip(RwStream* stream, RwUInt32 offset);
 RwStream* RwStreamWrite(RwStream* stream, const void* buffer, RwUInt32 length);
 RwStream* RwStreamWriteInt32(RwStream* stream, const RwInt32* ints, RwUInt32 numBytes);
+RwStream* RwStreamWriteReal(RwStream* stream, const RwReal* reals, RwUInt32 numBytes);
 RwReal RwV3dLength(const RwV3d* in);
 RwReal RwV3dNormalize(RwV3d* out, const RwV3d* in);
 RwV3d* RwV3dTransformPoint(RwV3d* pointOut, const RwV3d* pointIn, const RwMatrix* matrix);
 RwV3d* RwV3dTransformPoints(RwV3d* pointsOut, const RwV3d* pointsIn, RwInt32 numPoints, const RwMatrix* matrix);
 RwReal _rwInvSqrt(const RwReal num);
+RwReal _rwMatrixDeterminant(const RwMatrix* matrix);
+RwReal _rwMatrixNormalError(const RwMatrix* matrix);
+RwReal _rwMatrixOrthogonalError(const RwMatrix* matrix);
 RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry* reg, RwUInt32 pluginID, RwPluginDataChunkRightsCallBack rightsCB);
 RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry* reg, RwUInt32 pluginID, RwPluginDataChunkAlwaysCallBack alwaysCB);
 RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry* reg, RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);

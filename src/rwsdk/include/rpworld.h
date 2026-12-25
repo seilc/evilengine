@@ -9,12 +9,14 @@ typedef struct RpBuildMeshTriangle RpBuildMeshTriangle;
 typedef struct RpClump RpClump;
 typedef struct RpClumpChunkInfo RpClumpChunkInfo;
 typedef struct RpGeometry RpGeometry;
+typedef struct rpGeometryGlobals rpGeometryGlobals;
 typedef struct RpInterpolator RpInterpolator;
 typedef struct RpLight RpLight;
 typedef struct RpLightTie RpLightTie;
 typedef struct RpMaterial RpMaterial;
 typedef struct RpMaterialList RpMaterialList;
 typedef struct RpMesh RpMesh;
+typedef struct rpMeshGlobals rpMeshGlobals;
 typedef struct RpMeshHeader RpMeshHeader;
 typedef struct RpMorphTarget RpMorphTarget;
 typedef struct RpPlaneSector RpPlaneSector;
@@ -143,6 +145,19 @@ struct RpMaterialList
     RwInt32 space;
 };
 
+#define rwPRIMTYPEOR \
+    (rwPRIMTYPELINELIST | rwPRIMTYPEPOLYLINE | rwPRIMTYPETRILIST | rwPRIMTYPETRISTRIP | rwPRIMTYPETRIFAN | rwPRIMTYPEPOINTLIST)
+#define rpMESHHEADERPRIMTYPEOR \
+    (rpMESHHEADERTRISTRIP | rpMESHHEADERTRIFAN | rpMESHHEADERLINELIST | rpMESHHEADERPOLYLINE | rpMESHHEADERPOINTLIST)
+
+struct rpMeshGlobals
+{
+    RwInt16 nextSerialNum;
+    RwFreeList* triStripListEntryFreeList;
+    RwUInt8 meshFlagsToPrimType[rpMESHHEADERPRIMTYPEOR];
+    RwUInt8 primTypeToMeshFlags[rwPRIMTYPEOR];
+};
+
 struct RpBuildMeshTriangle
 {
     RwUInt16 vertIndex[3];
@@ -188,6 +203,11 @@ struct RpTriangle
 {
     RwUInt16 vertIndex[3];
     RwUInt16 matIndex;
+};
+
+struct rpGeometryGlobals
+{
+    RwFreeList* geomFreeList;
 };
 
 struct RpGeometry

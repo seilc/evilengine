@@ -3,6 +3,8 @@
 
 #include "rwplcore.h"
 
+#include <dolphin/gx.h>
+
 typedef struct RwBBox RwBBox;
 typedef struct RwCamera RwCamera;
 typedef struct RwFrame RwFrame;
@@ -697,7 +699,9 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 #define RwGameCubeRasterGetExtensionMacro(_raster) ((RwGameCubeRasterExtension*)(((RwUInt8*)(_raster)) + _RwGameCubeRasterExtOffset)) // GUESSED NAME
 #define RwImageGetDepthMacro(_image) ((_image)->depth)
 #define RwImageGetHeightMacro(_image) ((_image)->height)
+#define RwImageGetPaletteMacro(_image) ((_image)->palette)
 #define RwImageGetPixelsMacro(_image) ((_image)->cpPixels)
+#define RwImageGetStrideMacro(_image) ((_image)->stride)
 #define RwImageGetWidthMacro(_image) ((_image)->width)
 #define RwRasterGetDepthMacro(_raster) ((_raster)->depth)
 #define RwRasterGetFormatMacro(_raster) ((((_raster)->cFormat) & (rwRASTERFORMATMASK >> 8)) << 8)
@@ -800,6 +804,7 @@ RwRaster* RwRasterPopContext(void);
 RwRaster* RwRasterPushContext(RwRaster* raster);
 RwRaster* RwRasterRenderFast(RwRaster* raster, RwInt32 x, RwInt32 y);
 RwRaster* RwRasterSetFromImage(RwRaster* raster, RwImage* image);
+RwRaster* RwRasterSubRaster(RwRaster* subRaster, RwRaster* raster, RwRect* rect);
 RwRaster* RwRasterUnlock(RwRaster* raster);
 RwBool RwTexDictionaryDestroy(RwTexDictionary* dict);
 const RwTexDictionary* RwTexDictionaryForAllTextures(const RwTexDictionary* dict, RwTextureCallBack fpCallBack, void* pData);
@@ -854,7 +859,9 @@ RwMatrix* RwFrameGetMatrix(RwFrame* frame);
 RwGameCubeRasterExtension* RwGameCubeRasterGetExtension(RwRaster* raster);
 RwInt32 RwImageGetDepth(const RwImage* image);
 RwInt32 RwImageGetHeight(const RwImage* image);
+RwRGBA* RwImageGetPalette(const RwImage* image);
 RwUInt8* RwImageGetPixels(const RwImage* image);
+RwInt32 RwImageGetStride(const RwImage* image);
 RwInt32 RwImageGetWidth(const RwImage* image);
 RwInt32 RwRasterGetDepth(const RwRaster* raster);
 RwInt32 RwRasterGetFormat(const RwRaster* raster);
@@ -897,7 +904,9 @@ void _rwDlTokenWaitDone(RwUInt16 token);
 #define RwGameCubeRasterGetExtension(_raster) RwGameCubeRasterGetExtensionMacro(_raster)
 #define RwImageGetDepth(_image) RwImageGetDepthMacro(_image)
 #define RwImageGetHeight(_image) RwImageGetHeightMacro(_image)
+#define RwImageGetPalette(_image) RwImageGetPaletteMacro(_image)
 #define RwImageGetPixels(_image) RwImageGetPixelsMacro(_image)
+#define RwImageGetStride(_image) RwImageGetStrideMacro(_image)
 #define RwImageGetWidth(_image) RwImageGetWidthMacro(_image)
 #define RwRasterGetDepth(_raster) RwRasterGetDepthMacro(_raster)
 #define RwRasterGetFormat(_raster) RwRasterGetFormatMacro(_raster)
