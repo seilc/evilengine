@@ -1,13 +1,15 @@
 # EvilEngine
 
 [![Build Status]][actions] [![Incredibles][incredibles-badge]][treemap] [![RotU][rotu-badge]][treemap]
-[![Rat][rat-badge]][treemap]
+[![Rat][rat-badge]][treemap] [![RenderWare][renderware-badge]][treemap] [![Dolphin][dolphin-badge]][treemap]
 
 [Build Status]: https://github.com/seilc/evilengine/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/evilengine/actions/workflows/build.yml
 [incredibles-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fincredibles.json
 [rotu-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frotu.json
 [rat-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frat.json
+[renderware-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Frenderware.json
+[dolphin-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fevilengine%2Fdolphin.json
 [treemap]: https://seilc.github.io/evilengine/treemap.png
 
 This project aims to merge the decompilations of all [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine) games by Heavy Iron Studios into one shared source tree, for easy building and modding of any of the games.

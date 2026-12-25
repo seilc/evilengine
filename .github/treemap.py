@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Draw a treemap of every game's Game units as a PNG, for the Discord progress post and the README.
+"""Draw a treemap of every game's Game and SDK units as a PNG, for the Discord progress post and the README.
 
 Usage:
     treemap.py CUR_DIR OUT.png [PREV_DIR]
 
 Each directory holds <GAME>-<VERSION>-<CONFIG>_report/report.json, as for progress.py.
 
-There are two panels in a row, "Shared engine" and "Game-specific code", each as wide as its own code.
+There are three panels in a row, "Shared engine", "Game-specific code", and "SDK", each as wide as its own code.
 The shared engine is the files two or more games have, by file name as progress.py decides it.
+The SDK is the libraries of progress.LIBRARIES, stacked under labels with their match.
 Each panel is headed by its name and, smaller, its code's match, summed over every build as progress.py sums its counts.
 
 There is one box per file, merging every game's and version's copy of it.
@@ -34,7 +35,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-from progress import GAME_OF, GAMES, SHARED, VERSIONS, file_name, games_of, is_game, pct, report_path, summed
+from progress import (GAME_OF, GAMES, LIBRARIES, MEASURES, SHARED, VERSIONS, file_name, games_of, is_game, library_of,
+                      pct, percent_text, report_path, summed)
 
 WIDTH, HEIGHT = 1000, 420
 MARGIN = 4
@@ -51,6 +53,7 @@ MIN_FONT = 9
 FOLDER_MIN = 10  # the least height of a folder's or a block's boxes
 OUTLINE = 4
 MIN_BOX = 1  # the smallest unit box side, so that every unit shows as its own box
+SDK = "SDK"  # the third panel's name
 PHI = (1 + 5 ** 0.5) / 2
 SURFACE = (0x1a, 0x1a, 0x19)
 INK = (0xf0, 0xef, 0xec)
@@ -61,13 +64,14 @@ CHANGED = (0xff, 0xd3, 0x3d)
 
 
 def load(d, ver):
-    """{unit path without the build's prefix: its measures and metadata} of the Game units, or None without a report."""
+    """{unit path without the build's prefix: its measures and metadata} of the Game and SDK units.
+    None without a report."""
     path = report_path(d, ver)
     if not path.exists():
         return None
     units = {}
     for unit in json.loads(path.read_text())["units"]:
-        if is_game(unit, ver):
+        if library_of(unit) or is_game(unit, ver):
             units[unit["name"].split("/", 1)[-1]] = unit
     return units
 
@@ -75,9 +79,10 @@ def load(d, ver):
 def match_state(unit):
     """What progress.py's list of changed units compares."""
     if unit is None:
-        return "0.00", False
-    fuzzy = float(unit.get("measures", {}).get("fuzzy_match_percent") or 0.0)
-    return f"{fuzzy:.2f}", bool(unit.get("metadata", {}).get("complete"))
+        return percent_text(0), False
+    complete = bool(unit.get("metadata", {}).get("complete"))
+    fuzzy = 100.0 if complete else float(unit.get("measures", {}).get("fuzzy_match_percent") or 0.0)
+    return percent_text(fuzzy), complete
 
 
 def changed_files(cur_dir, prev_dir):
@@ -159,6 +164,11 @@ def merged(units):
     return {"metadata": {"complete": all(unit.get("metadata", {}).get("complete") for unit in units)},
             "measures": {"total_code": sum(code(unit) for unit in units),
                          "matched_code": sum(matched(unit) for unit in units)}}
+
+
+def box_of(name, units):
+    """A file's (bytes of one copy, unit standing for its copies, name)."""
+    return sum(code(unit) for unit in units) / len(units), merged(units), name
 
 
 def color(unit):
@@ -272,18 +282,24 @@ def heading(draw, x, baseline, name, percent, size):
 
 def percent_of(lines, names):
     """The summed match of progress.py's lines names."""
-    return f"{pct({key: sum(lines[name][key] for name in names) for key in ('fuzzy_code', 'total_code')}, 'fuzzy_code', 'total_code'):.2f}%"
+    return f"{pct({key: sum(lines[name][key] for name in names) for key in MEASURES}):.2f}%"
 
 
 def main():
     cur_dir, out, prev_dir = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else None)
     changed = changed_files(cur_dir, prev_dir)
     copies = {}  # file name: (its folder, [its unit in each version that has code in it])
-    sizes = {}  # version: {unit key: code bytes}
+    sizes = {}  # version: {unit key: code bytes}, the libraries left out
+    libraries = {name: {} for name in LIBRARIES.values()}  # library: {file name: [its unit in each version with code]}
     for ver in VERSIONS:
         for key, unit in (load(cur_dir, ver) or {}).items():
-            sizes.setdefault(ver, {})[key] = code(unit)
+            library = library_of(unit)
+            if not library:
+                sizes.setdefault(ver, {})[key] = code(unit)
             if not code(unit):
+                continue
+            if library:
+                libraries[library].setdefault(file_name(key), []).append(unit)
                 continue
             parts = key.split("/")[1:]  # without the game's source folder
             # the tree's folder names, since Incredibles' units keep HI's GAME
@@ -292,13 +308,15 @@ def main():
     games = games_of(sizes)
     shared, blocks = {}, {game: [] for game in reversed(GAMES)}  # {folder: [(bytes, unit, file)]}, {game: [...]}
     for name, (folder, units) in copies.items():
-        box = (sum(code(unit) for unit in units) / len(units), merged(units), name)
+        box = box_of(name, units)
         if len(games[name]) > 1:
             shared.setdefault(folder, []).append(box)
         else:
             blocks[next(iter(games[name]))].append(box)
     shared = dict(sorted(shared.items(), key=lambda folder: -nbytes(folder[1])))
     blocks = {game: boxes for game, boxes in blocks.items() if boxes}
+    libraries = {library: [box_of(name, units) for name, units in files.items()]
+                 for library, files in libraries.items() if files}
     lines = summed(cur_dir)[0]
 
     height = HEIGHT - 2 * MARGIN - HEADING
@@ -309,6 +327,9 @@ def main():
     if blocks:
         rows, weight = block_rows(blocks, height)
         panels.append(("Game-specific code", percent_of(lines, [f"{game}-specific" for game in blocks]), weight))
+    if libraries:
+        library_column = {name: nbytes(boxes) for name, boxes in libraries.items()}
+        panels.append((SDK, percent_of(lines, libraries), column_weight(library_column, height)))
     widths = split_width([weight for *_, weight in panels], WIDTH - 2 * MARGIN - (len(panels) - 1) * PANEL_GAP)
     titles, labels = [], []  # (x, name, percentage, room); (name, percentage, rectangle, room, boxes)
     x = MARGIN
@@ -319,6 +340,10 @@ def main():
         if name == SHARED:
             for folder, (rect, room) in folder_boxes(shared_columns, x, top, x + width, HEIGHT - MARGIN, after).items():
                 labels.append((folder, "", rect, room, shared[folder]))
+        elif name == SDK:
+            for library, (rect, room) in folder_boxes([library_column], x, top, x + width, HEIGHT - MARGIN,
+                                                      after).items():
+                labels.append((library, percent_of(lines, [library]), rect, room, libraries[library]))
         else:
             for game, (rect, room) in block_boxes(blocks, rows, x, top, x + width, HEIGHT - MARGIN, after).items():
                 labels.append((game, percent_of(lines, [f"{game}-specific"]), rect, room, blocks[game]))

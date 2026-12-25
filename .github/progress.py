@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a Discord message (JSON payload) with the whole tree's and each game's progress.
+"""Print a Discord message (JSON payload) with the whole tree's, each game's, and each SDK library's progress.
 
 Usage:
     progress.py CUR_DIR [PREV_DIR]
@@ -11,6 +11,7 @@ An older run's reports keep their older names (LEGACY).
 Every byte and file count in the first 2 lines sums every build, each build's copy of a file counted, as its bytes
 and as a file.
 Files without code are left out.
+A complete file counts as fully matched, and a percentage reads 100.00% only when all of its code is matched.
 The first line is every game together. It shows:
 - the number of games
 - the code merged (objdiff's fuzzy_match_percent), as fuzzy-matched code over all code
@@ -21,6 +22,8 @@ The first line is every game together. It shows:
 It starts like `EvilEngine has 3 games **100.00%** merged (+12.06%) 🎉`, and the counts follow in a code span.
 The second line lists each game's percentage, oldest first, the names in bold, with its change and the same 🎉.
 It reads like `**Incredibles** 100.00% (+23.94%) 🎉 · **RotU** 100.00% · **Rat** 100.00%`.
+The third line lists each SDK library's percentage the same way, summed over every build.
+It reads like `SDK: **RenderWare** 13.55% (+13.55%) 🎉 · **Dolphin** 29.41%`.
 A change is shown only when every build that a line sums has a PREV_DIR report.
 A line follows for each build new since PREV_DIR, which had no report there while the others did.
 It reads like `Added **RotU EU** (GIQX78) · 430 / 430 files matched`, counting the files with code.
@@ -28,8 +31,9 @@ It reads like `Added **RotU EU** (GIQX78) · 430 / 430 files matched`, counting 
 A game's Game units are those in the game category, plus those under its source folder (ROOTS).
 A version other than Rat's lists only its completed objects in configure.py, so its other units reach the report
 without a category.
+The SDK files are the units of the libraries in LIBRARIES, which are the ones being decompiled.
 
-With PREV_DIR, the Game files whose match changed in any version come next.
+With PREV_DIR, the Game and SDK files whose match changed in any version come next.
 Each is tagged with its game, plus its builds when only some of that game's builds changed.
 A file not yet complete also lists its changed functions.
 
@@ -44,8 +48,9 @@ The line naming who pushed what reads these optional environment variables:
 - HEAD_SHA and PREV_SHA
 - COMMITS, the number of commits pushed
 
-With --badges, it writes a shields.io endpoint badge for each game instead, with its percentage from the second line.
-Each goes to OUT_DIR/<game>.json (`incredibles.json`, `rotu.json`, `rat.json`).
+With --badges, it writes a shields.io endpoint badge for each game and library instead, with its percentage from the
+second or third line.
+Each goes to OUT_DIR/<name>.json (`incredibles.json`, `rotu.json`, `rat.json`, `renderware.json`, `dolphin.json`).
 They are published to GitHub Pages with treemap.py's image, for the README.
 """
 import json
@@ -67,6 +72,8 @@ USERNAME = "EvilEngine"
 TOTAL = "EvilEngine"  # the name of the first line, every game together
 SHARED = "Shared engine"
 CATEGORY = "game"
+LIBRARIES = {"rwsdk": "RenderWare", "dolphin": "Dolphin"}  # the SDK libraries counted, by the folder of their units
+MEASURES = ("fuzzy_code", "matched_code", "total_code", "files", "matched_files")
 ABBREVS = {"RAT-PROTO-DEBUG": "D", "RAT-PROTO-RELEASE": "R", "RAT-PROTO-MASTERDEBUG": "MD", "RAT-PROTO-MASTER": "M",
            "ROTU-US-MASTER": "US", "ROTU-EU-MASTER": "EU", "ROTU-JP-MASTER": "JP",
            "INCREDIBLES-US-MASTER": "US", "INCREDIBLES-FR-MASTER": "FR", "INCREDIBLES-EU-MASTER": "EU",
@@ -95,6 +102,7 @@ def report_path(d, ver):
 MAX_CONTENT = 1000  # kept short (Discord's own limit is 2000)
 COLLAPSE = 3  # more functions of one file now at 100.00% than this become one count line
 BADGE_COLORS = ("3987e5", "1fa84f")  # treemap.py's PARTIAL and MATCHED
+LIBRARY_LABEL = "6a4fa3"  # the label's background on a library's badge
 
 
 def func_name(name):
@@ -117,30 +125,43 @@ def is_game(unit, ver):
             or unit["name"].split("/")[1:2] == [ROOTS[GAME_OF[ver]]])
 
 
+def library_of(unit):
+    """The library's name for a unit of one in LIBRARIES, else None."""
+    return LIBRARIES.get(unit["name"].split("/")[1]) if "/" in unit["name"] else None
+
+
 def load(d, ver):
+    """{unit path: unit} of ver's Game and SDK files, or None without a report or any."""
     p = report_path(d, ver)
     if not p.exists():
         return None
     r = json.loads(p.read_text())
     units = {}
-    total = fuzzy = 0.0
     for u in r.get("units", []):
-        if not is_game(u, ver):
+        library = library_of(u)
+        if not library and not is_game(u, ver):
             continue
         meta = u.get("metadata", {})
         key = u["name"].split("/", 1)[-1]  # without the build's prefix (main/)
         um = u.get("measures", {})
-        units[key] = {"name": Path(meta.get("source_path") or key).name, "complete": bool(meta.get("complete")),
-                      "fuzzy": float(um.get("fuzzy_match_percent") or 0.0), "size": int(um.get("total_code", 0)),
+        complete, size = bool(meta.get("complete")), int(um.get("total_code", 0))
+        # objdiff can put a complete file a little under 100%
+        fuzzy = 100.0 if complete else float(um.get("fuzzy_match_percent") or 0.0)
+        units[key] = {"name": Path(meta.get("source_path") or key).name, "library": library, "complete": complete,
+                      "fuzzy": fuzzy, "size": size, "matched": size if complete else int(um.get("matched_code") or 0),
                       "functions": int(um.get("total_functions", 0)),
                       "funcs": {f["name"]: (f.get("metadata", {}).get("demangled_name") or f["name"],
                                             float(f.get("fuzzy_match_percent") or 0.0), int(f["size"]))
                                 for f in u.get("functions", [])}}
-        total += units[key]["size"]
-        fuzzy += units[key]["size"] * units[key]["fuzzy"] / 100
-    if not units:
-        return None
-    return {"total_code": int(total), "fuzzy_code": round(fuzzy)}, units
+    return units or None
+
+
+def fuzzy_code(units):
+    """The fuzzy-matched bytes of each part of load()'s units, the game as None."""
+    parts = {}
+    for u in units.values():
+        parts[u["library"]] = parts.get(u["library"], 0.0) + u["size"] * u["fuzzy"] / 100
+    return {part: round(size) for part, size in parts.items()}
 
 
 def file_name(key):
@@ -159,24 +180,29 @@ def games_of(sizes):
 
 
 def summed(d):
-    """({line name: fuzzy_code, total_code, files, matched_files}, the versions with a report) for each part of
-    the post's first 2 lines and treemap.py's panels: TOTAL, each game, "Shared engine" and each "<game>-specific",
-    the games oldest first.
+    """({line name: MEASURES}, the versions with a report) for the post's first 3 lines and treemap.py's panels.
+    The names are TOTAL, each game, "Shared engine", each "<game>-specific", and each library, the games oldest first.
+    A library's files count only for the library.
     Every version's copy of a file with code counts, as its bytes and as a file."""
     loaded = {ver: load(d, ver) for ver in VERSIONS}
-    loaded = {ver: l[1] for ver, l in loaded.items() if l}
-    shared = games_of({ver: {key: u["size"] for key, u in units.items()} for ver, units in loaded.items()})
+    loaded = {ver: units for ver, units in loaded.items() if units}
+    shared = games_of({ver: {key: u["size"] for key, u in units.items() if not u["library"]}
+                       for ver, units in loaded.items()})
     games = list(reversed(GAMES))
-    out = {name: {"fuzzy_code": 0.0, "total_code": 0, "files": 0, "matched_files": 0}
-           for name in [TOTAL, *games, SHARED, *(f"{game}-specific" for game in games)]}
+    out = {name: dict.fromkeys(MEASURES, 0)
+           for name in [TOTAL, *games, SHARED, *(f"{game}-specific" for game in games), *LIBRARIES.values()]}
     for ver, units in loaded.items():
         game = GAME_OF[ver]
         for key, u in units.items():
             if not u["size"]:
                 continue
-            part = SHARED if len(shared[file_name(key)]) > 1 else f"{game}-specific"
-            for name in (TOTAL, game, part):
+            if u["library"]:
+                names = [u["library"]]
+            else:
+                names = [TOTAL, game, SHARED if len(shared[file_name(key)]) > 1 else f"{game}-specific"]
+            for name in names:
                 out[name]["fuzzy_code"] += u["size"] * u["fuzzy"] / 100
+                out[name]["matched_code"] += u["matched"]
                 out[name]["total_code"] += u["size"]
                 out[name]["files"] += 1
                 out[name]["matched_files"] += u["complete"]
@@ -185,25 +211,34 @@ def summed(d):
     return out, set(loaded)
 
 
-def pct(m, key, total):
-    return 100.0 * m.get(key, 0) / m[total] if m.get(total) else 0.0
+def pct(m):
+    """The fuzzy-matched share of the code, never rounded up to 100.00% while some of it isn't matched."""
+    if not m["total_code"]:
+        return 0.0
+    percent = 100.0 * m["fuzzy_code"] / m["total_code"]
+    return percent if m["matched_code"] == m["total_code"] else min(percent, 99.99)
 
 
 def pct_change(cur, prev):
     """(percentage, its change since prev, the fuzzy-matched bytes gained, " 🎉" when it passed a multiple of 10%).
     Without prev, or when the fuzzy-matched code didn't move, the change is None and the 🎉 is empty."""
-    cur_pct = pct(cur, "fuzzy_code", "total_code")
-    if not prev or cur.get("fuzzy_code", 0) == prev.get("fuzzy_code", 0):
+    cur_pct = pct(cur)
+    if not prev or cur["fuzzy_code"] == prev["fuzzy_code"]:
         return cur_pct, None, 0, ""
-    prev_pct = pct(prev, "fuzzy_code", "total_code")
+    prev_pct = pct(prev)
     party = " 🎉" if round(cur_pct, 2) // 10 > round(prev_pct, 2) // 10 else ""
-    return cur_pct, cur_pct - prev_pct, cur.get("fuzzy_code", 0) - prev.get("fuzzy_code", 0), party
+    return cur_pct, cur_pct - prev_pct, cur["fuzzy_code"] - prev["fuzzy_code"], party
+
+
+def percent_text(percent):
+    """A percentage as text, never rounded up to 100.00%."""
+    return f"{percent if percent == 100 else min(percent, 99.99):.2f}"
 
 
 def step(name, before, after, prev_size, size):
     """OK's `name -> (+pct%, +bytes) -> pct%`, bytes as the fuzzy-matched share of the code."""
     gained = round(size * after / 100) - round(prev_size * before / 100)
-    return f"`{name} -> ({after - before:+.2f}%, {gained:+,}) -> {after:.2f}%`"
+    return f"`{name} -> ({after - before:+.2f}%, {gained:+,}) -> {percent_text(after)}%`"
 
 
 def unit_change(p, c):
@@ -211,17 +246,17 @@ def unit_change(p, c):
     p = p or {"fuzzy": 0.0, "size": c["size"], "complete": False, "funcs": {}}
     label = f" matched, {c['functions']} function{'s' if c['functions'] != 1 else ''}" if c["complete"] and not p["complete"] else \
         " unmatched" if p["complete"] and not c["complete"] else ""
-    if f"{p['fuzzy']:.2f}" == f"{c['fuzzy']:.2f}" and not label:
+    if percent_text(p["fuzzy"]) == percent_text(c["fuzzy"]) and not label:
         return None
     funcs = []
     if not c["complete"]:
         for key, (name, after, size) in c["funcs"].items():
             _, before, prev_size = p["funcs"].get(key, (name, 0.0, size))
-            if f"{before:.2f}" != f"{after:.2f}":
+            if percent_text(before) != percent_text(after):
                 funcs.append((name, before, after, prev_size, size))
-    done = sum(1 for f in funcs if f"{f[2]:.2f}" == "100.00")
+    done = sum(1 for f in funcs if f[2] == 100)
     if done > COLLAPSE:
-        funcs = [f for f in funcs if f"{f[2]:.2f}" != "100.00"]
+        funcs = [f for f in funcs if f[2] != 100]
     short = [func_name(f[0]) for f in funcs]
     funcs = ["- " + step(s if short.count(s) == 1 else f[0], *f[1:]) for s, f in zip(short, funcs)]
     if done > COLLAPSE:
@@ -248,15 +283,17 @@ def contributor():
 
 
 def badges(out_dir, cur_dir):
-    """Write OUT_DIR/<game>.json for each game.
-    Each badge holds the game's percentage from the post's second line, labelled with the game's name."""
+    """Write OUT_DIR/<game>.json for each game, and OUT_DIR/<library>.json for each of LIBRARIES.
+    Each badge holds the percentage from the post's second or third line, labeled with the game's or library's name.
+    """
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     lines = summed(cur_dir)[0]
-    for name in reversed(GAMES):
-        cur = lines[name]
-        cur_pct = f"{pct(cur, 'fuzzy_code', 'total_code'):.2f}"
+    for name in [*reversed(GAMES), *LIBRARIES.values()]:
+        cur_pct = f"{pct(lines[name]):.2f}"
         badge = {"schemaVersion": 1, "label": name, "message": f"{cur_pct}%",
                  "color": BADGE_COLORS[cur_pct == "100.00"]}
+        if name in LIBRARIES.values():
+            badge["labelColor"] = LIBRARY_LABEL
         (Path(out_dir) / f"{name.lower().replace(' ', '-')}.json").write_text(json.dumps(badge) + "\n")
 
 
@@ -273,17 +310,16 @@ def main():
         cur = load(cur_dir, ver)
         if cur is None:
             continue
-        cur, cur_units = cur
         prev = load(prev_dir, ver) if prev_dir else None
         if prev is None:
             changed = True
         else:
-            prev, prev_units = prev
-            changed |= cur.get("fuzzy_code", 0) != prev.get("fuzzy_code", 0)
-            for key, u in cur_units.items():
-                change = unit_change(prev_units.get(key), u)
-                if change:
-                    changes.setdefault(key, []).append((ver, change))
+            prev_code = fuzzy_code(prev)
+            changed |= any(size != prev_code.get(part, size) for part, size in fuzzy_code(cur).items())
+            for key, u in cur.items():
+                change = unit_change(prev.get(key), u)
+                if change:  # by game too, as a library's file has the same path in every game
+                    changes.setdefault((GAME_OF[ver], key), []).append((ver, change))
         rows.append((ver, cur, prev))
     if not changed and not changes:
         return
@@ -307,26 +343,33 @@ def main():
     stats += f" · {cur['matched_files']:,} / {cur['files']:,} files" + (f" ({files:+})" if files else "")
     stats += f" across {len(cur_vers)} build{'s' if len(cur_vers) != 1 else ''}"
     lines = [f"{head} `{stats}`"]
-    shown = []
-    for game in games:
-        if cur_lines[game]["total_code"]:
-            cur_pct, moved, _, party = pct_change(*compare(game, game_vers[game]))
-            shown.append(f"**{game}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "") + party)
-    lines.append(" · ".join(shown))
+
+    def shares(names, vers_of):
+        """Each name's percentage, with its change and 🎉, vers_of giving the builds that a name sums."""
+        shown = []
+        for name in names:
+            if cur_lines[name]["total_code"]:
+                cur_pct, moved, _, party = pct_change(*compare(name, vers_of(name)))
+                shown.append(f"**{name}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "") + party)
+        return " · ".join(shown)
+
+    lines.append(shares(games, game_vers.get))
+    libraries = shares(LIBRARIES.values(), lambda _: cur_vers)
+    if libraries:
+        lines.append(f"SDK: {libraries}")
     if any(prev for _, _, prev in rows):  # a build new since PREV_DIR (not every build: a first run)
         for ver, _, prev in rows:
             if prev is None:
-                units = [u for u in load(cur_dir, ver)[1].values() if u["size"]]
+                units = [u for u in load(cur_dir, ver).values() if u["size"] and not u["library"]]
                 matched = sum(u["complete"] for u in units)
                 lines.append(f"Added **{GAME_OF[ver]} {ABBREVS.get(ver, ver)}** ({DISCS[ver]}) · {matched:,} / "
                              f"{len(units):,} files matched")
 
     vers = [ver for ver, _, prev in rows if prev]
     items = []
-    for key, per_ver in changes.items():
+    for (game, _), per_ver in changes.items():
         rank, gained, line, funcs = per_ver[-1][1]  # the latest build with the change
         builds = [ver for ver, _ in per_ver]
-        game = GAME_OF[builds[0]]
         if builds == [ver for ver in vers if GAME_OF[ver] == game]:
             line += f" ({game})"
         else:
