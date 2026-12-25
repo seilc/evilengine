@@ -313,7 +313,7 @@ void xTextureManager::reload(xTextureHandle* pHandle)
 #if !IN_JUL19
     pNode->state = xInternalTextureNode::LOADING;
 #endif
-    pNode->pAssetMemory = RwMallocL(size, rwMEMHINTDUR_NADURATION, 450);
+    pNode->pAssetMemory = RwMalloc_L(size, rwMEMHINTDUR_NADURATION, 450);
     xASSERT_L(452, pNode->pAssetMemory);
 #if RAT || ROTU
     if (!pNode->pAssetMemory) {

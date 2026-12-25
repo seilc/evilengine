@@ -380,12 +380,12 @@ void ROMFont::InitFont()
     RwResEntry* fontRes = RwResourcesAllocateResEntry(NULL, NULL, fontDataSize, NULL);
     if (!fontRes) {
 #if RAT || ROTU
-        mFontDataUnaligned = RwMallocL(fontDataSize, rwMEMHINTDUR_NADURATION, 273);
+        mFontDataUnaligned = RwMalloc_L(fontDataSize, rwMEMHINTDUR_NADURATION, 273);
         mFontMalloced = true;
         xASSERT_FMT_L(275, mFontDataUnaligned, "Double Crap! Malloc can't get enough space for the font stuff!");
         iprintf("ROMFont: Getting memory from xMalloc - 0x%X to 0x%X\n", (U32)mFontDataUnaligned, (U32)mFontDataUnaligned + fontDataSize);
 #else
-        mFontData = (OSFontHeader*)RwMallocL(fontDataSize, rwMEMHINTDUR_NADURATION, 273);
+        mFontData = (OSFontHeader*)RwMalloc_L(fontDataSize, rwMEMHINTDUR_NADURATION, 273);
         mFontMalloced = true;
         xASSERT_FMT_L(275, mFontData, "Double Crap! Malloc can't get enough space for the font stuff!");
         iprintf("ROMFont: Getting memory from xMalloc - 0x%X to 0x%X\n", (U32)mFontData, (U32)mFontData + fontDataSize);
@@ -401,7 +401,7 @@ void ROMFont::InitFont()
     void* fontTemp;
     fontRes = RwResourcesAllocateResEntry(NULL, NULL, fontTempSize, NULL);
     if (!fontRes) {
-        fontTemp = RwMallocL(fontTempSize, rwMEMHINTDUR_NADURATION, 289);
+        fontTemp = RwMalloc_L(fontTempSize, rwMEMHINTDUR_NADURATION, 289);
         xASSERT_FMT_L(290, fontTemp, "Double Crap! Malloc can't get enough space for the font stuff!");
         iprintf("ROMFont: Getting memory from xMalloc - 0x%X to 0x%X\n", (U32)fontTemp, (U32)fontTemp + fontTempSize);
     } else {

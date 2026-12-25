@@ -2499,7 +2499,7 @@ void* (PKR_getmem)(U32 id, S32 amount, U32 aid, S32 align, S32 isTemp, char** me
     }
 
     if (isTemp) {
-        memptr = RwMallocL(amount + align, rwMEMHINTDUR_NADURATION, 5055);
+        memptr = RwMalloc_L(amount + align, rwMEMHINTDUR_NADURATION, 5055);
         if (memtru) *memtru = (char*)memptr;
         if (align) memptr = (void*)(((S32)memptr + align - 1) & -align);
     } else {
