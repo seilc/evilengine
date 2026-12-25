@@ -3,6 +3,14 @@
 
 #include "rpworld.h"
 
+typedef struct rpLightGlobals rpLightGlobals;
+
+// GUESSED NAME
+struct rpLightGlobals
+{
+    RwFreeList* lightFreeList;
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

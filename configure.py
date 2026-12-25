@@ -100,7 +100,7 @@ UNOFFICIAL_ROTU = {
 UNOFFICIAL_INCREDIBLES = {
     # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
     "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
-    # Incredibles DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), except three units.
+    # Incredibles DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), except two units.
     # Rat D has the only debug Dolphin SDK (Nov 2004) and FMOD 3.74, whose FMUSIC_GetNumSamples an assert calls.
     # Rat D's baclump.c and baworld.c lack RpAtomicStreamRead/Write and RpWorldGetBBox, so ours are built from source.
     # RenderWare's nbtGen.c is Incredibles' own object, as in RELEASE. It uses no global that RWDEBUG moves.
@@ -113,7 +113,6 @@ UNOFFICIAL_INCREDIBLES = {
         and name
         not in (
             "rwsdk/plugin/matfx/gcn/nbtGen.c",
-            "rwsdk/world/baworld.c",
             "dolphin/src/os/OSFatal.c",
         ),
         True,
@@ -1961,8 +1960,6 @@ config.libs = [
         "rpworld",
         cflags_rpworld,
         [
-            # baworld.c matches Rat's RELEASE, MASTERDEBUG, and MASTER too.
-            # Only Incredibles' DEBUG links it, since Rat DEBUG's object lacks a function it calls.
             Object(NonMatching, "rwsdk/world/babinwor.c"),
             Object(Matching, "rwsdk/world/baclump.c"),
             Object(NonMatching, "rwsdk/world/bageomet.c"),
@@ -1972,7 +1969,7 @@ config.libs = [
             Object(NonMatching, "rwsdk/world/bamesh.c"),
             Object(NonMatching, "rwsdk/world/bameshop.c"),
             Object(NonMatching, "rwsdk/world/basector.c"),
-            Object(GAME == "INCREDIBLES" and CONFIG == "DEBUG", "rwsdk/world/baworld.c"),
+            Object(Matching, "rwsdk/world/baworld.c"),
             Object(NonMatching, "rwsdk/world/baworobj.c"),
             Object(NonMatching, "rwsdk/world/pipe/p2/bapipew.c"),
             Object(NonMatching, "rwsdk/world/pipe/p2/gcn/gcpipe.c"),

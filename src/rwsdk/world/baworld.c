@@ -1,6 +1,3 @@
-#include <string.h>
-#include <dolphin/gx.h>
-
 #include "babinwor.h"
 #include "baclump.h"
 #include "bageomet.h"
@@ -18,6 +15,7 @@ typedef struct rpWorldGlobals rpWorldGlobals;
 typedef struct RpListedWorld RpListedWorld;
 typedef struct rpWorldFindSectorData rpWorldFindSectorData;
 
+// GUESSED NAMES
 struct rpWorldGlobals
 {
     RwFreeList* worldListFreeList;
@@ -37,7 +35,7 @@ struct rpWorldFindSectorData
     RwBool foundSector;
 };
 
-RwPluginRegistry worldTKList = { sizeof(RpWorld), sizeof(RpWorld), 0, 0, (RwPluginRegEntry *)NULL, (RwPluginRegEntry *)NULL };
+RwPluginRegistry worldTKList = { sizeof(RpWorld), sizeof(RpWorld), 0, 0, (RwPluginRegEntry*)NULL, (RwPluginRegEntry*)NULL };
 
 static RwModuleInfo worldModule;
 
@@ -46,7 +44,7 @@ static RpWorldSector* WorldFindSector(RpWorldSector* sector, void* data)
     rpWorldFindSectorData* findSectorData = (rpWorldFindSectorData*)data;
 
     RWFUNCTION("WorldFindSector");
-    RWASSERT(data);
+    RWASSERT_L(169, data);
 
     if (findSectorData->sector == sector)
     {
@@ -63,7 +61,7 @@ static void WorldSectorRenderAtomics(RpWorldSector* worldSector)
     RwLLLink* end;
 
     RWFUNCTION("WorldSectorRenderAtomics");
-    RWASSERT(worldSector);
+    RWASSERT_L(201, worldSector);
 
     cur = rwLinkListGetFirstLLLink(&worldSector->collAtomicsInWorldSector);
     end = rwLinkListGetTerminator(&worldSector->collAtomicsInWorldSector);
@@ -72,7 +70,7 @@ static void WorldSectorRenderAtomics(RpWorldSector* worldSector)
         RpTie* tie = rwLLLinkGetData(cur, RpTie, lAtomicInWorldSector);
         RpAtomic* atomic = tie->apAtom;
 
-        RWASSERTISTYPE(atomic, rpATOMIC);
+        RWASSERTISTYPE_L(213, atomic, rpATOMIC);
 
         if (rwObjectTestFlags(atomic, rpATOMICRENDER))
         {
@@ -81,7 +79,7 @@ static void WorldSectorRenderAtomics(RpWorldSector* worldSector)
                 const RwSphere* atomicBoundingSphere;
 
                 atomicBoundingSphere = RpAtomicGetWorldBoundingSphere(atomic);
-                RWASSERT(atomicBoundingSphere);
+                RWASSERT_L(224, atomicBoundingSphere);
 
                 if (RwCameraFrustumTestSphere(RWSRCGLOBAL(curCamera), atomicBoundingSphere) != rwSPHEREOUTSIDE)
                 {
@@ -101,7 +99,7 @@ static void WorldSectorRenderAtomics(RpWorldSector* worldSector)
 static RpWorldSector* WorldSectorRender(RpWorldSector* sector, void* data)
 {
     RWFUNCTION("WorldSectorRender");
-    RWASSERT(sector);
+    RWASSERT_L(262, sector);
 
     if (RpWorldSectorRender(sector))
     {
@@ -124,36 +122,34 @@ static RpWorld* WorldBuildMeshAtomicSector(RpWorld* world, RpBuildMesh* buildMes
     RwUInt32 numMaterials;
 
     RWFUNCTION("WorldBuildMeshAtomicSector");
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
-    RWASSERT(worldSector);
+    RWASSERT_L(289, world);
+    RWASSERTISTYPE_L(290, world, rpWORLD);
+    RWASSERT_L(291, worldSector);
 
     numMaterials = RpWorldGetNumMaterials(world);
 
-    RWASSERTM(( !((worldSector->numTriangles>0) && (0==numMaterials)) ), ("Must have materials assigned to triangles to unlock the world"));
+    RWASSERTM_L(297, ( !((worldSector->numTriangles>0) && (0==numMaterials)) ), ("Must have materials assigned to triangles to unlock the world"));
     if (numMaterials)
     {
-        textureArray = (RwTexture**)RwMalloc(sizeof(RwTexture*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_TEXTURE);
-        rasterArray = (RwRaster**)RwMalloc(sizeof(RwRaster*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE);
-        pipelineArray = (RxPipeline**)RwMalloc(sizeof(RxPipeline*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE);
+        textureArray = (RwTexture**)RwMalloc_L(sizeof(RwTexture*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_TEXTURE, 301);
+        rasterArray = (RwRaster**)RwMalloc_L(sizeof(RwRaster*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE, 303);
+        pipelineArray = (RxPipeline**)RwMalloc_L(sizeof(RxPipeline*) * numMaterials, rwMEMHINTDUR_FUNCTION | rwID_WORLDMODULE, 305);
 
         for (i = 0; i < worldSector->numTriangles; i++)
         {
             RpTriangle* tri;
             RpMaterial* material;
-            RwUInt16 texIndex;
-            RwUInt16 rasIndex;
-            RwUInt16 pipIndex;
+            RwUInt16 texIndex, rasIndex, pipIndex;
             RxPipeline* pipeline = NULL;
             RwTexture* texture = NULL;
             RwRaster* raster = NULL;
 
-            RWASSERT(matBase);
+            RWASSERT_L(316, matBase);
 
             tri = &worldSector->triangles[i];
             material = matBase[tri->matIndex];
 
-            RWASSERTM(NULL != material, ("All triangles in a world must have materials assigned to unlock the world"));
+            RWASSERTM_L(322, NULL != material, ("All triangles in a world must have materials assigned to unlock the world"));
 
             texture = RpMaterialGetTexture(material);
             for (texIndex = 0; texIndex < numTex; texIndex++)
@@ -168,7 +164,6 @@ static RpWorld* WorldBuildMeshAtomicSector(RpWorld* world, RpBuildMesh* buildMes
                 textureArray[texIndex] = texture;
                 numTex++;
             }
-
             if (texture)
             {
                 raster = RwTextureGetRaster(texture);
@@ -201,7 +196,7 @@ static RpWorld* WorldBuildMeshAtomicSector(RpWorld* world, RpBuildMesh* buildMes
             }
 
             _rpBuildMeshAddTriangle(buildMesh, material, tri->vertIndex[0], tri->vertIndex[1], tri->vertIndex[2], tri->matIndex, texIndex,
-                rasIndex, pipIndex);
+                                    rasIndex, pipIndex);
         }
 
         RwFree(textureArray);
@@ -234,7 +229,7 @@ static RpWorld* WorldBuildMeshAtomicSector(RpWorld* world, RpBuildMesh* buildMes
 void _rpWorldSectorDeinstanceAll(RpSector* sector)
 {
     RWFUNCTION("_rpWorldSectorDeinstanceAll");
-    RWASSERT(sector);
+    RWASSERT_L(420, sector);
 
     switch (sector->type)
     {
@@ -302,7 +297,7 @@ void _rpWorldSectorDeinstanceAll(RpSector* sector)
 void _rpWorldSectorDestroyRecurse(RpSector* sector)
 {
     RWFUNCTION("_rpWorldSectorDestroyRecurse");
-    RWASSERT(sector);
+    RWASSERT_L(505, sector);
 
     switch (sector->type)
     {
@@ -385,7 +380,6 @@ void _rpWorldSectorDestroyRecurse(RpSector* sector)
             RwFree(sector);
             break;
         }
-
         default:
         {
             RpPlaneSector* planeSector = (RpPlaneSector*)sector;
@@ -410,8 +404,8 @@ void _rpWorldSectorDestroyRecurse(RpSector* sector)
 static RpLight* WorldRemoveLight(RpLight* light, void* data)
 {
     RWFUNCTION("WorldRemoveLight");
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
+    RWASSERT_L(634, light);
+    RWASSERTISTYPE_L(635, light, rpLIGHT);
 
     RpWorldRemoveLight((RpWorld*)data, light);
 
@@ -421,8 +415,8 @@ static RpLight* WorldRemoveLight(RpLight* light, void* data)
 static RpClump* WorldRemoveClump(RpClump* clump, void* data)
 {
     RWFUNCTION("WorldRemoveClump");
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(656, clump);
+    RWASSERTISTYPE_L(657, clump, rpCLUMP);
 
     RpWorldRemoveClump((RpWorld*)data, clump);
 
@@ -479,7 +473,7 @@ RpWorldSector* _rpSectorDefaultRenderCallBack(RpWorldSector* sector)
     RxPipeline* pipeline = NULL;
 
     RWFUNCTION("_rpSectorDefaultRenderCallBack");
-    RWASSERT(sector);
+    RWASSERT_L(763, sector);
 
     if (!(sector->numTriangles > 0)) RWRETURN(sector);
 
@@ -512,13 +506,11 @@ DECOMP_FORCEACTIVE("boundingBox")
 RpWorld* _rpWorldSetupSectorBoundingBoxes(RpWorld* world)
 {
     RwInt32 nStack;
-    RpSector* sector;
-    RpSector* sectorStack[rpWORLDMAXBSPDEPTH];
-    RwBBox bbox;
-    RwBBox bboxStack[rpWORLDMAXBSPDEPTH];
+    RpSector *sector, *sectorStack[rpWORLDMAXBSPDEPTH];
+    RwBBox bbox, bboxStack[rpWORLDMAXBSPDEPTH];
 
     RWFUNCTION("_rpWorldSetupSectorBoundingBoxes");
-    RWASSERT(world);
+    RWASSERT_L(979, world);
 
     nStack = 0;
     sector = world->rootSector;
@@ -558,8 +550,8 @@ void _rpWorldRegisterWorld(RpWorld* world, RwUInt32 memorySize)
     RpListedWorld* listedWorld;
 
     RWFUNCTION("_rpWorldRegisterWorld");
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1037, world);
+    RWASSERTISTYPE_L(1038, world, rpWORLD);
 
     listedWorld = (RpListedWorld*)RwFreeListAlloc(RWWORLDGLOBAL(worldListFreeList), rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
     if (listedWorld)
@@ -575,12 +567,11 @@ void _rpWorldRegisterWorld(RpWorld* world, RwUInt32 memorySize)
 
 void _rpWorldUnregisterWorld(RpWorld* world)
 {
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end;
 
     RWFUNCTION("_rpWorldUnregisterWorld");
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1068, world);
+    RWASSERTISTYPE_L(1069, world, rpWORLD);
 
     cur = rwLinkListGetFirstLLLink(&RWWORLDGLOBAL(worldList));
     end = rwLinkListGetTerminator(&RWWORLDGLOBAL(worldList));
@@ -610,8 +601,8 @@ RpWorld* RpWorldLock(RpWorld* world)
     RwInt32 stack = 0;
 
     RWFUNCTION("RpWorldLock");
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1140, world);
+    RWASSERTISTYPE_L(1141, world, rpWORLD);
 
     sector = world->rootSector;
     if (!sector)
@@ -619,7 +610,7 @@ RpWorld* RpWorldLock(RpWorld* world)
 
     do
     {
-        RWASSERT(sector);
+        RWASSERT_L(1151, sector);
 
         if (sector->type < 0)
         {
@@ -653,8 +644,8 @@ RpWorld* RpWorldUnlock(RpWorld* world)
     RwInt32 stack = 0;
 
     RWFUNCTION("RpWorldUnlock");
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1216, world);
+    RWASSERTISTYPE_L(1217, world, rpWORLD);
 
     sector = world->rootSector;
     if (!sector)
@@ -701,12 +692,11 @@ RpWorld* RpWorldUnlock(RpWorld* world)
 
 RpWorld* RpWorldSectorGetWorld(const RpWorldSector* sector)
 {
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end;
 
     RWFUNCTION("RpWorldSectorGetWorld");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(sector);
+    RWASSERT_L(1310, worldModule.numInstances);
+    RWASSERT_L(1311, sector);
 
     cur = rwLinkListGetFirstLLLink(&RWWORLDGLOBAL(worldList));
     end = rwLinkListGetTerminator(&RWWORLDGLOBAL(worldList));
@@ -760,11 +750,11 @@ const RwBBox* RpWorldGetBBox(const RpWorld* world)
 RwInt32 RpWorldGetNumMaterials(const RpWorld* world)
 {
     RWFUNCTION("RpWorldGetNumMaterials");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1457, worldModule.numInstances);
+    RWASSERT_L(1458, world);
+    RWASSERTISTYPE_L(1459, world, rpWORLD);
 
-    RWASSERT(0 <= RpWorldGetNumMaterialsMacro(world));
+    RWASSERT_L(1461, 0 <= RpWorldGetNumMaterialsMacro(world));
 
     RWRETURN(RpWorldGetNumMaterialsMacro(world));
 }
@@ -772,12 +762,12 @@ RwInt32 RpWorldGetNumMaterials(const RpWorld* world)
 RpMaterial* RpWorldGetMaterial(const RpWorld* world, RwInt32 matNum)
 {
     RWFUNCTION("RpWorldGetMaterial");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1496, worldModule.numInstances);
+    RWASSERT_L(1497, world);
+    RWASSERTISTYPE_L(1498, world, rpWORLD);
 
-    RWASSERT(world->matList.materials);
-    RWASSERT((matNum >= 0) && (matNum < world->matList.numMaterials));
+    RWASSERT_L(1500, world->matList.materials);
+    RWASSERT_L(1501, (matNum >= 0) && (matNum < world->matList.numMaterials));
 
     RWRETURN(RpWorldGetMaterialMacro(world, matNum));
 }
@@ -789,9 +779,9 @@ DECOMP_FORCEACTIVE("0 <= RpWorldGetNumClumpsMacro(world)")
 RpWorld* RpWorldSetRenderOrder(RpWorld* world, RpWorldRenderOrder renderOrder)
 {
     RWFUNCTION("RpWorldSetRenderOrder");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1580, worldModule.numInstances);
+    RWASSERT_L(1581, world);
+    RWASSERTISTYPE_L(1582, world, rpWORLD);
 
     RWRETURN(RpWorldSetRenderOrderMacro(world, renderOrder));
 }
@@ -802,9 +792,9 @@ RpWorld* RpWorldRender(RpWorld* world)
     RwCamera* camera;
 
     RWFUNCTION("RpWorldRender");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1671, worldModule.numInstances);
+    RWASSERT_L(1672, world);
+    RWASSERTISTYPE_L(1673, world, rpWORLD);
 
     camera = (RwCamera*)RWSRCGLOBAL(curCamera);
     _rwCameraAssertWorld(camera, world);
@@ -817,19 +807,19 @@ RpWorld* RpWorldRender(RpWorld* world)
 RwBool RpWorldDestroy(RpWorld* world)
 {
     RWFUNCTION("RpWorldDestroy");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1714, worldModule.numInstances);
+    RWASSERT_L(1715, world);
+    RWASSERTISTYPE_L(1716, world, rpWORLD);
 
 #ifdef RWDEBUG
     if (!rwLinkListEmpty(&world->directionalLightList) || !rwLinkListEmpty(&world->lightList))
     {
-        RWMESSAGE(("Lights still exist in the world when world was destroyed"));
+        RWMESSAGE_L(1724, ("Lights still exist in the world when world was destroyed"));
         RpWorldForAllLights(world, WorldRemoveLight, world);
     }
     if (!rwLinkListEmpty(&world->clumpList))
     {
-        RWMESSAGE(("Clumps still exist in the world when world was destroyed"));
+        RWMESSAGE_L(1729, ("Clumps still exist in the world when world was destroyed"));
         RpWorldForAllClumps(world, WorldRemoveClump, world);
     }
 #endif
@@ -863,9 +853,9 @@ RwBool RpWorldDestroy(RpWorld* world)
 RpWorld* RpWorldSetSectorRenderCallBack(RpWorld* world, RpWorldSectorCallBackRender fpCallBack)
 {
     RWFUNCTION("RpWorldSetSectorRenderCallBack");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(1804, worldModule.numInstances);
+    RWASSERT_L(1805, world);
+    RWASSERTISTYPE_L(1806, world, rpWORLD);
 
     if (!fpCallBack)
     {
@@ -883,16 +873,16 @@ RpWorld* RpWorldCreate(RwBBox* boundingBox)
     RpWorldSector* worldSector;
 
     RWFUNCTION("RpWorldCreate");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(boundingBox);
-    RWASSERT(boundingBox->sup.x >= boundingBox->inf.x);
-    RWASSERT(boundingBox->sup.y >= boundingBox->inf.y);
-    RWASSERT(boundingBox->sup.z >= boundingBox->inf.z);
+    RWASSERT_L(1888, worldModule.numInstances);
+    RWASSERT_L(1889, boundingBox);
+    RWASSERT_L(1890, boundingBox->sup.x >= boundingBox->inf.x);
+    RWASSERT_L(1891, boundingBox->sup.y >= boundingBox->inf.y);
+    RWASSERT_L(1892, boundingBox->sup.z >= boundingBox->inf.z);
 
-    world = (RpWorld*)RwMalloc(worldTKList.sizeOfStruct, rwMEMHINTDUR_EVENT | rwID_WORLD);
+    world = (RpWorld*)RwMalloc_L(worldTKList.sizeOfStruct, rwMEMHINTDUR_EVENT | rwID_WORLD, 1895);
     if (!world)
     {
-        RWERROR((E_RW_NOMEM, worldTKList.sizeOfStruct));
+        RWERROR_L(1898, (E_RW_NOMEM, worldTKList.sizeOfStruct));
         RWRETURN(NULL);
     }
 
@@ -903,11 +893,11 @@ RpWorld* RpWorldCreate(RwBBox* boundingBox)
 
     RpWorldSetFlags(world, 0);
 
-    worldSector = (RpWorldSector*)RwMalloc(sectorTKList.sizeOfStruct, rwMEMHINTDUR_EVENT | rwID_WORLD);
+    worldSector = (RpWorldSector*)RwMalloc_L(sectorTKList.sizeOfStruct, rwMEMHINTDUR_EVENT | rwID_WORLD, 1916);
     if (!worldSector)
     {
         // BUG: reports the pointer's size
-        RWERROR((E_RW_NOMEM, sizeof(worldSector)));
+        RWERROR_L(1920, (E_RW_NOMEM, sizeof(worldSector)));
         RwFree(world);
         RWRETURN(NULL);
     }
@@ -977,14 +967,13 @@ DECOMP_FORCEACTIVE("!(rpWORLDNATIVE & RpWorldGetFlags(world))")
 RpWorld* RpWorldForAllClumps(RpWorld* world, RpClumpCallBack fpCallBack, void* pData)
 {
     RWFUNCTION("RpWorldForAllClumps");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(2178, worldModule.numInstances);
+    RWASSERT_L(2179, world);
+    RWASSERTISTYPE_L(2180, world, rpWORLD);
 
     if (!rwLinkListEmpty(&world->clumpList))
     {
-        RwLLLink* cur;
-        RwLLLink* term;
+        RwLLLink *cur, *term;
 
         cur = rwLinkListGetFirstLLLink(&world->clumpList);
         term = rwLinkListGetTerminator(&world->clumpList);
@@ -1008,14 +997,12 @@ RpWorld* RpWorldForAllClumps(RpWorld* world, RpClumpCallBack fpCallBack, void* p
 
 RpWorld* RpWorldForAllLights(RpWorld* world, RpLightCallBack fpCallBack, void* pData)
 {
-    RwLLLink* cur;
-    RwLLLink* term;
-    RwLLLink* next;
+    RwLLLink *cur, *term, *next;
 
     RWFUNCTION("RpWorldForAllLights");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(2308, worldModule.numInstances);
+    RWASSERT_L(2309, world);
+    RWASSERTISTYPE_L(2310, world, rpWORLD);
 
     if (!rwLinkListEmpty(&world->directionalLightList))
     {
@@ -1063,8 +1050,8 @@ RpWorld* RpWorldForAllWorldSectors(RpWorld* world, RpWorldSectorCallBack fpCallB
     RwInt32 nStack = 0;
 
     RWFUNCTION("RpWorldForAllWorldSectors");
-    RWASSERT(world);
-    RWASSERT(fpCallBack);
+    RWASSERT_L(2397, world);
+    RWASSERT_L(2398, fpCallBack);
 
     spSect = world->rootSector;
 
@@ -1095,9 +1082,9 @@ RpWorld* RpWorldForAllWorldSectors(RpWorld* world, RpWorldSectorCallBack fpCallB
 RpWorld* RpWorldSetFlags(RpWorld* world, RwUInt32 flags)
 {
     RWFUNCTION("RpWorldSetFlags");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(2470, worldModule.numInstances);
+    RWASSERT_L(2471, world);
+    RWASSERTISTYPE_L(2472, world, rpWORLD);
 
     RWRETURN(RpWorldSetFlagsMacro(world, flags));
 }
@@ -1105,9 +1092,9 @@ RpWorld* RpWorldSetFlags(RpWorld* world, RwUInt32 flags)
 RwUInt32 RpWorldGetFlags(const RpWorld* world)
 {
     RWFUNCTION("RpWorldGetFlags");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(2512, worldModule.numInstances);
+    RWASSERT_L(2513, world);
+    RWASSERTISTYPE_L(2514, world, rpWORLD);
 
     RWRETURN(RpWorldGetFlagsMacro(world));
 }
@@ -1118,8 +1105,8 @@ RwInt32 RpWorldRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectCon
     RwInt32 plug;
 
     RWFUNCTION("RpWorldRegisterPlugin");
-    RWASSERT(!worldModule.numInstances);
-    RWASSERT(size >= 0);
+    RWASSERT_L(2560, !worldModule.numInstances);
+    RWASSERT_L(2561, size >= 0);
 
     plug = _rwPluginRegistryAddPlugin(&worldTKList, size, pluginID, constructCB, destructCB, copyCB);
     RWRETURN(plug);
@@ -1130,9 +1117,9 @@ RwInt32 RpWorldRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCall
     RwInt32 plug;
 
     RWFUNCTION("RpWorldRegisterPluginStream");
-    RWASSERT(readCB);
-    RWASSERT(writeCB);
-    RWASSERT(getSizeCB);
+    RWASSERT_L(2610, readCB);
+    RWASSERT_L(2611, writeCB);
+    RWASSERT_L(2612, getSizeCB);
 
     plug = _rwPluginRegistryAddPluginStream(&worldTKList, pluginID, readCB, writeCB, getSizeCB);
     RWRETURN(plug);
@@ -1145,11 +1132,10 @@ DECOMP_FORCEACTIVE("alwaysCB", "rightsCB")
 RwBool RpWorldValidatePlugins(RpWorld* world)
 {
     RwBool valid = TRUE;
-
     RWFUNCTION("RpWorldValidatePlugins");
-    RWASSERT(worldModule.numInstances);
-    RWASSERT(world);
-    RWASSERTISTYPE(world, rpWORLD);
+    RWASSERT_L(2779, worldModule.numInstances);
+    RWASSERT_L(2780, world);
+    RWASSERTISTYPE_L(2781, world, rpWORLD);
 
 #ifdef RWDEBUG
     valid = _rwPluginRegistryValidateObject(&worldTKList, world);
@@ -1165,11 +1151,11 @@ RwBool RpWorldPluginAttach(void)
     RWFUNCTION("RpWorldPluginAttach");
 
     state = 0;
-    state |= RwEngineRegisterPlugin(4, rwID_MATERIALMODULE, _rpMaterialOpen, _rpMaterialClose);
-    state |= RwEngineRegisterPlugin(48, rwID_MESHMODULE, _rpMeshOpen, _rpMeshClose);
-    state |= RwEngineRegisterPlugin(4, rwID_GEOMETRYMODULE, _rpGeometryOpen, _rpGeometryClose);
-    state |= RwEngineRegisterPlugin(8, rwID_CLUMPMODULE, _rpClumpOpen, _rpClumpClose);
-    state |= RwEngineRegisterPlugin(4, rwID_LIGHTMODULE, _rpLightOpen, _rpLightClose);
+    state |= RwEngineRegisterPlugin(sizeof(rpMaterialGlobals), rwID_MATERIALMODULE, _rpMaterialOpen, _rpMaterialClose);
+    state |= RwEngineRegisterPlugin(sizeof(rpMeshGlobals), rwID_MESHMODULE, _rpMeshOpen, _rpMeshClose);
+    state |= RwEngineRegisterPlugin(sizeof(rpGeometryGlobals), rwID_GEOMETRYMODULE, _rpGeometryOpen, _rpGeometryClose);
+    state |= RwEngineRegisterPlugin(sizeof(rpClumpGlobals), rwID_CLUMPMODULE, _rpClumpOpen, _rpClumpClose);
+    state |= RwEngineRegisterPlugin(sizeof(rpLightGlobals), rwID_LIGHTMODULE, _rpLightOpen, _rpLightClose);
     state |= RwEngineRegisterPlugin(0, rwID_SECTORMODULE, _rpSectorOpen, _rpSectorClose);
     state |= RwEngineRegisterPlugin(sizeof(rpWorldGlobals), rwID_WORLDMODULE, WorldOpen, WorldClose);
     state |= RwEngineRegisterPlugin(0, rwID_BINWORLDMODULE, _rpBinaryWorldOpen, _rpBinaryWorldClose);

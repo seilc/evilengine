@@ -3,6 +3,14 @@
 
 #include "rpworld.h"
 
+typedef struct rpMaterialGlobals rpMaterialGlobals;
+
+// GUESSED NAMES
+struct rpMaterialGlobals
+{
+    RwFreeList* materialFreeList;
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
