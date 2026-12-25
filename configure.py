@@ -560,7 +560,6 @@ cflags_rwcore_base = [
     *cflags_base,
     "-sym on",
     "-DDOLPHIN",
-    "-DRW_USE_SPF",
     "-DRWNOVECMULTFUNCS",
     "-gccinc",
     "-i src/dolphin/include",
@@ -577,6 +576,7 @@ cflags_rwcore_base = [
 cflags_rwcore_debug = [
     *cflags_rwcore_base,
     "-DRWDEBUG",
+    "-DRW_USE_SPF",
     "-inline off",
 ]
 cflags_rwcore_release = [
