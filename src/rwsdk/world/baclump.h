@@ -5,6 +5,7 @@
 
 typedef struct rpClumpGlobals rpClumpGlobals;
 
+// GUESSED NAME
 struct rpClumpGlobals
 {
     RwFreeList* atomicFreeList;

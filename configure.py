@@ -100,7 +100,7 @@ UNOFFICIAL_ROTU = {
 UNOFFICIAL_INCREDIBLES = {
     # Incredibles MASTERDEBUG: Rat MD's MSL and mslsupp.c, as RotU's
     "MASTERDEBUG": UNOFFICIAL_ROTU["MASTERDEBUG"],
-    # Incredibles DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), except four units.
+    # Incredibles DEBUG: every library object from Rat D (RWDEBUG RenderWare, debug Dolphin, MSL), except three units.
     # Rat D has the only debug Dolphin SDK (Nov 2004) and FMOD 3.74, whose FMUSIC_GetNumSamples an assert calls.
     # Rat D's baclump.c and baworld.c lack RpAtomicStreamRead/Write and RpWorldGetBBox, so ours are built from source.
     # RenderWare's nbtGen.c is Incredibles' own object, as in RELEASE. It uses no global that RWDEBUG moves.
@@ -113,17 +113,17 @@ UNOFFICIAL_INCREDIBLES = {
         and name
         not in (
             "rwsdk/plugin/matfx/gcn/nbtGen.c",
-            "rwsdk/world/baclump.c",
             "rwsdk/world/baworld.c",
             "dolphin/src/os/OSFatal.c",
         ),
         True,
         ["Engine/Core/x/xDraw.cpp"],
     ),
-    # Incredibles RELEASE: every library object from Rat R, as RotU's, except five units.
+    # Incredibles RELEASE: every library object from Rat R, as RotU's, except four units.
     # Rat R has FMOD 3.74 too, and the Apr 2004 Dolphin SDK, whose OSAlloc.c has the heap checks R calls.
-    # RotU's two exceptions hold here. RenderWare's nbtGen.c and baclump.c are Incredibles' own objects.
-    # Rat R's copies lack CalcNBT and RpAtomicStreamRead/Write, and the RenderWare build is the same.
+    # RotU's two exceptions hold here. RenderWare's nbtGen.c is Incredibles' own object.
+    # Rat R's copy lacks CalcNBT, and the RenderWare build is the same.
+    # Rat R's baclump.c lacks RpAtomicStreamRead/Write, so ours is built from source.
     # OSFatal.c is the Sep 2004 builds' own, since their iSystem.cpp calls OSFatal and Rat R doesn't link it.
     # xDraw.cpp joins the link, since Rat MASTER links it and Incredibles' MASTER only has its inline stubs.
     "RELEASE": (
@@ -134,7 +134,6 @@ UNOFFICIAL_INCREDIBLES = {
             "dolphin/src/pad/Padclamp.c",
             "PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c",
             "rwsdk/plugin/matfx/gcn/nbtGen.c",
-            "rwsdk/world/baclump.c",
             "dolphin/src/os/OSFatal.c",
         ),
         True,
@@ -1962,10 +1961,10 @@ config.libs = [
         "rpworld",
         cflags_rpworld,
         [
-            # baclump.c and baworld.c match Rat's RELEASE, MASTERDEBUG, and MASTER too.
-            # Only Incredibles' DEBUG links them, since Rat DEBUG's objects lack functions it calls.
+            # baworld.c matches Rat's RELEASE, MASTERDEBUG, and MASTER too.
+            # Only Incredibles' DEBUG links it, since Rat DEBUG's object lacks a function it calls.
             Object(NonMatching, "rwsdk/world/babinwor.c"),
-            Object(GAME == "INCREDIBLES" and CONFIG == "DEBUG", "rwsdk/world/baclump.c"),
+            Object(Matching, "rwsdk/world/baclump.c"),
             Object(NonMatching, "rwsdk/world/bageomet.c"),
             Object(NonMatching, "rwsdk/world/balight.c"),
             Object(NonMatching, "rwsdk/world/bamateri.c"),

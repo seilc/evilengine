@@ -1,6 +1,3 @@
-#include <string.h>
-#include <dolphin/gx.h>
-
 #include "baclump.h"
 #include "rpdbgerr.h"
 #include "decomp.h"
@@ -15,9 +12,9 @@
 
 // GUESSED NAMES
 #define RPCAMERAFROMCLUMPLINK(_link) \
-    ((RwCamera *)(((RwUInt8 *)rwLLLinkGetData(_link, RpClumpCameraExt, inClumpLink)) - _rpClumpCameraExtOffset))
+    ((RwCamera*)(((RwUInt8*)rwLLLinkGetData(_link, RpClumpCameraExt, inClumpLink)) - _rpClumpCameraExtOffset))
 #define RPLIGHTFROMCLUMPLINK(_link) \
-    ((RpLight *)(((RwUInt8 *)rwLLLinkGetData(_link, RpClumpLightExt, inClumpLink)) - _rpClumpLightExtOffset))
+    ((RpLight*)(((RwUInt8*)rwLLLinkGetData(_link, RpClumpLightExt, inClumpLink)) - _rpClumpLightExtOffset))
 
 typedef struct RpClumpCameraExt RpClumpCameraExt;
 typedef struct RpClumpLightExt RpClumpLightExt;
@@ -59,21 +56,21 @@ struct RpClumpStreamWriteStatus
     RwBool success;
 };
 
-static RwPluginRegistry atomicTKList = { sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, (RwPluginRegEntry *)NULL, (RwPluginRegEntry *)NULL };
-static RwPluginRegistry clumpTKList = { sizeof(RpClump), sizeof(RpClump), 0, 0, (RwPluginRegEntry *)NULL, (RwPluginRegEntry *)NULL };
+static RwPluginRegistry atomicTKList = { sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, (RwPluginRegEntry*)NULL, (RwPluginRegEntry*)NULL };
+static RwPluginRegistry clumpTKList = { sizeof(RpClump), sizeof(RpClump), 0, 0, (RwPluginRegEntry*)NULL, (RwPluginRegEntry*)NULL };
 
 static RwModuleInfo clumpModule;
 
 static RwUInt32 lastSeenRightsPluginId;
 static RwUInt32 lastSeenExtraData;
 
-static RwInt32 _rpClumpLightExtOffset;
-static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpCameraExtOffset = 0;
+static RwInt32 _rpClumpLightExtOffset = 0;
 
 static void ClumpTidyDestroyClump(void* object, void* data)
 {
     RWFUNCTION("ClumpTidyDestroyClump");
-    RWASSERT(object);
+    RWASSERT_L(222, object);
 
     RpClumpDestroy((RpClump*)object);
 
@@ -83,7 +80,7 @@ static void ClumpTidyDestroyClump(void* object, void* data)
 static void ClumpTidyDestroyAtomic(void* object, void* data)
 {
     RWFUNCTION("ClumpTidyDestroyAtomic");
-    RWASSERT(object);
+    RWASSERT_L(243, object);
 
     RpAtomicDestroy((RpAtomic*)object);
 
@@ -94,13 +91,12 @@ RwStream* _rpReadAtomicRights(RwStream* s, RwInt32 len, void* obj, RwInt32 offse
 {
     RWFUNCTION("_rpReadAtomicRights");
 
-    RWASSERT((len == 4) || (len == 8));
+    RWASSERT_L(268, (len == 4) || (len == 8));
 
     if (!RwStreamReadInt32(s, (RwInt32*)&lastSeenRightsPluginId, sizeof(RwInt32)))
     {
         RWRETURN(NULL);
     }
-
     if (len == 8)
     {
         if (!RwStreamReadInt32(s, (RwInt32*)&lastSeenExtraData, sizeof(RwInt32)))
@@ -108,7 +104,6 @@ RwStream* _rpReadAtomicRights(RwStream* s, RwInt32 len, void* obj, RwInt32 offse
             RWRETURN(NULL);
         }
     }
-
     RWRETURN(s);
 }
 
@@ -117,17 +112,16 @@ RwStream* _rpWriteAtomicRights(RwStream* s, RwInt32 len, const void* obj, RwInt3
     const RpAtomic* at;
 
     RWFUNCTION("_rpWriteAtomicRights");
-    RWASSERT(obj);
+    RWASSERT_L(296, obj);
 
     at = (const RpAtomic*)obj;
-    RWASSERT(at->pipeline);
-    RWASSERT(at->pipeline->pluginId);
+    RWASSERT_L(299, at->pipeline);
+    RWASSERT_L(300, at->pipeline->pluginId);
 
     if (!RwStreamWriteInt32(s, (const RwInt32*)&at->pipeline->pluginId, sizeof(RwInt32)))
     {
         RWRETURN(NULL);
     }
-
     if (!RwStreamWriteInt32(s, (const RwInt32*)&at->pipeline->pluginData, sizeof(RwInt32)))
     {
         RWRETURN(NULL);
@@ -141,7 +135,7 @@ RwInt32 _rpSizeAtomicRights(const void* obj, RwInt32 offset, RwInt32 size)
     const RpAtomic* at;
 
     RWFUNCTION("_rpSizeAtomicRights");
-    RWASSERT(obj);
+    RWASSERT_L(324, obj);
 
     at = (const RpAtomic*)obj;
     if (at->pipeline && at->pipeline->pluginId)
@@ -157,9 +151,9 @@ RwInt32 _rpSizeAtomicRights(const void* obj, RwInt32 offset, RwInt32 size)
 static RpAtomic* CountAtomic(RpAtomic* atomic, void* pData)
 {
     RWFUNCTION("CountAtomic");
-    RWASSERT(atomic);
-    RWASSERT(pData);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(357, atomic);
+    RWASSERT_L(358, pData);
+    RWASSERTISTYPE_L(359, atomic, rpATOMIC);
 
     (*(RwInt32*)pData)++;
 
@@ -169,9 +163,9 @@ static RpAtomic* CountAtomic(RpAtomic* atomic, void* pData)
 static RpLight* CountLight(RpLight* light, void* pData)
 {
     RWFUNCTION("CountLight");
-    RWASSERT(light);
-    RWASSERT(pData);
-    RWASSERTISTYPE(light, rpLIGHT);
+    RWASSERT_L(381, light);
+    RWASSERT_L(382, pData);
+    RWASSERTISTYPE_L(383, light, rpLIGHT);
 
     (*(RwInt32*)pData)++;
 
@@ -181,9 +175,9 @@ static RpLight* CountLight(RpLight* light, void* pData)
 static RwCamera* CountCamera(RwCamera* camera, void* pData)
 {
     RWFUNCTION("CountCamera");
-    RWASSERT(camera);
-    RWASSERT(pData);
-    RWASSERTISTYPE(camera, rwCAMERA);
+    RWASSERT_L(405, camera);
+    RWASSERT_L(406, pData);
+    RWASSERTISTYPE_L(407, camera, rwCAMERA);
 
     (*(RwInt32*)pData)++;
 
@@ -196,8 +190,8 @@ static RwObjectHasFrame* AtomicSync(RwObjectHasFrame* object)
     RpInterpolator* interpolator;
 
     RWFUNCTION("AtomicSync");
-    RWASSERT(object);
-    RWASSERTISTYPE(object, rpATOMIC);
+    RWASSERT_L(428, object);
+    RWASSERTISTYPE_L(429, object, rpATOMIC);
 
     interpolator = &atomic->interpolator;
     if (interpolator->flags & rpINTERPOLATORDIRTYSPHERE)
@@ -215,7 +209,7 @@ RpAtomic* AtomicDefaultRenderCallBack(RpAtomic* atomic)
     RxPipeline* pipeline = atomic->pipeline;
 
     RWFUNCTION("AtomicDefaultRenderCallBack");
-    RWASSERT(atomic);
+    RWASSERT_L(462, atomic);
 
     if (pipeline == NULL)
     {
@@ -235,7 +229,7 @@ static rpGeometryList* GeometryListDeinitialize(rpGeometryList* geomList)
     RwInt32 i;
 
     RWFUNCTION("GeometryListDeinitialize");
-    RWASSERT(geomList);
+    RWASSERT_L(544, geomList);
 
     for (i = 0; i < geomList->numGeoms; i++)
     {
@@ -256,8 +250,8 @@ static RwBool GeometryListFindGeometry(const rpGeometryList* geomList, const RpG
     RwInt32 i;
 
     RWFUNCTION("GeometryListFindGeometry");
-    RWASSERT(geomList);
-    RWASSERT(geom);
+    RWASSERT_L(578, geomList);
+    RWASSERT_L(579, geom);
 
     for (i = 0; i < geomList->numGeoms; i++)
     {
@@ -277,9 +271,8 @@ static RwUInt32 GeometryListStreamGetSize(const rpGeometryList* geomList)
     RwUInt32 size;
     RwInt32 i;
     RpGeometry* geom;
-
     RWFUNCTION("GeometryListStreamGetSize");
-    RWASSERT(geomList);
+    RWASSERT_L(608, geomList);
 
     size = sizeof(RwInt32) + rwCHUNKHEADERSIZE;
 
@@ -297,21 +290,20 @@ static rpGeometryList* GeometryListInitialize(rpGeometryList* geomList, RpClump*
 {
     RwInt32 numGeoms;
     RpGeometry** fppCur;
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end;
 
     RWFUNCTION("GeometryListInitialize");
-    RWASSERT(geomList);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(634, geomList);
+    RWASSERT_L(635, clump);
+    RWASSERTISTYPE_L(636, clump, rpCLUMP);
 
     numGeoms = RpClumpGetNumAtomics(clump);
     if (numGeoms > 0)
     {
-        geomList->geometries = (RpGeometry**)RwMalloc(sizeof(RpGeometry*) * numGeoms, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        geomList->geometries = (RpGeometry**)RwMalloc_L(sizeof(RpGeometry*) * numGeoms, rwMEMHINTDUR_EVENT | rwID_GEOMETRY, 643);
         if (geomList->geometries == NULL)
         {
-            RWERROR((E_RW_NOMEM, sizeof(RpGeometry*) * numGeoms));
+            RWERROR_L(646, (E_RW_NOMEM, sizeof(RpGeometry*) * numGeoms));
             RWRETURN(NULL);
         }
     }
@@ -350,8 +342,8 @@ static const rpGeometryList* GeometryListStreamWrite(const rpGeometryList* geomL
     RwInt32 i;
 
     RWFUNCTION("GeometryListStreamWrite");
-    RWASSERT(geomList);
-    RWASSERT(stream);
+    RWASSERT_L(695, geomList);
+    RWASSERT_L(696, stream);
 
     if (!RwStreamWriteChunkHeader(stream, rwID_GEOMETRYLIST, GeometryListStreamGetSize(geomList)))
     {
@@ -393,7 +385,7 @@ static rpGeometryList* GeometryListStreamRead(RwStream* stream, rpGeometryList* 
     RwUInt32 version;
 
     RWFUNCTION("GeometryListStreamRead");
-    RWASSERT(stream);
+    RWASSERT_L(752, stream);
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
     {
@@ -413,10 +405,10 @@ static rpGeometryList* GeometryListStreamRead(RwStream* stream, rpGeometryList* 
 
         if (gl > 0)
         {
-            geomList->geometries = (RpGeometry**)RwMalloc(sizeof(RpGeometry*) * gl, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+            geomList->geometries = (RpGeometry**)RwMalloc_L(sizeof(RpGeometry*) * gl, rwMEMHINTDUR_EVENT | rwID_GEOMETRY, 778);
             if (geomList->geometries == NULL)
             {
-                RWERROR((E_RW_NOMEM, sizeof(RpGeometry*) * gl));
+                RWERROR_L(781, (E_RW_NOMEM, sizeof(RpGeometry*) * gl));
                 RWRETURN(NULL);
             }
         }
@@ -450,11 +442,11 @@ static rpGeometryList* GeometryListStreamRead(RwStream* stream, rpGeometryList* 
             }
         }
 
-        RWASSERT(geomList->numGeoms == gl);
+        RWASSERT_L(819, geomList->numGeoms == gl);
     }
     else
     {
-        RWERROR((E_RW_BADVERSION));
+        RWERROR_L(823, (E_RW_BADVERSION));
         RWRETURN(NULL);
     }
 
@@ -466,7 +458,7 @@ static void* ClumpInitCameraExt(void* object, RwInt32 offset, RwInt32 size)
     RpClumpCameraExt* cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(object);
 
     RWFUNCTION("ClumpInitCameraExt");
-    RWASSERT(object);
+    RWASSERT_L(851, object);
 
     rwLLLinkInitialize(&cameraExt->inClumpLink);
     cameraExt->clump = (RpClump*)NULL;
@@ -481,10 +473,10 @@ static void* ClumpDeInitCameraExt(void* object, RwInt32 offset, RwInt32 size)
 #endif
 
     RWFUNCTION("ClumpDeInitCameraExt");
-    RWASSERT(object);
+    RWASSERT_L(877, object);
 
-    RWASSERT(!rwLLLinkAttached(&cameraExt->inClumpLink));
-    RWASSERT(!(cameraExt->clump));
+    RWASSERT_L(881, !rwLLLinkAttached(&cameraExt->inClumpLink));
+    RWASSERT_L(882, !(cameraExt->clump));
 
     RWRETURN(object);
 }
@@ -494,7 +486,7 @@ static void* ClumpInitLightExt(void* object, RwInt32 offset, RwInt32 size)
     RpClumpLightExt* lightExt = RPCLUMPLIGHTEXTFROMLIGHT(object);
 
     RWFUNCTION("ClumpInitLightExt");
-    RWASSERT(object);
+    RWASSERT_L(903, object);
 
     rwLLLinkInitialize(&lightExt->inClumpLink);
     lightExt->clump = (RpClump*)NULL;
@@ -509,10 +501,10 @@ static void* ClumpDeInitLightExt(void* object, RwInt32 offset, RwInt32 size)
 #endif
 
     RWFUNCTION("ClumpDeInitLightExt");
-    RWASSERT(object);
+    RWASSERT_L(929, object);
 
-    RWASSERT(!rwLLLinkAttached(&(lightExt)->inClumpLink));
-    RWASSERT(!(lightExt->clump));
+    RWASSERT_L(933, !rwLLLinkAttached(&(lightExt)->inClumpLink));
+    RWASSERT_L(934, !(lightExt->clump));
 
     RWRETURN(object);
 }
@@ -522,8 +514,8 @@ static RpLight* DestroyClumpLight(RpLight* light, void* data)
     const RpClumpLightExt* lightExt = RPCLUMPLIGHTEXTFROMCONSTLIGHT(light);
 
     RWFUNCTION("DestroyClumpLight");
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
+    RWASSERT_L(954, light);
+    RWASSERTISTYPE_L(955, light, rpLIGHT);
 
     RpClumpRemoveLight(lightExt->clump, light);
     RpLightDestroy(light);
@@ -536,8 +528,8 @@ static RwCamera* DestroyClumpCamera(RwCamera* camera, void* data)
     const RpClumpCameraExt* cameraExt = RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera);
 
     RWFUNCTION("DestroyClumpCamera");
-    RWASSERT(camera);
-    RWASSERTISTYPE(camera, rwCAMERA);
+    RWASSERT_L(979, camera);
+    RWASSERTISTYPE_L(980, camera, rwCAMERA);
 
     RpClumpRemoveCamera(cameraExt->clump, camera);
     RwCameraDestroy(camera);
@@ -551,11 +543,11 @@ static RpLight* ClumpLightStreamWrite(RpLight* light, void* pData)
     RwInt32 frameIndex;
 
     RWFUNCTION("ClumpLightStreamWrite");
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
-    RWASSERT(status);
-    RWASSERT(status->fl.numFrames);
-    RWASSERT(RpLightGetFrame(light));
+    RWASSERT_L(1004, light);
+    RWASSERTISTYPE_L(1005, light, rpLIGHT);
+    RWASSERT_L(1006, status);
+    RWASSERT_L(1007, status->fl.numFrames);
+    RWASSERT_L(1008, RpLightGetFrame(light));
 
     if (!_rwFrameListFindFrame(&status->fl, RpLightGetFrame(light), &frameIndex) ||
         !RwStreamWriteChunkHeader(status->stream, rwID_STRUCT, sizeof(frameIndex)) ||
@@ -575,12 +567,12 @@ static RwCamera* ClumpCameraStreamWrite(RwCamera* camera, void* pData)
     RwInt32 frameIndex;
 
     RWFUNCTION("ClumpCameraStreamWrite");
-    RWASSERT(camera);
-    RWASSERTISTYPE(camera, rwCAMERA);
-    RWASSERT(status);
-    RWASSERT(status->stream);
-    RWASSERT(status->fl.numFrames);
-    RWASSERT(RwCameraGetFrame(camera));
+    RWASSERT_L(1038, camera);
+    RWASSERTISTYPE_L(1039, camera, rwCAMERA);
+    RWASSERT_L(1040, status);
+    RWASSERT_L(1041, status->stream);
+    RWASSERT_L(1042, status->fl.numFrames);
+    RWASSERT_L(1043, RwCameraGetFrame(camera));
 
     if (!_rwFrameListFindFrame(&status->fl, RwCameraGetFrame(camera), &frameIndex) ||
         !RwStreamWriteChunkHeader(status->stream, rwID_STRUCT, sizeof(frameIndex)) ||
@@ -599,9 +591,9 @@ static RpLight* ClumpLightAddSize(RpLight* light, void* pData)
     RwUInt32* size = (RwUInt32*)pData;
 
     RWFUNCTION("ClumpLightAddSize");
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
-    RWASSERT(size);
+    RWASSERT_L(1071, light);
+    RWASSERTISTYPE_L(1072, light, rpLIGHT);
+    RWASSERT_L(1073, size);
 
     *size += sizeof(RwInt32) + rwCHUNKHEADERSIZE;
 
@@ -615,9 +607,9 @@ static RwCamera* ClumpCameraAddSize(RwCamera* camera, void* pData)
     RwUInt32* size = (RwUInt32*)pData;
 
     RWFUNCTION("ClumpCameraAddSize");
-    RWASSERT(camera);
-    RWASSERTISTYPE(camera, rwCAMERA);
-    RWASSERT(size);
+    RWASSERT_L(1097, camera);
+    RWASSERTISTYPE_L(1098, camera, rwCAMERA);
+    RWASSERT_L(1099, size);
 
     *size += sizeof(RwInt32) + rwCHUNKHEADERSIZE;
 
@@ -629,7 +621,7 @@ static RwCamera* ClumpCameraAddSize(RwCamera* camera, void* pData)
 static RpClump* ClumpCallBack(RpClump* clump, void* data)
 {
     RWFUNCTION("ClumpCallBack");
-    RWASSERT(clump);
+    RWASSERT_L(1128, clump);
 
     RWRETURN(clump);
 }
@@ -637,8 +629,8 @@ static RpClump* ClumpCallBack(RpClump* clump, void* data)
 static RpAtomic* DestroyClumpAtomic(RpAtomic* atomic, void* data)
 {
     RWFUNCTION("DestroyClumpAtomic");
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(1146, atomic);
+    RWASSERTISTYPE_L(1147, atomic, rpATOMIC);
 
     RpAtomicDestroy(atomic);
 
@@ -650,9 +642,9 @@ static RwUInt32 AtomicStreamGetSizeActual(RpAtomic* atomic)
     RwUInt32 size;
 
     RWFUNCTION("AtomicStreamGetSizeActual");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(1166, clumpModule.numInstances);
+    RWASSERT_L(1167, atomic);
+    RWASSERTISTYPE_L(1168, atomic, rpATOMIC);
 
     size = sizeof(rpAtomicBinary);
 
@@ -664,9 +656,9 @@ static RpAtomic* ClumpAtomicAddSize(RpAtomic* atomic, void* pData)
     RwUInt32* size = (RwUInt32*)pData;
 
     RWFUNCTION("ClumpAtomicAddSize");
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
-    RWASSERT(size);
+    RWASSERT_L(1182, atomic);
+    RWASSERTISTYPE_L(1183, atomic, rpATOMIC);
+    RWASSERT_L(1184, size);
 
     *size += rwCHUNKHEADERSIZE;
 
@@ -682,8 +674,8 @@ static RwUInt32 ClumpAtomicStreamGetSize(RpAtomic* atomic)
     RwUInt32 size = 0;
 
     RWFUNCTION("ClumpAtomicStreamGetSize");
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(1207, atomic);
+    RWASSERTISTYPE_L(1208, atomic, rpATOMIC);
 
     size += AtomicStreamGetSizeActual(atomic) + rwCHUNKHEADERSIZE;
 
@@ -698,9 +690,9 @@ static RpAtomic* ClumpAtomicStreamWrite(RpAtomic* atomic, void* pData)
     rpAtomicBinary a;
 
     RWFUNCTION("ClumpAtomicStreamWrite");
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
-    RWASSERT(status);
+    RWASSERT_L(1235, atomic);
+    RWASSERTISTYPE_L(1236, atomic, rpATOMIC);
+    RWASSERT_L(1237, status);
 
     if (status->gl.numGeoms == 0)
     {
@@ -778,14 +770,14 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
     RwUInt32 version;
 
     RWFUNCTION("ClumpAtomicStreamRead");
-    RWASSERT(stream);
-    RWASSERT(fl);
-    RWASSERT(gl);
+    RWASSERT_L(1334, stream);
+    RWASSERT_L(1335, fl);
+    RWASSERT_L(1336, gl);
 
     status = RwStreamFindChunk(stream, rwID_STRUCT, &size, &version);
     if (!status)
     {
-        RWERROR((E_RW_READ));
+        RWERROR_L(1342, (E_RW_READ));
         RWRETURN(NULL);
     }
 
@@ -795,13 +787,13 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
         rpAtomicBinary a;
         RpGeometry* geom;
 
-        RWASSERT(size <= sizeof(a));
+        RWASSERT_L(1354, size <= sizeof(a));
         memset(&a, 0, sizeof(a));
 
-        status = (RwStreamRead(stream, &a, size) == size);
+        status = (size == RwStreamRead(stream, &a, size));
         if (!status)
         {
-            RWERROR((E_RW_READ));
+            RWERROR_L(1360, (E_RW_READ));
             RWRETURN(NULL);
         }
         RwMemNative32(&a, sizeof(a));
@@ -828,7 +820,7 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
             if (!status)
             {
                 RpAtomicDestroy(atom);
-                RWERROR((E_RW_READ));
+                RWERROR_L(1390, (E_RW_READ));
                 RWRETURN(NULL);
             }
 
@@ -839,14 +831,14 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
                 if (!status)
                 {
                     RpAtomicDestroy(atom);
-                    RWERROR((E_RW_READ));
+                    RWERROR_L(1403, (E_RW_READ));
                     RWRETURN(NULL);
                 }
             }
             else
             {
                 RpAtomicDestroy(atom);
-                RWERROR((E_RW_BADVERSION));
+                RWERROR_L(1410, (E_RW_BADVERSION));
                 RWRETURN(NULL);
             }
             RpAtomicSetGeometry(atom, geom, 0);
@@ -860,7 +852,7 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
         status = (NULL != _rwPluginRegistryReadDataChunks(&atomicTKList, stream, atom));
         if (!status)
         {
-            RWERROR((E_RW_READ));
+            RWERROR_L(1432, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -873,7 +865,7 @@ static RpAtomic* ClumpAtomicStreamRead(RwStream* stream, rwFrameList* fl, rpGeom
     }
     else
     {
-        RWERROR((E_RW_BADVERSION));
+        RWERROR_L(1447, (E_RW_BADVERSION));
         RWRETURN(NULL);
     }
 }
@@ -883,7 +875,7 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic* atomic)
     RpGeometry* geom;
 
     RWFUNCTION("_rpAtomicResyncInterpolatedSphere");
-    RWASSERT(atomic);
+    RWASSERT_L(1470, atomic);
 
     geom = atomic->geometry;
     if (geom)
@@ -908,10 +900,10 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic* atomic)
         {
             RpMorphTarget* startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
             RpMorphTarget* endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
-            RwReal scale = interpolator->recipTime * interpolator->position;
+            RwReal scale = (interpolator->recipTime) * (interpolator->position);
 
             atomic->boundingSphere.radius =
-                (scale * (endMorphTarget->boundingSphere.radius - startMorphTarget->boundingSphere.radius)) + startMorphTarget->boundingSphere.radius;
+                (((endMorphTarget->boundingSphere.radius) - (startMorphTarget->boundingSphere.radius)) * (scale)) + (startMorphTarget->boundingSphere.radius);
 
             RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center, &startMorphTarget->boundingSphere.center);
             RwV3dScale(&atomic->boundingSphere.center, &atomic->boundingSphere.center, scale);
@@ -932,7 +924,7 @@ const RwSphere* RpAtomicGetWorldBoundingSphere(RpAtomic* atomic)
     RwFrame* frame = RpAtomicGetFrameMacro(atomic);
 
     RWFUNCTION("RpAtomicGetWorldBoundingSphere");
-    RWASSERT(atomic);
+    RWASSERT_L(1583, atomic);
 
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE)
     {
@@ -946,15 +938,11 @@ const RwSphere* RpAtomicGetWorldBoundingSphere(RpAtomic* atomic)
 
         if ((rwMatrixGetFlags(matrix) & rwMATRIXTYPEMASK) != rwMATRIXTYPEORTHONORMAL)
         {
-            RwReal atomicXScale2;
-            RwReal atomicYScale2;
-            RwReal atomicZScale2;
-            RwReal atomicScale;
-            RwReal atomicScale2;
+            RwReal atomicXScale2, atomicYScale2, atomicZScale2;
+            RwReal atomicScale, atomicScale2;
             RwV3d* right = RwMatrixGetRight(matrix);
             RwV3d* up = RwMatrixGetUp(matrix);
             RwV3d* at = RwMatrixGetAt(matrix);
-
             atomicXScale2 = RwV3dDotProduct(right, right);
             atomicYScale2 = RwV3dDotProduct(up, up);
             atomicZScale2 = RwV3dDotProduct(at, at);
@@ -1009,11 +997,11 @@ void* _rpClumpOpen(void* instance, RwInt32 offset, RwInt32 size)
 
     // BUG: the two memory hints are swapped
     RWCLUMPGLOBAL(atomicFreeList) = RwFreeListCreateAndPreallocateSpace(atomicTKList.sizeOfStruct, _rpAtomicFreeListBlockSize, sizeof(RwUInt32),
-        _rpAtomicFreeListPreallocBlocks, &_rpAtomicFreeList, rwMEMHINTDUR_GLOBAL | rwID_CLUMP);
+                                                                        _rpAtomicFreeListPreallocBlocks, &_rpAtomicFreeList, rwMEMHINTDUR_GLOBAL | rwID_CLUMP);
     if (RWCLUMPGLOBAL(atomicFreeList))
     {
         RWCLUMPGLOBAL(clumpFreeList) = RwFreeListCreateAndPreallocateSpace(clumpTKList.sizeOfStruct, _rpClumpFreeListBlockSize, sizeof(RwUInt32),
-            _rpClumpFreeListPreallocBlocks, &_rpClumpFreeList, rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
+                                                                           _rpClumpFreeListPreallocBlocks, &_rpClumpFreeList, rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
         if (RWCLUMPGLOBAL(clumpFreeList))
         {
             clumpModule.numInstances++;
@@ -1052,9 +1040,9 @@ RwInt32 RpClumpGetNumAtomics(RpClump* clump)
     RwInt32 nNumAtomics = 0;
 
     RWFUNCTION("RpClumpGetNumAtomics");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(1863, clumpModule.numInstances);
+    RWASSERT_L(1864, clump);
+    RWASSERTISTYPE_L(1865, clump, rpCLUMP);
 
     RpClumpForAllAtomics(clump, CountAtomic, (void*)&nNumAtomics);
     RWRETURN(nNumAtomics);
@@ -1065,9 +1053,9 @@ RwInt32 RpClumpGetNumLights(RpClump* clump)
     RwInt32 nNumLights = 0;
 
     RWFUNCTION("RpClumpGetNumLights");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(1895, clumpModule.numInstances);
+    RWASSERT_L(1896, clump);
+    RWASSERTISTYPE_L(1897, clump, rpCLUMP);
 
     RpClumpForAllLights(clump, CountLight, (void*)&nNumLights);
     RWRETURN(nNumLights);
@@ -1078,9 +1066,9 @@ RwInt32 RpClumpGetNumCameras(RpClump* clump)
     RwInt32 nNumCameras = 0;
 
     RWFUNCTION("RpClumpGetNumCameras");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(1927, clumpModule.numInstances);
+    RWASSERT_L(1928, clump);
+    RWASSERTISTYPE_L(1929, clump, rpCLUMP);
 
     RpClumpForAllCameras(clump, CountCamera, (void*)&nNumCameras);
     RWRETURN(nNumCameras);
@@ -1094,9 +1082,9 @@ DECOMP_FORCEACTIVE("position", "radius >= 0.0f")
 RpAtomic* RpAtomicRender(RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicRender");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2078, clumpModule.numInstances);
+    RWASSERT_L(2079, atomic);
+    RWASSERTISTYPE_L(2080, atomic, rpATOMIC);
 
     if (RpAtomicRenderMacro(atomic))
     {
@@ -1109,23 +1097,20 @@ RpAtomic* RpAtomicRender(RpAtomic* atomic)
 
 RpClump* RpClumpForAllAtomics(RpClump* clump, RpAtomicCallBack callback, void* pData)
 {
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end, *next;
 
     RWFUNCTION("RpClumpForAllAtomics");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERT(callback);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(2208, clumpModule.numInstances);
+    RWASSERT_L(2209, clump);
+    RWASSERT_L(2210, callback);
+    RWASSERTISTYPE_L(2211, clump, rpCLUMP);
 
     cur = rwLinkListGetFirstLLLink(&clump->atomicList);
     end = rwLinkListGetTerminator(&clump->atomicList);
     while (cur != end)
     {
-        RwLLLink* next;
         RpAtomic* atomic = rwLLLinkGetData(cur, RpAtomic, inClumpLink);
-
-        RWASSERTISTYPE(atomic, rpATOMIC);
+        RWASSERTISTYPE_L(2220, atomic, rpATOMIC);
 
         next = rwLLLinkGetNext(cur);
 
@@ -1142,23 +1127,21 @@ RpClump* RpClumpForAllAtomics(RpClump* clump, RpAtomicCallBack callback, void* p
 
 RpClump* RpClumpForAllCameras(RpClump* clump, RwCameraCallBack callback, void* pData)
 {
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end, *next;
 
     RWFUNCTION("RpClumpForAllCameras");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERT(callback);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(2272, clumpModule.numInstances);
+    RWASSERT_L(2273, clump);
+    RWASSERT_L(2274, callback);
+    RWASSERTISTYPE_L(2275, clump, rpCLUMP);
 
     cur = rwLinkListGetFirstLLLink(&clump->cameraList);
     end = rwLinkListGetTerminator(&clump->cameraList);
     while (cur != end)
     {
-        RwLLLink* next;
         RwCamera* camera = RPCAMERAFROMCLUMPLINK(cur);
 
-        RWASSERTISTYPE(camera, rwCAMERA);
+        RWASSERTISTYPE_L(2286, camera, rwCAMERA);
 
         next = rwLLLinkGetNext(cur);
 
@@ -1175,23 +1158,21 @@ RpClump* RpClumpForAllCameras(RpClump* clump, RwCameraCallBack callback, void* p
 
 RpClump* RpClumpForAllLights(RpClump* clump, RpLightCallBack callback, void* pData)
 {
-    RwLLLink* cur;
-    RwLLLink* end;
+    RwLLLink *cur, *end, *next;
 
     RWFUNCTION("RpClumpForAllLights");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERT(callback);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(2338, clumpModule.numInstances);
+    RWASSERT_L(2339, clump);
+    RWASSERT_L(2340, callback);
+    RWASSERTISTYPE_L(2341, clump, rpCLUMP);
 
     cur = rwLinkListGetFirstLLLink(&clump->lightList);
     end = rwLinkListGetTerminator(&clump->lightList);
     while (cur != end)
     {
-        RwLLLink* next;
         RpLight* light = RPLIGHTFROMCLUMPLINK(cur);
 
-        RWASSERTISTYPE(light, rpLIGHT);
+        RWASSERTISTYPE_L(2352, light, rpLIGHT);
 
         next = rwLLLinkGetNext(cur);
 
@@ -1211,9 +1192,9 @@ RpAtomic* RpAtomicCreate(void)
     RpAtomic* atomic;
 
     RWFUNCTION("RpAtomicCreate");
-    RWASSERT(clumpModule.numInstances);
+    RWASSERT_L(2431, clumpModule.numInstances);
 
-    RWASSERT(RWCLUMPGLOBAL(atomicFreeList));
+    RWASSERT_L(2433, RWCLUMPGLOBAL(atomicFreeList));
     atomic = (RpAtomic*)RwFreeListAlloc(RWCLUMPGLOBAL(atomicFreeList), rwMEMHINTDUR_EVENT | rwID_ATOMIC);
     if (!atomic)
     {
@@ -1269,12 +1250,14 @@ DECOMP_FORCEACTIVE("interpolator", "morphTarget >= 0")
 RpAtomic* RpAtomicSetGeometry(RpAtomic* atomic, RpGeometry* geometry, RwUInt32 flags)
 {
     RWFUNCTION("RpAtomicSetGeometry");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2564, clumpModule.numInstances);
+    RWASSERT_L(2565, atomic);
+    RWASSERTISTYPE_L(2566, atomic, rpATOMIC);
 
     if (geometry != atomic->geometry)
     {
+        RwFrame* frame;
+
         if (geometry)
         {
             RpGeometryAddRef(geometry);
@@ -1289,8 +1272,6 @@ RpAtomic* RpAtomicSetGeometry(RpAtomic* atomic, RpGeometry* geometry, RwUInt32 f
 
         if (!(flags & rpATOMICSAMEBOUNDINGSPHERE))
         {
-            RwFrame* frame;
-
             if (geometry)
             {
                 RwSphereAssign(&atomic->boundingSphere, &geometry->morphTarget[0].boundingSphere);
@@ -1311,9 +1292,9 @@ RpAtomic* RpAtomicSetGeometry(RpAtomic* atomic, RpGeometry* geometry, RwUInt32 f
 RpGeometry* RpAtomicGetGeometry(const RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicGetGeometry");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2652, clumpModule.numInstances);
+    RWASSERT_L(2653, atomic);
+    RWASSERTISTYPE_L(2654, atomic, rpATOMIC);
 
     RWRETURN(RpAtomicGetGeometryMacro(atomic));
 }
@@ -1322,9 +1303,9 @@ RpGeometry* RpAtomicGetGeometry(const RpAtomic* atomic)
 RwBool RpAtomicDestroy(RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicDestroy");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2693, clumpModule.numInstances);
+    RWASSERT_L(2694, atomic);
+    RWASSERTISTYPE_L(2695, atomic, rpATOMIC);
 
     _rwPluginRegistryDeInitObject(&atomicTKList, atomic);
 
@@ -1346,9 +1327,9 @@ RwBool RpAtomicDestroy(RpAtomic* atomic)
 void RpAtomicSetRenderCallBack(RpAtomic* atomic, RpAtomicCallBackRender callback)
 {
     RWFUNCTION("RpAtomicSetRenderCallBack");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2766, clumpModule.numInstances);
+    RWASSERT_L(2767, atomic);
+    RWASSERTISTYPE_L(2768, atomic, rpATOMIC);
 
     RpAtomicSetRenderCallBackMacro(atomic, callback);
 
@@ -1358,9 +1339,9 @@ void RpAtomicSetRenderCallBack(RpAtomic* atomic, RpAtomicCallBackRender callback
 RpAtomicCallBackRender RpAtomicGetRenderCallBack(const RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicGetRenderCallBack");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(2820, clumpModule.numInstances);
+    RWASSERT_L(2821, atomic);
+    RWASSERTISTYPE_L(2822, atomic, rpATOMIC);
 
     RWRETURN(RpAtomicGetRenderCallBackMacro(atomic));
 }
@@ -1368,9 +1349,9 @@ RpAtomicCallBackRender RpAtomicGetRenderCallBack(const RpAtomic* atomic)
 RpClump* RpAtomicGetClump(const RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicGetClump");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(3376, clumpModule.numInstances);
+    RWASSERT_L(3377, atomic);
+    RWASSERTISTYPE_L(3378, atomic, rpATOMIC);
 
     RWRETURN(RpAtomicGetClumpMacro(atomic));
 }
@@ -1378,9 +1359,9 @@ RpClump* RpAtomicGetClump(const RpAtomic* atomic)
 RwSphere* RpAtomicGetBoundingSphere(RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicGetBoundingSphere");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(3431, clumpModule.numInstances);
+    RWASSERT_L(3432, atomic);
+    RWASSERTISTYPE_L(3433, atomic, rpATOMIC);
 
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE)
     {
@@ -1394,9 +1375,9 @@ RwSphere* RpAtomicGetBoundingSphere(RpAtomic* atomic)
 RpClump* RpClumpSetCallBack(RpClump* clump, RpClumpCallBack callback)
 {
     RWFUNCTION("RpClumpSetCallBack");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(3720, clumpModule.numInstances);
+    RWASSERT_L(3721, clump);
+    RWASSERTISTYPE_L(3722, clump, rpCLUMP);
 
     if (callback)
     {
@@ -1415,9 +1396,9 @@ RpClump* RpClumpCreate(void)
     RpClump* clump;
 
     RWFUNCTION("RpClumpCreate");
-    RWASSERT(clumpModule.numInstances);
+    RWASSERT_L(3804, clumpModule.numInstances);
 
-    RWASSERT(RWCLUMPGLOBAL(clumpFreeList));
+    RWASSERT_L(3806, RWCLUMPGLOBAL(clumpFreeList));
     clump = (RpClump*)RwFreeListAlloc(RWCLUMPGLOBAL(clumpFreeList), rwMEMHINTDUR_EVENT | rwID_CLUMP);
     if (!clump)
     {
@@ -1445,9 +1426,9 @@ RwBool RpClumpDestroy(RpClump* clump)
     RwFrame* frame;
 
     RWFUNCTION("RpClumpDestroy");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(3871, clumpModule.numInstances);
+    RWASSERT_L(3872, clump);
+    RWASSERTISTYPE_L(3873, clump, rpCLUMP);
 
     _rwPluginRegistryDeInitObject(&clumpTKList, clump);
 
@@ -1469,11 +1450,11 @@ RwBool RpClumpDestroy(RpClump* clump)
 RpClump* RpClumpAddAtomic(RpClump* clump, RpAtomic* atomic)
 {
     RWFUNCTION("RpClumpAddAtomic");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(3923, clumpModule.numInstances);
+    RWASSERT_L(3924, clump);
+    RWASSERTISTYPE_L(3925, clump, rpCLUMP);
+    RWASSERT_L(3926, atomic);
+    RWASSERTISTYPE_L(3927, atomic, rpATOMIC);
 
     rwLinkListAddLLLink(&clump->atomicList, &atomic->inClumpLink);
     atomic->clump = clump;
@@ -1484,11 +1465,11 @@ RpClump* RpClumpAddAtomic(RpClump* clump, RpAtomic* atomic)
 RpClump* RpClumpRemoveAtomic(RpClump* clump, RpAtomic* atomic)
 {
     RWFUNCTION("RpClumpRemoveAtomic");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(3967, clumpModule.numInstances);
+    RWASSERT_L(3968, clump);
+    RWASSERTISTYPE_L(3969, clump, rpCLUMP);
+    RWASSERT_L(3970, atomic);
+    RWASSERTISTYPE_L(3971, atomic, rpATOMIC);
 
     rwLinkListRemoveLLLink(&atomic->inClumpLink);
     atomic->clump = (RpClump*)NULL;
@@ -1501,11 +1482,11 @@ RpClump* RpClumpAddLight(RpClump* clump, RpLight* light)
     RpClumpLightExt* lightExt = RPCLUMPLIGHTEXTFROMLIGHT(light);
 
     RWFUNCTION("RpClumpAddLight");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
+    RWASSERT_L(4009, clumpModule.numInstances);
+    RWASSERT_L(4010, clump);
+    RWASSERTISTYPE_L(4011, clump, rpCLUMP);
+    RWASSERT_L(4012, light);
+    RWASSERTISTYPE_L(4013, light, rpLIGHT);
 
     rwLinkListAddLLLink(&clump->lightList, &lightExt->inClumpLink);
     lightExt->clump = clump;
@@ -1518,11 +1499,11 @@ RpClump* RpClumpRemoveLight(RpClump* clump, RpLight* light)
     RpClumpLightExt* lightExt = RPCLUMPLIGHTEXTFROMLIGHT(light);
 
     RWFUNCTION("RpClumpRemoveLight");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(light);
-    RWASSERTISTYPE(light, rpLIGHT);
+    RWASSERT_L(4055, clumpModule.numInstances);
+    RWASSERT_L(4056, clump);
+    RWASSERTISTYPE_L(4057, clump, rpCLUMP);
+    RWASSERT_L(4058, light);
+    RWASSERTISTYPE_L(4059, light, rpLIGHT);
 
     rwLinkListRemoveLLLink(&lightExt->inClumpLink);
     rwLLLinkInitialize(&lightExt->inClumpLink);
@@ -1536,11 +1517,11 @@ RpClump* RpClumpAddCamera(RpClump* clump, RwCamera* camera)
     RpClumpCameraExt* cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(camera);
 
     RWFUNCTION("RpClumpAddCamera");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(camera);
-    RWASSERTISTYPE(camera, rwCAMERA);
+    RWASSERT_L(4102, clumpModule.numInstances);
+    RWASSERT_L(4103, clump);
+    RWASSERTISTYPE_L(4104, clump, rpCLUMP);
+    RWASSERT_L(4105, camera);
+    RWASSERTISTYPE_L(4106, camera, rwCAMERA);
 
     rwLinkListAddLLLink(&clump->cameraList, &cameraExt->inClumpLink);
     cameraExt->clump = clump;
@@ -1553,11 +1534,11 @@ RpClump* RpClumpRemoveCamera(RpClump* clump, RwCamera* camera)
     RpClumpCameraExt* cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(camera);
 
     RWFUNCTION("RpClumpRemoveCamera");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(camera);
-    RWASSERTISTYPE(camera, rwCAMERA);
+    RWASSERT_L(4148, clumpModule.numInstances);
+    RWASSERT_L(4149, clump);
+    RWASSERTISTYPE_L(4150, clump, rpCLUMP);
+    RWASSERT_L(4151, camera);
+    RWASSERTISTYPE_L(4152, camera, rwCAMERA);
 
     rwLinkListRemoveLLLink(&cameraExt->inClumpLink);
     rwLLLinkInitialize(&cameraExt->inClumpLink);
@@ -1571,9 +1552,9 @@ RwUInt32 RpAtomicStreamGetSize(RpAtomic* atomic)
     RwUInt32 size;
 
     RWFUNCTION("RpAtomicStreamGetSize");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(4187, clumpModule.numInstances);
+    RWASSERT_L(4188, atomic);
+    RWASSERTISTYPE_L(4189, atomic, rpATOMIC);
 
     size = AtomicStreamGetSizeActual(atomic) + rwCHUNKHEADERSIZE;
 
@@ -1591,9 +1572,9 @@ RwUInt32 RpClumpStreamGetSize(RpClump* clump)
     rpGeometryList gl;
 
     RWFUNCTION("RpClumpStreamGetSize");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(4229, clumpModule.numInstances);
+    RWASSERT_L(4230, clump);
+    RWASSERTISTYPE_L(4231, clump, rpCLUMP);
 
     size = sizeof(RpClumpChunkInfo) + rwCHUNKHEADERSIZE;
 
@@ -1646,10 +1627,10 @@ RpClump* RpClumpStreamWrite(RpClump* clump, RwStream* stream)
     RpClumpStreamWriteStatus streamStatus;
 
     RWFUNCTION("RpClumpStreamWrite");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
-    RWASSERT(stream);
+    RWASSERT_L(4331, clumpModule.numInstances);
+    RWASSERT_L(4332, clump);
+    RWASSERTISTYPE_L(4333, clump, rpCLUMP);
+    RWASSERT_L(4334, stream);
 
     if (!RwStreamWriteChunkHeader(stream, rwID_CLUMP, RpClumpStreamGetSize(clump)))
     {
@@ -1750,13 +1731,13 @@ RpClump* RpClumpStreamRead(RwStream* stream)
     RwUInt32 version;
 
     RWFUNCTION("RpClumpStreamRead");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(stream);
+    RWASSERT_L(4534, clumpModule.numInstances);
+    RWASSERT_L(4535, stream);
 
     status = RwStreamFindChunk(stream, rwID_STRUCT, &size, &version);
     if (!status)
     {
-        RWERROR((E_RW_READ));
+        RWERROR_L(4541, (E_RW_READ));
         RWRETURN(NULL);
     }
 
@@ -1773,7 +1754,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         status = (sizeof(cl) == RwStreamRead(stream, &cl, sizeof(cl)));
         if (!status)
         {
-            RWERROR((E_RW_READ));
+            RWERROR_L(4559, (E_RW_READ));
             RWRETURN(NULL);
         }
         RwMemNative32(&cl, sizeof(cl));
@@ -1788,7 +1769,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         if (!status)
         {
             RpClumpDestroy(clump);
-            RWERROR((E_RW_READ));
+            RWERROR_L(4577, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -1796,7 +1777,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         if (!status)
         {
             RpClumpDestroy(clump);
-            RWERROR((E_RW_READ));
+            RWERROR_L(4585, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -1807,7 +1788,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         {
             _rwFrameListDeinitialize(&fl);
             RpClumpDestroy(clump);
-            RWERROR((E_RW_READ));
+            RWERROR_L(4599, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -1816,7 +1797,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         {
             _rwFrameListDeinitialize(&fl);
             RpClumpDestroy(clump);
-            RWERROR((E_RW_READ));
+            RWERROR_L(4608, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -1834,7 +1815,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
                 GeometryListDeinitialize(&gl);
                 _rwFrameListDeinitialize(&fl);
                 RpClumpDestroy(clump);
-                RWERROR((E_RW_READ));
+                RWERROR_L(4628, (E_RW_READ));
                 RWRETURN(NULL);
             }
 
@@ -1865,7 +1846,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
                 GeometryListDeinitialize(&gl);
                 _rwFrameListDeinitialize(&fl);
                 RpClumpDestroy(clump);
-                RWERROR((E_RW_READ));
+                RWERROR_L(4666, (E_RW_READ));
                 RWRETURN(NULL);
             }
 
@@ -1897,7 +1878,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
                 GeometryListDeinitialize(&gl);
                 _rwFrameListDeinitialize(&fl);
                 RpClumpDestroy(clump);
-                RWERROR((E_RW_READ));
+                RWERROR_L(4705, (E_RW_READ));
                 RWRETURN(NULL);
             }
 
@@ -1913,7 +1894,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
         if (!status)
         {
             RpClumpDestroy(clump);
-            RWERROR((E_RW_READ));
+            RWERROR_L(4727, (E_RW_READ));
             RWRETURN(NULL);
         }
 
@@ -1921,7 +1902,7 @@ RpClump* RpClumpStreamRead(RwStream* stream)
     }
     else
     {
-        RWERROR((E_RW_BADVERSION));
+        RWERROR_L(4735, (E_RW_BADVERSION));
         RWRETURN(NULL);
     }
 }
@@ -1935,8 +1916,8 @@ RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectCo
     RwInt32 plug;
 
     RWFUNCTION("RpAtomicRegisterPlugin");
-    RWASSERT(!clumpModule.numInstances);
-    RWASSERT(size >= 0);
+    RWASSERT_L(4824, !clumpModule.numInstances);
+    RWASSERT_L(4825, size >= 0);
 
     plug = _rwPluginRegistryAddPlugin(&atomicTKList, size, pluginID, constructCB, destructCB, copyCB);
     RWRETURN(plug);
@@ -1947,8 +1928,8 @@ RwInt32 RpClumpRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectCon
     RwInt32 plug;
 
     RWFUNCTION("RpClumpRegisterPlugin");
-    RWASSERT(!clumpModule.numInstances);
-    RWASSERT(size >= 0);
+    RWASSERT_L(4867, !clumpModule.numInstances);
+    RWASSERT_L(4868, size >= 0);
 
     plug = _rwPluginRegistryAddPlugin(&clumpTKList, size, pluginID, constructCB, destructCB, copyCB);
     RWRETURN(plug);
@@ -1959,9 +1940,9 @@ RwInt32 RpAtomicRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCal
     RwInt32 plug;
 
     RWFUNCTION("RpAtomicRegisterPluginStream");
-    RWASSERT(readCB);
-    RWASSERT(writeCB);
-    RWASSERT(getSizeCB);
+    RWASSERT_L(4913, readCB);
+    RWASSERT_L(4914, writeCB);
+    RWASSERT_L(4915, getSizeCB);
 
     plug = _rwPluginRegistryAddPluginStream(&atomicTKList, pluginID, readCB, writeCB, getSizeCB);
     RWRETURN(plug);
@@ -1972,7 +1953,7 @@ RwInt32 RpAtomicSetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataChunkAlwa
     RwInt32 plug;
 
     RWFUNCTION("RpAtomicSetStreamAlwaysCallBack");
-    RWASSERT(alwaysCB);
+    RWASSERT_L(4954, alwaysCB);
 
     plug = _rwPluginRegistryAddPlgnStrmlwysCB(&atomicTKList, pluginID, alwaysCB);
     RWRETURN(plug);
@@ -1983,7 +1964,7 @@ RwInt32 RpAtomicSetStreamRightsCallBack(RwUInt32 pluginID, RwPluginDataChunkRigh
     RwInt32 plug;
 
     RWFUNCTION("RpAtomicSetStreamRightsCallBack");
-    RWASSERT(rightsCB);
+    RWASSERT_L(4995, rightsCB);
 
     plug = _rwPluginRegistryAddPlgnStrmRightsCB(&atomicTKList, pluginID, rightsCB);
     RWRETURN(plug);
@@ -2005,9 +1986,9 @@ RwFrame* RpAtomicGetFrame(const RpAtomic* atomic)
     RwFrame* frameRet;
 
     RWFUNCTION("RpAtomicGetFrame");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(5275, clumpModule.numInstances);
+    RWASSERT_L(5276, atomic);
+    RWASSERTISTYPE_L(5277, atomic, rpATOMIC);
 
     frameRet = RpAtomicGetFrameMacro(atomic);
     RWRETURN(frameRet);
@@ -2017,9 +1998,9 @@ RwFrame* RpAtomicGetFrame(const RpAtomic* atomic)
 RpAtomic* RpAtomicSetFrame(RpAtomic* atomic, RwFrame* frame)
 {
     RWFUNCTION("RpAtomicSetFrame");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(5321, clumpModule.numInstances);
+    RWASSERT_L(5322, atomic);
+    RWASSERTISTYPE_L(5323, atomic, rpATOMIC);
 
     rwObjectHasFrameSetFrame(atomic, frame);
 
@@ -2032,13 +2013,13 @@ RpAtomic* RpAtomicSetFrame(RpAtomic* atomic, RwFrame* frame)
 RpClump* RpClumpSetFrame(RpClump* clump, RwFrame* frame)
 {
     RWFUNCTION("RpClumpSetFrame");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(5365, clumpModule.numInstances);
+    RWASSERT_L(5366, clump);
+    RWASSERTISTYPE_L(5367, clump, rpCLUMP);
 
     if (frame)
     {
-        RWASSERTISTYPE(frame, rwFRAME);
+        RWASSERTISTYPE_L(5371, frame, rwFRAME);
     }
 
     RWRETURN(RpClumpSetFrameMacro(clump, frame));
@@ -2047,9 +2028,9 @@ RpClump* RpClumpSetFrame(RpClump* clump, RwFrame* frame)
 RwFrame* RpClumpGetFrame(const RpClump* clump)
 {
     RWFUNCTION("RpClumpGetFrame");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(clump);
-    RWASSERTISTYPE(clump, rpCLUMP);
+    RWASSERT_L(5404, clumpModule.numInstances);
+    RWASSERT_L(5405, clump);
+    RWASSERTISTYPE_L(5406, clump, rpCLUMP);
 
     RWRETURN(RpClumpGetFrameMacro(clump));
 }
@@ -2057,9 +2038,9 @@ RwFrame* RpClumpGetFrame(const RpClump* clump)
 RpAtomic* RpAtomicSetFlags(RpAtomic* atomic, RwUInt32 flags)
 {
     RWFUNCTION("RpAtomicSetFlags");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(5455, clumpModule.numInstances);
+    RWASSERT_L(5456, atomic);
+    RWASSERTISTYPE_L(5457, atomic, rpATOMIC);
 
     rwObjectSetFlags(atomic, flags);
 
@@ -2069,9 +2050,9 @@ RpAtomic* RpAtomicSetFlags(RpAtomic* atomic, RwUInt32 flags)
 RwUInt32 RpAtomicGetFlags(const RpAtomic* atomic)
 {
     RWFUNCTION("RpAtomicGetFlags");
-    RWASSERT(clumpModule.numInstances);
-    RWASSERT(atomic);
-    RWASSERTISTYPE(atomic, rpATOMIC);
+    RWASSERT_L(5498, clumpModule.numInstances);
+    RWASSERT_L(5499, atomic);
+    RWASSERTISTYPE_L(5500, atomic, rpATOMIC);
 
     RWRETURN(RpAtomicGetFlagsMacro(atomic));
 }
