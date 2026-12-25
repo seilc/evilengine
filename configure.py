@@ -348,7 +348,7 @@ if COMPILE_ONLY:
 elif not TARGET:
     print(f"{config.version}: unofficial build (no target DOL): ninja links the DOL, no SHA")
 # Per-config lists below are indexed by version_num, over Rat's builds.
-# Another game's version links its SDK and other units from its splits.
+# Another game's version links all but its matching game and RenderWare units from its splits.
 version_num = CONFIGS.index(CONFIG)
 
 
@@ -2132,14 +2132,18 @@ config.libs = [
 ]
 
 
-# Another game's version builds only the units merged for it. Its SDK, RELs and other units link from its splits.
+def matching_only(lib: Dict[str, Any]) -> Dict[str, Any]:
+    return {**lib, "objects": [obj for obj in lib["objects"] if obj.completed]}
+
+
+# Another game's version builds only its matching units, the game's and RenderWare's.
+# Its other libraries, RELs, and units link from its splits. Incredibles' Dolphin SDK is older than Rat's.
 # An unofficial build with another version's `libraries` builds them as that version does, Rat's own at this config.
 if GAME != "RAT":
-    game = config.libs[0]
-    libraries = config.link_only and UNOFFICIAL[config.version][2]
-    config.libs = [{**game, "objects": [obj for obj in game["objects"] if obj.completed]}] + (
-        config.libs[1:] if libraries else []
-    )
+    game, *others = config.libs
+    if not (config.link_only and UNOFFICIAL[config.version][2]):
+        others = [matching_only(lib) for lib in others if lib["objects"][0].name.startswith("rwsdk/")]
+    config.libs = [matching_only(game), *others]
     config.warn_missing_config = False
 
 
