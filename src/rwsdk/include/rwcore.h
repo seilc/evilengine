@@ -41,7 +41,7 @@ typedef struct rxHeapSuperBlockDescriptor rxHeapSuperBlockDescriptor;
 typedef RxObjSpace3DVertex RxObjSpace3DLitVertex;
 typedef RxObjSpace3DLitVertex RwIm3DVertex;
 typedef RxPipeline RxLockedPipe;
-typedef struct _rwDlNBTDataTag _rwDlNBTData;
+typedef struct _rwDlNBTDataTag _rwDlNBTData; // GUESSED NAME
 
 enum RwRasterLockMode
 {
@@ -636,6 +636,7 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
     }                                \
     MACRO_STOP
 
+// GUESSED NAME
 #define RwIm3DVertexSetUV(_vert, _u, _v)  \
     MACRO_START                           \
     {                                     \
@@ -652,8 +653,9 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
     MACRO_STOP
 
 #define RxPipelineDestroy(_ppln) (_rxPipelineDestroy(_ppln), TRUE)
-#define _rwDlTokenGetCurrentMacro() (_RwDlTokenCurrent)
+#define _rwDlTokenGetCurrentMacro() (_RwDlTokenCurrent) // GUESSED NAME
 
+// GUESSED NAME
 #define _rwDlTokenSendNewMacro()                                           \
     MACRO_START                                                            \
     {                                                                      \
@@ -662,6 +664,7 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
     }                                                                      \
     MACRO_STOP
 
+// GUESSED NAME
 #define _rwDlTokenWaitDoneMacro(_token)       \
     MACRO_START                               \
     {                                         \
@@ -691,7 +694,7 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 #define RwCameraSetRasterMacro(_camera, _raster) (((_camera)->frameBuffer = (_raster)), (_camera))
 #define RwCameraSetZRasterMacro(_camera, _raster) (((_camera)->zBuffer = (_raster)), (_camera))
 #define RwFrameGetMatrixMacro(_f) (&(_f)->modelling)
-#define RwGameCubeRasterGetExtensionMacro(_raster) ((RwGameCubeRasterExtension*)(((RwUInt8*)(_raster)) + _RwGameCubeRasterExtOffset))
+#define RwGameCubeRasterGetExtensionMacro(_raster) ((RwGameCubeRasterExtension*)(((RwUInt8*)(_raster)) + _RwGameCubeRasterExtOffset)) // GUESSED NAME
 #define RwImageGetDepthMacro(_image) ((_image)->depth)
 #define RwImageGetHeightMacro(_image) ((_image)->height)
 #define RwImageGetPixelsMacro(_image) ((_image)->cpPixels)
